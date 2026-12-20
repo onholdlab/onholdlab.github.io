@@ -203,6 +203,14 @@
 
   function shorten(s, n) { s = plain(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
+  // 每篇的中英文來源（依序取第一個存在的）。有 README.zh-Hant.md：它是中文、README.md 是英文（GitHub 以英文為準）；沒有：舊版 README.md 中文、README.en.md 英文。
+  function sources(slug, hasZhHant) {
+    var p = function (f) { return slug + '/' + f; };
+    return hasZhHant
+      ? { zh: [p('article/article.zh.md'), p('README.zh-Hant.md')], en: [p('article/article.en.md'), p('README.en.md'), p('README.md')] }
+      : { zh: [p('article/article.zh.md'), p('README.md')], en: [p('article/article.en.md'), p('README.en.md')] };
+  }
+
   function summaryFromIndex(indexMd, slug) {
     var lines = String(indexMd || '').split('\n');
     for (var i = 0; i < lines.length; i++) {
@@ -253,7 +261,7 @@
   var api = {
     REPO: REPO, BRANCH: BRANCH, GITHUB: GITHUB, RAW: RAW, API: API,
     esc: esc, isSlug: isSlug, resolvePath: resolvePath, makeLinker: makeLinker, render: render, inline: inline,
-    parse: parse, plain: plain, summaryFromIndex: summaryFromIndex, listItem: listItem, articleMain: articleMain, T: T,
+    parse: parse, plain: plain, summaryFromIndex: summaryFromIndex, sources: sources, listItem: listItem, articleMain: articleMain, T: T,
   };
 
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
@@ -292,7 +300,7 @@
       [].forEach.call(list.querySelectorAll('[data-slug]'), function (li) { have[li.getAttribute('data-slug')] = 1; });
       var todo = entries.filter(function (e) { return e && e.type === 'dir' && isSlug(e.name) && !have[e.name]; });
       return Promise.all(todo.map(function (e) {
-        return get(RAW + e.name + '/README.md').then(function (md) {
+        return get(RAW + e.name + '/README.zh-Hant.md').catch(function () { return get(RAW + e.name + '/README.md'); }).then(function (md) {
           var p = parse(md);
           var tmp = document.createElement('ul');
           tmp.innerHTML = listItem({ slug: e.name, date: p.date || (e.name.match(/\d{4}-\d{2}$/) || [''])[0], title: p.title, summary: p.summary, href: '/lab-notes/read/?n=' + encodeURIComponent(e.name) });
@@ -314,10 +322,11 @@
       main.innerHTML = '<nav class="top"><a href="/lab-notes/">← 所有實驗</a><span></span></nav><header class="issue-heading"><p class="series">ONHOLDLAB LAB NOTES</p><h1>找不到這篇實驗</h1><p class="lede">它可能改了名字，或 GitHub 暫時連不上。<a href="/lab-notes/">回到列表</a>。</p></header>';
     };
     if (!isSlug(slug)) return notFound();
-    var zhSrc = [slug + '/article/article.zh.md', slug + '/README.md'];
-    var enSrc = [slug + '/article/article.en.md', slug + '/README.en.md'];
     var here = '/lab-notes/read/?n=' + encodeURIComponent(slug);
-    Promise.all([firstOk(zhSrc.map(function (p) { return RAW + p; })), firstOk(enSrc.map(function (p) { return RAW + p; })), get(RAW + slug + '/README.md').catch(function () { return ''; })]).then(function (r) {
+    get(RAW + slug + '/README.zh-Hant.md').then(function (t) { return t; }, function () { return null; }).then(function (zhHant) {
+      var src = sources(slug, zhHant != null);
+      return Promise.all([firstOk(src.zh.map(function (p) { return RAW + p; })), firstOk(src.en.map(function (p) { return RAW + p; })), zhHant != null ? zhHant : get(RAW + slug + '/README.md').catch(function () { return ''; })]);
+    }).then(function (r) {
       var zh = r[0], en = r[1];
       var cur = lang === 'en' && en ? en : zh;
       if (!cur) return notFound();
@@ -328,6 +337,7 @@
       if (en) pages[en.url.slice(RAW.length)] = here + '&lang=en';
       pages[''] = '/lab-notes/';
       pages['README.md'] = '/lab-notes/';
+      pages['README.zh-Hant.md'] = '/lab-notes/';
       var parsed = parse(cur.text);
       var dateFrom = parse(r[2] || '').date;
       var date = dateFrom.length > parsed.date.length ? dateFrom : parsed.date;

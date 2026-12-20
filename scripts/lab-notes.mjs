@@ -64,19 +64,22 @@ ${main}
 // 讀一個 lab-notes checkout，回傳 Map(發布路徑 → 內容)。shell 是 lab-notes/index.html 的原檔。
 export async function renderLabNotes(dir, { shell }) {
   const files = new Map();
-  const indexMd = (await read(join(dir, 'README.md'))) || '';
+  const indexMd = (await read(join(dir, 'README.zh-Hant.md'))) || (await read(join(dir, 'README.md'))) || '';
   const notes = [];
   for (const e of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!e.isDirectory() || !L.isSlug(e.name)) continue;
     const slug = e.name;
     const folder = join(dir, slug);
-    const readme = await read(join(folder, 'README.md'));
-    if (readme == null) continue;
-    const zh = await first(folder, ['article/article.zh.md', 'README.md']);
-    const en = await first(folder, ['article/article.en.md', 'README.en.md']);
+    if ((await read(join(folder, 'README.md'))) == null) continue;
+    const zhHant = await read(join(folder, 'README.zh-Hant.md'));
+    const readme = zhHant != null ? zhHant : await read(join(folder, 'README.md'));
+    const src = L.sources(slug, zhHant != null);
+    const rel = list => list.map(p => p.slice(slug.length + 1));
+    const zh = await first(folder, rel(src.zh));
+    const en = await first(folder, rel(src.en));
     const hasSite = existsSync(join(folder, 'site')) && (await lstat(join(folder, 'site'))).isDirectory();
     const base = `/lab-notes/${slug}/`;
-    const pages = { '': '/lab-notes/', 'README.md': '/lab-notes/', [`${slug}/${zh.path}`]: base };
+    const pages = { '': '/lab-notes/', 'README.md': '/lab-notes/', 'README.zh-Hant.md': '/lab-notes/', [`${slug}/${zh.path}`]: base };
     if (en) pages[`${slug}/${en.path}`] = `${base}en/`;
     const site = sub => (hasSite ? `${base}site/${sub}` : null);
     const readmeDate = L.parse(readme).date;
