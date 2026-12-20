@@ -1,0 +1,132 @@
+// 部署時把 onholdlab/lab-notes 轉成 /lab-notes/ 底下的網頁（列表、每篇中英文、互動頁）。
+// 規格見 tests/lab-notes.test.mjs。Markdown 轉換與版型在 lab-notes/lab-notes.js，瀏覽器也用同一份。
+import { readFile, readdir, lstat, mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { isPublicPath } from './package-site.mjs';
+
+const require = createRequire(import.meta.url);
+const L = require('../lab-notes/lab-notes.js');
+
+// 只讀一般檔案（不跟著符號連結走，避免把 repo 以外的檔案發布出去）。
+const read = async p => (existsSync(p) && (await lstat(p)).isFile() ? readFile(p, 'utf8') : null);
+const first = async (dir, names) => {
+  for (const n of names) { const t = await read(join(dir, n)); if (t != null) return { path: n, text: t }; }
+  return null;
+};
+
+async function walk(dir, base = '') {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    if (e.name.startsWith('.')) continue;
+    const rel = base ? `${base}/${e.name}` : e.name;
+    if (e.isDirectory()) out.push(...await walk(join(dir, e.name), rel));
+    else if (e.isFile()) out.push(rel);
+  }
+  return out;
+}
+
+function articleDoc({ lang, slug, main, title, description, canonical, alternates }) {
+  const esc = L.esc;
+  const alt = alternates.map(a => `<link rel="alternate" hreflang="${a.lang}" href="https://onholdlab.com${a.href}">`).join('\n');
+  return `<!doctype html>
+<html lang="${lang === 'en' ? 'en' : 'zh-Hant'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}｜ONHOLDLAB LAB NOTES</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="https://onholdlab.com${canonical}">
+${alt}
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="onholdlab">
+<meta property="og:title" content="${esc(title)}｜ONHOLDLAB LAB NOTES">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="https://onholdlab.com${canonical}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="/weekly/news.css?v=20261117b">
+<link rel="stylesheet" href="/weekly/editorial.css?v=20261117b">
+<link rel="stylesheet" href="/lab-notes/lab-notes.css?v=20261221">
+<script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body class="news-issue lab-note" data-slug="${esc(slug)}">
+<main>
+${main}
+</main>
+</body>
+</html>
+`;
+}
+
+// 讀一個 lab-notes checkout，回傳 Map(發布路徑 → 內容)。shell 是 lab-notes/index.html 的原檔。
+export async function renderLabNotes(dir, { shell }) {
+  const files = new Map();
+  const indexMd = (await read(join(dir, 'README.md'))) || '';
+  const notes = [];
+  for (const e of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!e.isDirectory() || !L.isSlug(e.name)) continue;
+    const slug = e.name;
+    const folder = join(dir, slug);
+    const readme = await read(join(folder, 'README.md'));
+    if (readme == null) continue;
+    const zh = await first(folder, ['article/article.zh.md', 'README.md']);
+    const en = await first(folder, ['article/article.en.md', 'README.en.md']);
+    const hasSite = existsSync(join(folder, 'site')) && (await lstat(join(folder, 'site'))).isDirectory();
+    const base = `/lab-notes/${slug}/`;
+    const pages = { '': '/lab-notes/', 'README.md': '/lab-notes/', [`${slug}/${zh.path}`]: base };
+    if (en) pages[`${slug}/${en.path}`] = `${base}en/`;
+    const site = sub => (hasSite ? `${base}site/${sub}` : null);
+    const readmeDate = L.parse(readme).date;
+    const fromName = (slug.match(/\d{4}-\d{2}$/) || [''])[0];
+    const pick = (...ds) => ds.filter(Boolean).sort((a, b) => b.length - a.length)[0] || '';
+    const zp = L.parse(zh.text);
+    const date = pick(readmeDate, zp.date, fromName);
+    const summary = L.summaryFromIndex(indexMd, slug) || L.parse(readme).summary || zp.summary;
+    const siteHref = hasSite ? `${base}site/` : '';
+    const alternates = [{ lang: 'zh-Hant', href: base }, ...(en ? [{ lang: 'en', href: `${base}en/` }] : [])];
+
+    files.set(`lab-notes/${slug}/index.html`, articleDoc({
+      lang: 'zh', slug, title: L.plain(zp.title || slug), description: summary || L.plain(zp.title), canonical: base, alternates,
+      main: L.articleMain({ lang: 'zh', slug, parsed: zp, date, siteHref, otherHref: en ? `${base}en/` : '',
+        link: L.makeLinker({ from: `${slug}/${zh.path}`, slug, pages, site }) }),
+    }));
+    let enTitle = '';
+    if (en) {
+      const ep = L.parse(en.text);
+      enTitle = L.plain(ep.title);
+      files.set(`lab-notes/${slug}/en/index.html`, articleDoc({
+        lang: 'en', slug, title: enTitle || slug, description: ep.summary || enTitle, canonical: `${base}en/`, alternates,
+        main: L.articleMain({ lang: 'en', slug, parsed: ep, date, siteHref, otherHref: base,
+          link: L.makeLinker({ from: `${slug}/${en.path}`, slug, pages, site }) }),
+      }));
+    }
+    if (hasSite) {
+      for (const rel of await walk(join(folder, 'site'))) {
+        const out = `lab-notes/${slug}/site/${rel}`;
+        if (isPublicPath(out)) files.set(out, await readFile(join(folder, 'site', rel)));
+      }
+    }
+    notes.push({ slug, date, title: zp.title, summary, href: base, enHref: en ? `${base}en/` : '' });
+  }
+  notes.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  let list = shell.replace('<!--LAB_NOTES_LIST-->', notes.map(L.listItem).join('\n'));
+  if (notes.length) list = list.replace(/<!--LAB_NOTES_EMPTY-->[\s\S]*?<!--\/LAB_NOTES_EMPTY-->/, '');
+  files.set('lab-notes/index.html', list);
+  return files;
+}
+
+// 下載 onholdlab/lab-notes 的 main（公開 repo，不需要 token），解壓到暫存目錄，回傳路徑。
+export async function fetchLabNotes() {
+  const res = await fetch(`https://codeload.github.com/${L.REPO}/tar.gz/refs/heads/${L.BRANCH}`);
+  if (!res.ok) throw new Error(`lab-notes download failed: HTTP ${res.status}`);
+  const tmp = await mkdtemp(join(tmpdir(), 'ohl-lab-notes-'));
+  const tgz = join(tmp, 'lab-notes.tgz');
+  await writeFile(tgz, Buffer.from(await res.arrayBuffer()));
+  const out = join(tmp, 'src');
+  await mkdir(out);
+  execFileSync('tar', ['-xzf', tgz, '-C', out, '--strip-components=1', '--no-same-owner']);
+  return out;
+}

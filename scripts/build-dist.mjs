@@ -6,6 +6,9 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { packageSite, isPublicPath } from './package-site.mjs';
+import { renderLabNotes, fetchLabNotes } from './lab-notes.mjs';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
 
 export const REQUIRED = [
   'index.html', '404.html', 'sitemap.xml', 'works.json', 'works-i18n.json',
@@ -27,11 +30,12 @@ export const REQUIRED = [
   'midterm-sim/index.html', 'wish-lamp/index.html', 'crossroad/index.html', 'relay-ai-guess/index.html',
   'crossroad/survive/index.html', 'crossroad/bump/index.html',
   'clapping-cat/index.html', 'dodge-dog/index.html', 'tool-twins/index.html',
+  'lab-notes/index.html', 'lab-notes/read/index.html', 'lab-notes/lab-notes.css', 'lab-notes/lab-notes.js',
 ];
 // 公開規則以外，另外不上線的 repo 設定檔。
 const EXCLUDE = [/^package(-lock)?\.json$/, /^docs\//, /^test-results\//];
 
-export async function buildDist(source, output, { required = REQUIRED } = {}) {
+export async function buildDist(source, output, { required = REQUIRED, labNotesDir = null } = {}) {
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: source }).toString('utf8').split('\0').filter(Boolean);
   const paths = tracked.filter(p => isPublicPath(p) && !EXCLUDE.some(r => r.test(p)));
   const missing = required.filter(p => !paths.includes(p));
@@ -41,14 +45,33 @@ export async function buildDist(source, output, { required = REQUIRED } = {}) {
     const data = await readFile(join(source, path));
     files.push({ path, sha256: createHash('sha256').update(data).digest('hex') });
   }
-  return packageSite(source, { files }, output);
+  const count = await packageSite(source, { files }, output);
+  if (!labNotesDir) return count;
+  // /lab-notes/：從 onholdlab/lab-notes 產生的頁面。只覆蓋 lab-notes/index.html（列表的殼），其他一律新檔。
+  const shell = await readFile(join(source, 'lab-notes/index.html'), 'utf8');
+  const generated = await renderLabNotes(labNotesDir, { shell });
+  for (const [path, data] of generated) {
+    if (!path.startsWith('lab-notes/') || !isPublicPath(path)) throw new Error('Unsafe lab-notes path: ' + path);
+    const target = join(output, path);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, data, { flag: path === 'lab-notes/index.html' ? 'w' : 'wx' });
+  }
+  return count + generated.size - 1;
+}
+
+// 部署用：LAB_NOTES_DIR 指定本機 checkout，否則下載 GitHub 上的 main。下載失敗時照樣部署，
+// /lab-notes/ 由瀏覽器端向 GitHub 補列表（lab-notes/lab-notes.js），不擋住其他頁面上線。
+async function labNotesSource() {
+  if (process.env.LAB_NOTES_DIR) return process.env.LAB_NOTES_DIR;
+  try { return await fetchLabNotes(); }
+  catch (error) { console.log(`::warning::lab-notes 沒有抓到，/lab-notes/ 只有列表殼：${error.message}`); return null; }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const output = process.argv[2];
     if (!output) throw new Error('Usage: node scripts/build-dist.mjs NEW_OUTPUT_DIR');
-    const count = await buildDist(process.cwd(), output);
+    const count = await buildDist(process.cwd(), output, { labNotesDir: await labNotesSource() });
     console.log(`Built ${count} public files into ${output}.`);
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
