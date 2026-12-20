@@ -65,6 +65,8 @@ button{font:inherit;color:inherit}
 .deco{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .deco>*{display:none}
 .play-area{min-width:0;display:grid;gap:12px}
+.jump{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--accent);font-weight:700;text-decoration:none}
+.jump:focus-visible,.jump:hover{color:var(--ink)}
 .stage-info{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;min-height:36px}
 .hud{margin-left:auto;font:800 28px/1 var(--f-num);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--accent)}
 .hud small{font:500 12px/1.4 var(--f-body)}
@@ -119,10 +121,6 @@ button{font:inherit;color:inherit}
 .news .tys{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .news .lo{ font:500 12px/1 var(--f-body);padding:4px 7px;white-space:nowrap }
 .news .old{font:500 12px/1.4 var(--f-body);color:var(--muted);text-align:center;padding-top:8px;border:0}
-.faq{display:flex;flex-direction:column;align-items:flex-start;gap:0}
-.faq button{ min-height:44px;padding:8px 0;border:0;background:none;text-align:left;cursor:pointer;font:500 14px/1.3 var(--f-body) }
-.faq button[aria-pressed="true"]{ color:var(--accent);font-weight:700 }
-.ans{min-height:52px;font:400 15px/1.6 var(--f-body);margin:0}
 .qrow{ display:flex;align-items:center;gap:8px }
 .qrow input{flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:500 16px/1.4 var(--f-body);color:var(--ink);padding:0}
 .qrow input::placeholder{color:var(--muted);opacity:1}
@@ -145,6 +143,7 @@ button{font:inherit;color:inherit}
 .show figcaption{font:400 13px/1.4 var(--f-body);color:var(--muted);display:flex;justify-content:space-between;gap:8px}
 .show figcaption b{font:800 16px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
 .foot{ display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;align-items:center;font:500 13px/1.4 var(--f-body);color:var(--muted);padding-top:18px }
+.foot a.onn{margin:0;padding:0;color:inherit;font-size:inherit}
 .foot a{ min-height:44px;display:inline-grid;place-items:center }
 .show button{ border:0;background:none;cursor:pointer;min-height:44px;color:var(--muted);font-size:13px;padding:0 }
 
@@ -177,7 +176,7 @@ button{font:inherit;color:inherit}
   .brand{grid-column:1/-1}
   .winbox{grid-column:1/-1;justify-self:center}
   .stage{height:330px}
-  .low{grid-template-columns:1fr;grid-template-areas:"news" "show" "ask";gap:26px}
+  .low{grid-template-columns:1fr;grid-template-areas:"news" "ask" "show";gap:26px}
   .ad{width:calc(50% - 20px);min-height:92px;grid-template-rows:18px 1fr}
   .ad b{font-size:15px;padding:5px 8px}
   .hud{font-size:22px}
@@ -208,6 +207,12 @@ body{min-height:calc(100dvh + 2px)}
 </script>
 <meta name="google-site-verification" content="-Pa9b5WdT8bJL8NWc6bR-rUI1BDDIZuzSGZKhUPUlN4" />
 <style id="onholdnews-css">
+.reading{display:grid;grid-template-columns:1fr 1fr;gap:16px 36px}
+.reading .onn{margin:0}
+.reading .onn span{font-size:19px}
+.reading .onn small{font-size:15px}
+.reading .onn:focus-visible b,.reading .onn:hover b{color:var(--ink)}
+@media(max-width:720px){.reading{grid-template-columns:1fr;gap:4px}}
 .onn{ display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 14px;padding:8px 0;border:0;color:var(--ink);text-decoration:none;font-family:var(--f-body) }
 .onn b{font:800 15px/1.3 var(--f-num);letter-spacing:.08em;color:var(--accent)}
 .onn span{font-weight:700}
@@ -233,8 +238,14 @@ body{min-height:calc(100dvh + 2px)}
   </div>
  </header>
 
+ <div class="reading">
+  <a class="onn" href="lab-notes/"><b>LAB NOTES</b><span>AI 實驗紀錄 →</span><small>AI 寫摘要時，會把「可能」寫成決定嗎？</small></a>
+  <!-- onholdnews --><a class="onn" id="onnLink" href="weekly/"><b>ONHOLDNEWS</b><span id="onnT">科技遊戲週報 →</span><small id="onnS">每週二，看看新遊戲怎麼把科學變成玩法</small></a>
+ </div>
+
  <div class="play-area">
   <div class="stage-info">
+   <a class="jump" href="#works"><span data-i="newsH"></span> ↓</a>
    <p class="hint" id="hint" data-i="hint"></p>
    <div class="hud" aria-live="polite"><small data-i="today"></small><span id="cnt">0</span></div>
   </div>
@@ -268,19 +279,9 @@ body{min-height:calc(100dvh + 2px)}
  </section>
  </div>
 
- <h2 class="news-h" data-i="newsH"></h2>
- <!-- onholdnews --><a class="onn" id="onnLink" href="weekly/"><b>ONHOLDNEWS</b><span id="onnT">科技遊戲週報 →</span><small id="onnS">每週二，整理把科學真正寫進玩法的新遊戲</small></a>
- <!-- lab-notes --><a class="onn" href="lab-notes/"><b>LAB NOTES</b><span>實驗紀錄 →</span><small>我們拿 AI 做的實驗，結果好壞都公開 · Experiments we ran with AI, published whatever the result</small></a>
- <!-- devlog --><a class="onn" href="devlog/"><b>DEVLOG</b><span>開發日誌 →</span><small>做遊戲時的筆記和手繪草稿 · Notes and hand-drawn sketches from making games</small></a>
+ <h2 id="works" tabindex="-1" class="news-h" data-i="newsH"></h2>
  <div class="low">
   <div class="ask">
-   <p class="h3" data-i="faqH"></p>
-   <div class="faq" id="faq">
-    <button type="button" aria-pressed="false" data-i="q1" data-ia="a1"></button>
-    <button type="button" aria-pressed="false" data-i="q2" data-ia="a2"></button>
-    <button type="button" aria-pressed="false" data-i="q3" data-ia="a3"></button>
-   </div>
-   <p class="ans" id="ans" aria-live="polite"></p>
    <form class="qform" id="qform" novalidate>
     <label class="h3" for="q" data-i="askLabel"></label>
     <div class="qrow"><input id="q" name="q" type="text" placeholder="" data-i-ph="qPh" autocomplete="off" maxlength="2000"><button id="send" type="submit" data-i="send"></button></div>
@@ -305,7 +306,7 @@ body{min-height:calc(100dvh + 2px)}
    <button type="button" id="clear" data-i="clear"></button>
   </figure>
  </div>
- <footer class="foot"><a href="weekly/" class="onn-foot">ONHOLDNEWS</a><a href="devlog/" class="onn-foot">DEVLOG</a><a href="privacy/" id="privLink" data-i="privacy"></a><span data-text="home.copyright"></span></footer>
+ <footer class="foot"><a class="onn" href="devlog/"><span id="logTitle">開發日誌 →</span></a><a href="privacy/" id="privLink" data-i="privacy"></a><span data-text="home.copyright"></span></footer>
 </div>
 
 <script src="js/feedback.js"></script>
@@ -333,13 +334,6 @@ const HOME_KEYS={
   "hint": "home.hint",
   "today": "home.today",
   "newsH": "home.newsH",
-  "faqH": "home.faqH",
-  "q1": "home.faq.about.question",
-  "a1": "home.faq.about.answer",
-  "q2": "home.faq.cost.question",
-  "a2": "home.faq.cost.answer",
-  "q3": "home.faq.collaboration.question",
-  "a3": "home.faq.collaboration.answer",
   "askLabel": "home.askLabel",
   "qPh": "home.feedback.messagePlaceholder",
   "send": "home.send",
@@ -378,10 +372,7 @@ function localeView(code){
 const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
  title:'onholdlab 待合室',desc:'onholdlab 待合室：ひとりでAIを使い、アイデアを作品にしている場所。',
  brandSub:'待合室',latestLab:'できたて',bellLab:'ベル',bellAria:'ベルを鳴らして窓を開け、最新作を見る',
- stageAria:'広告たたきミニゲーム：広告をタップすると猫が飛んでいってたたき落とす',hint:'広告をタップすると、猫がたたき落とします',today:'今日たたいた数',newsH:'最新情報',faqH:'よくある質問',
- q1:'onholdlabって何？',a1:'ひとりでAIを使って、アイデアを作品にしている場所です。完成前の作品も、先にここで試せます。',
- q2:'お金はかかる？',a2:'今はすべて無料。ブラウザで開くだけで遊べて、ダウンロードも登録もいりません。',
- q3:'一緒に何かやりたい？',a3:'上のステージには協力相手のための場所を空けてあります。コラボや掲載のご相談は、下のフォームかDMでどうぞ。',
+ stageAria:'広告たたきミニゲーム：広告をタップすると猫が飛んでいってたたき落とす',hint:'広告をタップすると、猫がたたき落とします',today:'今日たたいた数',newsH:'ゲームとツール',
  askLabel:'質問や感想をどうぞ',qPh:'ここに入力…',send:'送信',qcLabel:'返信がほしい場合は連絡先を',qcPh:'返信がほしい？メールかIGを（任意）',
  findH:'見つけてね',newsAria:'最新情報（新しい順）',older:'↓ 下に行くほど古い',artAria:'たたかれた広告が残した線',
  empty:'たたいた広告は線になって、ここに住みつきます',cap:'たたかれた広告が残した線',clear:'消してやり直す',
@@ -394,10 +385,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
 },ko:{
  title:'onholdlab 대기실',desc:'onholdlab 대기실: 혼자 AI로 아이디어를 작품으로 만드는 곳.',
  brandSub:'대기실',latestLab:'방금 완성',bellLab:'벨',bellAria:'벨을 눌러 창을 열고 최신 작품 보기',
- stageAria:'광고 때리기 미니게임: 광고를 누르면 고양이가 달려가 쳐 낸다',hint:'광고를 누르면 고양이가 쳐 내요',today:'오늘 쳐 낸 수',newsH:'최신 소식',faqH:'자주 묻는 질문',
- q1:'onholdlab이 뭐예요?',a1:'혼자 AI로 아이디어를 작품으로 만드는 곳이에요. 아직 완성 전인 작품도 여기서 먼저 해 볼 수 있어요.',
- q2:'돈이 드나요?',a2:'지금은 모두 무료예요. 브라우저로 열면 바로 되고, 다운로드나 가입이 필요 없어요.',
- q3:'함께하고 싶다면?',a3:'위 무대에 협업 자리를 비워 뒀어요. 협업이나 게재 문의는 아래에 남기거나 DM 주세요.',
+ stageAria:'광고 때리기 미니게임: 광고를 누르면 고양이가 달려가 쳐 낸다',hint:'광고를 누르면 고양이가 쳐 내요',today:'오늘 쳐 낸 수',newsH:'게임과 도구',
  askLabel:'질문이나 의견을 남겨 주세요',qPh:'여기에 입력…',send:'보내기',qcLabel:'답장을 받으려면 연락처를 남겨 주세요',qcPh:'답장을 원하나요? 이메일이나 IG (선택)',
  findH:'우리를 찾는 곳',newsAria:'최신 소식, 최신순',older:'↓ 아래로 갈수록 오래됨',artAria:'쳐 낸 광고가 남긴 선',
  empty:'쳐 낸 광고는 선이 되어 여기 살아요',cap:'쳐 낸 광고가 남긴 선',clear:'지우고 다시 하기',
@@ -410,10 +398,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
 },es:{
  title:'onholdlab · La sala de espera',desc:'onholdlab, la sala de espera: una persona convirtiendo ideas en obras con IA.',
  brandSub:'La sala de espera',latestLab:'Recién terminado',bellLab:'Timbre',bellAria:'Toca el timbre para abrir la ventana y ver lo último',
- stageAria:'Minijuego de anuncios: toca un anuncio y el gato corre a tirarlo',hint:'Toca un anuncio. El gato lo tira.',today:'Tirados hoy',newsH:'Lo último',faqH:'Preguntas frecuentes',
- q1:'¿Qué es onholdlab?',a1:'Una persona convirtiendo ideas en obras con IA. Las obras sin terminar se publican aquí primero, para que las pruebes antes.',
- q2:'¿Cuesta algo?',a2:'Por ahora todo es gratis. Funciona en el navegador: sin descargas ni registro.',
- q3:'¿Quieres colaborar?',a3:'El escenario de arriba tiene un hueco reservado para colaboraciones. Para colaborar o anunciarte, deja un mensaje abajo o escríbenos por DM.',
+ stageAria:'Minijuego de anuncios: toca un anuncio y el gato corre a tirarlo',hint:'Toca un anuncio. El gato lo tira.',today:'Tirados hoy',newsH:'Juegos y herramientas',
  askLabel:'Pregúntanos o deja tu opinión',qPh:'Escribe aquí…',send:'Enviar',qcLabel:'Deja un contacto si quieres respuesta',qcPh:'¿Quieres respuesta? Deja un email o tu IG (opcional)',
  findH:'Encuéntranos',newsAria:'Lo último, de más nuevo a más antiguo',older:'↓ Más antiguo hacia abajo',artAria:'Líneas que dejaron los anuncios tirados',
  empty:'Los anuncios tirados se vuelven líneas y viven aquí',cap:'Lo que dejaron los anuncios tirados',clear:'Borrar y empezar de nuevo',
@@ -426,10 +411,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
 },de:{
  title:'onholdlab · Das Wartezimmer',desc:'onholdlab, das Wartezimmer: eine Person, die mit KI Ideen in Werke verwandelt.',
  brandSub:'Das Wartezimmer',latestLab:'Gerade fertig',bellLab:'Klingel',bellAria:'Klingeln, um das Fenster zu öffnen und das neueste Werk zu sehen',
- stageAria:'Werbe-Minispiel: Tippe auf eine Anzeige und die Katze haut sie weg',hint:'Tippe auf eine Anzeige. Die Katze haut sie weg.',today:'Heute weggehauen',newsH:'Neuestes',faqH:'Häufige Fragen',
- q1:'Was ist onholdlab?',a1:'Eine Person, die mit KI Ideen in Werke verwandelt. Unfertiges landet zuerst hier, damit du es früh ausprobieren kannst.',
- q2:'Kostet das etwas?',a2:'Alles ist im Moment kostenlos. Läuft im Browser: kein Download, keine Anmeldung.',
- q3:'Lust auf Zusammenarbeit?',a3:'Auf der Bühne oben ist ein Platz für Partner reserviert. Für Kooperationen oder Werbung schreib unten eine Nachricht oder eine DM.',
+ stageAria:'Werbe-Minispiel: Tippe auf eine Anzeige und die Katze haut sie weg',hint:'Tippe auf eine Anzeige. Die Katze haut sie weg.',today:'Heute weggehauen',newsH:'Spiele und Tools',
  askLabel:'Frag uns oder gib Feedback',qPh:'Hier tippen…',send:'Senden',qcLabel:'Hinterlass einen Kontakt, wenn du eine Antwort willst',qcPh:'Antwort gewünscht? E-Mail oder IG angeben (optional)',
  findH:'Hier findest du uns',newsAria:'Neueste Werke, neueste zuerst',older:'↓ Weiter unten wird es älter',artAria:'Linien, die weggehauene Anzeigen hinterlassen haben',
  empty:'Weggehauene Anzeigen werden zu Linien und wohnen hier',cap:'Was die weggehauenen Anzeigen hinterließen',clear:'Löschen und neu anfangen',
@@ -442,10 +424,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
 },fr:{
  title:'onholdlab · La salle d’attente',desc:'onholdlab, la salle d’attente : une personne qui transforme des idées en œuvres avec l’IA.',
  brandSub:'La salle d’attente',latestLab:'Tout juste fini',bellLab:'Sonnette',bellAria:'Sonne pour ouvrir la fenêtre et voir la dernière œuvre',
- stageAria:'Mini-jeu des pubs : touche une pub et le chat court la faire tomber',hint:'Touche une pub. Le chat la fait tomber.',today:'Tombées aujourd’hui',newsH:'Nouveautés',faqH:'Questions fréquentes',
- q1:'C’est quoi onholdlab ?',a1:'Une personne qui transforme des idées en œuvres avec l’IA. Les œuvres pas encore finies arrivent ici en premier, pour que tu les essaies tôt.',
- q2:'C’est payant ?',a2:'Tout est gratuit pour l’instant. Ça marche dans le navigateur : rien à télécharger, pas d’inscription.',
- q3:'Envie de collaborer ?',a3:'La scène du dessus garde une place pour des partenaires. Pour collaborer ou faire de la pub, laisse un message ci-dessous ou écris-nous en DM.',
+ stageAria:'Mini-jeu des pubs : touche une pub et le chat court la faire tomber',hint:'Touche une pub. Le chat la fait tomber.',today:'Tombées aujourd’hui',newsH:'Jeux et outils',
  askLabel:'Pose une question ou laisse un avis',qPh:'Écris ici…',send:'Envoyer',qcLabel:'Laisse un contact si tu veux une réponse',qcPh:'Envie d’une réponse ? Laisse un e-mail ou ton IG (facultatif)',
  findH:'Nous trouver',newsAria:'Nouveautés, de la plus récente à la plus ancienne',older:'↓ Plus ancien en descendant',artAria:'Les lignes laissées par les pubs tombées',
  empty:'Les pubs tombées deviennent des lignes et vivent ici',cap:'Ce que les pubs tombées ont laissé',clear:'Effacer et recommencer',
@@ -470,9 +449,12 @@ for(const attr of ['aria-label','placeholder','alt','title','content'])document.
  document.querySelectorAll('[data-i-ph]').forEach(e=>{e.placeholder=L[e.dataset.iPh]});
  document.querySelectorAll('[data-i-aria]').forEach(e=>{e.setAttribute('aria-label',L[e.dataset.iAria])});
  $('privLink').href=lang==='zh'?'privacy/':'privacy/?lang='+lang;
+ document.querySelector('.reading a[href="lab-notes/"] span').textContent=lang==='zh'?'AI 實驗紀錄 →':'AI experiments →';
+ document.querySelector('.reading a[href="lab-notes/"] small').textContent=lang==='zh'?'AI 寫摘要時，會把「可能」寫成決定嗎？':'Can an AI summary turn a suggestion into a decision?';
+ $('logTitle').textContent=lang==='zh'?'開發日誌 →':'Devlog →';
  $('onnLink').href=lang==='zh'?'weekly/':'weekly/en/';
  $('onnT').textContent=lang==='zh'?'科技遊戲週報 →':'Science games weekly →';
- $('onnS').textContent=lang==='zh'?'每週二，整理把科學真正寫進玩法的新遊戲':'Every Tuesday: new games where real science runs the mechanics';
+ $('onnS').textContent=lang==='zh'?'每週二，看看新遊戲怎麼把科學變成玩法':'Every Tuesday: new games where real science runs the mechanics';
  $('langLabel').textContent=LANGS.find(x=>x[0]===lang)[1];
  $('lang').setAttribute('aria-label',OHLi18n.t('common.language')+': '+$('langLabel').textContent);
  $('langOptions').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
@@ -532,10 +514,6 @@ $('num').onclick=()=>{const lab=document.querySelector('.win .lab'),w=$('win');
 $('latest').addEventListener('blur',()=>{clearTimeout(winT);winT=setTimeout(()=>{$('win').classList.remove('open');$('bell').setAttribute('aria-expanded','false');$('latest').tabIndex=-1},2500)});
 
 /* ---------- 提問 ---------- */
-$('faq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- const on=b.getAttribute('aria-pressed')!=='true';document.querySelectorAll('#faq button').forEach(x=>x.setAttribute('aria-pressed','false'));
- b.setAttribute('aria-pressed',on);$('ans').textContent=on?t(b.dataset.ia):''});
-applyLangHooks.push(()=>{const b=document.querySelector('#faq button[aria-pressed="true"]');$('ans').textContent=b?t(b.dataset.ia):''});
 $('qform').addEventListener('submit',e=>{e.preventDefault();
  const note=$('qnote'),btn=$('send'),q=$('q').value.trim(),c=$('qc').value.trim();note.classList.remove('ok');
  if(!q){note.textContent=t('needText');$('q').focus();return}
