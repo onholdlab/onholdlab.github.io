@@ -239,7 +239,7 @@ body{min-height:calc(100dvh + 2px)}
  </header>
 
  <div class="reading">
-  <a class="onn" href="lab-notes/"><b>LAB NOTES</b><span>AI 實驗紀錄 →</span><small>AI 寫摘要時，會把「可能」寫成決定嗎？</small></a>
+  <a class="onn" href="lab-notes/"><b>LAB NOTES</b><span>AI 實驗 →</span><small>AI 寫摘要時，會把「可能」寫成決定嗎？</small></a>
   <!-- onholdnews --><a class="onn" id="onnLink" href="weekly/"><b>ONHOLDNEWS</b><span id="onnT">科技遊戲週報 →</span><small id="onnS">每週二，看看新遊戲怎麼把科學變成玩法</small></a>
  </div>
 
@@ -449,7 +449,7 @@ for(const attr of ['aria-label','placeholder','alt','title','content'])document.
  document.querySelectorAll('[data-i-ph]').forEach(e=>{e.placeholder=L[e.dataset.iPh]});
  document.querySelectorAll('[data-i-aria]').forEach(e=>{e.setAttribute('aria-label',L[e.dataset.iAria])});
  $('privLink').href=lang==='zh'?'privacy/':'privacy/?lang='+lang;
- document.querySelector('.reading a[href="lab-notes/"] span').textContent=lang==='zh'?'AI 實驗紀錄 →':'AI experiments →';
+ document.querySelector('.reading a[href="lab-notes/"] span').textContent=lang==='zh'?'AI 實驗 →':'AI experiments →';
  document.querySelector('.reading a[href="lab-notes/"] small').textContent=lang==='zh'?'AI 寫摘要時，會把「可能」寫成決定嗎？':'Can an AI summary turn a suggestion into a decision?';
  $('logTitle').textContent=lang==='zh'?'開發日誌 →':'Devlog →';
  $('onnLink').href=lang==='zh'?'weekly/':'weekly/en/';
