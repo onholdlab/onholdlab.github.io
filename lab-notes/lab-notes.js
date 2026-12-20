@@ -172,7 +172,8 @@
     var title = '';
     var byline = '';
     var i = 0;
-    while (i < lines.length && !lines[i].trim()) i++;
+    // 標題前給 GitHub 讀者的官網連結行（官網版：https://onholdlab.com/lab-notes/...）在官網上不顯示。
+    while (i < lines.length && (!lines[i].trim() || (/onholdlab\.com\/lab-notes\//.test(lines[i]) && !/^#/.test(lines[i])))) i++;
     var m = (lines[i] || '').match(/^#\s+(.*?)\s*#*\s*$/);
     if (m) { title = m[1]; i++; }
     while (i < lines.length && !lines[i].trim()) i++;

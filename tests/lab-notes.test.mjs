@@ -57,6 +57,10 @@ test('article pages prefer article/, add an English page and a language switch',
   assert.doesNotMatch(beta, /class="lang"/);
   assert.doesNotMatch(beta, /README\.en\.md/);
   assert.match(beta, /<h2>為什麼做這個<\/h2>/);
+  // README 最上面的「官網版：https://onholdlab.com/lab-notes/...」是給 GitHub 讀者的，官網頁面不重複顯示，標題照常取得。
+  assert.match(beta, /<h1>貝塔實驗<\/h1>/);
+  assert.doesNotMatch(beta, /官網版/);
+  assert.match(text(files, 'lab-notes/index.html'), />貝塔實驗<\/a>/);
 });
 
 test('markdown renders headings, lists, tables, code and rewrites links safely', async () => {
