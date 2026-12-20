@@ -1,0 +1,25 @@
+/* LAB NOTES：沿用週報（news.css、editorial.css），這裡只補 Markdown 本文會用到的元素。不用框、不用底線。 */
+a{text-decoration:none}
+.note-body{margin-top:8px}
+.note-body h2{font-size:clamp(22px,2.6vw,28px);line-height:1.35;margin:48px 0 12px;font-weight:800}
+.note-body h3{margin-top:30px}
+.note-body p,.note-body li{line-height:1.85}
+.note-body ul,.note-body ol{padding-left:1.4em}
+.note-body li+li{margin-top:6px}
+.note-body strong{font-weight:800}
+.note-body a{font-weight:700}
+.note-body code{font-family:ui-monospace,"SFMono-Regular",Menlo,monospace;font-size:.9em;color:var(--accent)}
+.note-body pre{overflow-x:auto;font-size:14px;line-height:1.6;margin:20px 0}
+.note-body pre code{color:var(--ink);font-size:inherit}
+.note-body blockquote{margin:20px 0;padding:0 0 0 1em;color:var(--muted)}
+.note-body hr{height:0;border:0;margin:40px 0}
+.note-body img{max-width:100%;height:auto}
+.table-wrap{overflow-x:auto;margin:20px 0}
+.note-body table{border-collapse:collapse;font-size:15px;line-height:1.6;min-width:100%}
+.note-body th,.note-body td{padding:6px 18px 6px 0;text-align:left;vertical-align:top}
+.note-body th{color:var(--muted);font-weight:700;font-size:13px;letter-spacing:.04em}
+.lab-home .issues li{padding:18px 0}
+.lab-home .issues .names{display:block}
+.lab-home .issues a.en{display:inline;font-size:14px;font-weight:700;color:var(--accent)}
+.lab-home .lede{max-width:640px;color:var(--muted)}
+.issue-heading .meta a{font-weight:700}
