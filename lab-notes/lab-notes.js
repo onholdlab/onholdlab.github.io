@@ -197,7 +197,7 @@
 
   // 署名行去掉語言連結（切換放在頁首），其他照常轉換。
   function bylineHtml(byline, link) {
-    var b = byline.replace(/\[(English|中文|Chinese)\]\([^)]*\)/g, '').replace(/[　\s]*[｜|][　\s]*(?=[｜|]|$)/g, '').replace(/^[　\s｜|]+|[　\s｜|]+$/g, '');
+    var b = byline.replace(/\[(English|中文|繁體中文|Chinese)\]\([^)]*\)/g, '').replace(/[　\s]*[｜|][　\s]*(?=[｜|]|$)/g, '').replace(/^[　\s｜|]+|[　\s｜|]+$/g, '');
     return inline(b, link);
   }
 
@@ -219,23 +219,24 @@
       if (cells.length < 2) continue;
       var m = cells[0].match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       var name = m ? m[2].replace(/\/$/, '') : cells[0];
-      if (name === slug || (m && m[1] === slug)) return plain(cells.slice(1).join(' ').replace(/\s*文章[:：].*$/, ''));
+      if (name === slug || (m && m[1] === slug)) return plain(cells.slice(1).join(' ').replace(/\s*文章[:：].*$/, '').replace(/\s*\[Read the article\]\([^)]*\)/g, ''));
     }
     return '';
   }
 
-  // 一篇的資料 → 列表的一列（新到舊排序靠 data-date）。
+  // 一篇的資料 → 列表的一列（新到舊排序靠 data-date）。語言切換只放在頁首，不在每一列另放連結；
+  // 英文列表裡沒有英文版的那篇標 zhOnly（首頁對中文限定遊戲也用「Chinese only」）。
   function listItem(n) {
     return '<li data-slug="' + esc(n.slug) + '" data-date="' + esc(n.date || '') + '"><small>' +
       (n.date ? '<time datetime="' + esc(n.date) + '">' + esc(n.date) + '</time>' : '') + '</small>' +
       '<a href="' + esc(n.href) + '">' + esc(plain(n.title) || n.slug) + '</a>' +
       (n.summary ? '<span class="names">' + esc(shorten(n.summary, 140)) + '</span>' : '') +
-      (n.enHref ? '<span class="names"><a class="en" href="' + esc(n.enHref) + '" hreflang="en" lang="en">English</a></span>' : '') + '</li>';
+      (n.zhOnly ? '<span class="names zh-only" lang="en">' + T.en.zhOnly + '</span>' : '') + '</li>';
   }
 
   var T = {
-    zh: { all: '← 所有實驗', data: '資料與程式（GitHub）', site: '互動頁', other: 'English', otherLang: 'en', note: '這一頁由 GitHub 上的 onholdlab/lab-notes 自動產生。資料、程式和完整紀錄都在', series: 'ONHOLDLAB LAB NOTES' },
-    en: { all: '← All experiments', data: 'Data and code (GitHub)', site: 'Interactive page', other: '中文', otherLang: 'zh-Hant', note: 'This page is generated from onholdlab/lab-notes on GitHub. Data, code and the full record are in', series: 'ONHOLDLAB LAB NOTES' },
+    zh: { home: '/lab-notes/', all: '← 所有實驗', data: '資料與程式（GitHub）', site: '互動頁', other: 'English', otherLang: 'en', note: '這一頁由 GitHub 上的 onholdlab/lab-notes 自動產生。資料、程式和完整紀錄都在', series: 'ONHOLDLAB LAB NOTES' },
+    en: { home: '/lab-notes/en/', zhOnly: 'Chinese only', all: '← All experiments', data: 'Data and code (GitHub)', site: 'Interactive page', other: '中文', otherLang: 'zh-Hant', note: 'This page is generated from onholdlab/lab-notes on GitHub. Data, code and the full record are in', series: 'ONHOLDLAB LAB NOTES' },
   };
 
   // 文章頁的 <main> 內容。o: {lang, slug, parsed, date, link, otherHref, siteHref}
@@ -250,7 +251,7 @@
     if (o.date && (!byline || byline.indexOf(o.date) < 0)) meta.push('<time datetime="' + esc(o.date) + '">' + esc(o.date) + '</time>');
     meta.push('<a href="' + esc(folder) + '" rel="noopener">' + t.data + '</a>');
     if (o.siteHref) meta.push('<a href="' + esc(o.siteHref) + '">' + t.site + '</a>');
-    return '<nav class="top"><a href="/lab-notes/">' + t.all + '</a>' +
+    return '<nav class="top"><a href="' + t.home + '">' + t.all + '</a>' +
       (o.otherHref ? '<span><a class="lang" href="' + esc(o.otherHref) + '" hreflang="' + t.otherLang + '" lang="' + t.otherLang + '">' + t.other + '</a></span>' : '<span></span>') + '</nav>\n' +
       '<header class="issue-heading"><p class="series">' + t.series + '</p>\n<h1>' + inline(o.parsed.title || o.slug, o.link) + '</h1>\n' +
       '<p class="meta">' + meta.join(' · ') + '</p></header>\n' +
@@ -294,16 +295,25 @@
 
   // 列表頁：部署版沒有的資料夾，從 GitHub 補上。
   function augmentList(list) {
+    var en = list.getAttribute('data-lang') === 'en';
     get(API, true).then(function (entries) {
       if (!Array.isArray(entries)) return;
       var have = {};
       [].forEach.call(list.querySelectorAll('[data-slug]'), function (li) { have[li.getAttribute('data-slug')] = 1; });
       var todo = entries.filter(function (e) { return e && e.type === 'dir' && isSlug(e.name) && !have[e.name]; });
       return Promise.all(todo.map(function (e) {
-        return get(RAW + e.name + '/README.zh-Hant.md').catch(function () { return get(RAW + e.name + '/README.md'); }).then(function (md) {
-          var p = parse(md);
+        // 中文列表讀中文 README；英文列表讀英文（README.zh-Hant.md 存在時 README.md 是英文，否則 README.en.md），沒有英文就用中文並標 Chinese only。
+        var zhHant = get(RAW + e.name + '/README.zh-Hant.md').then(function (t) { return t; }, function () { return null; });
+        return zhHant.then(function (zhText) {
+          var zh = zhText != null ? Promise.resolve(zhText) : get(RAW + e.name + '/README.md');
+          if (!en) return zh.then(function (md) { return { md: md }; });
+          var enMd = zhText != null ? get(RAW + e.name + '/README.md') : get(RAW + e.name + '/README.en.md');
+          return enMd.then(function (md) { return { md: md, en: true }; }, function () { return zh.then(function (md) { return { md: md, zhOnly: true }; }); });
+        }).then(function (r) {
+          var p = parse(r.md);
+          var href = '/lab-notes/read/?n=' + encodeURIComponent(e.name) + (r.en ? '&lang=en' : '');
           var tmp = document.createElement('ul');
-          tmp.innerHTML = listItem({ slug: e.name, date: p.date || (e.name.match(/\d{4}-\d{2}$/) || [''])[0], title: p.title, summary: p.summary, href: '/lab-notes/read/?n=' + encodeURIComponent(e.name) });
+          tmp.innerHTML = listItem({ slug: e.name, date: p.date || (e.name.match(/\d{4}-\d{2}$/) || [''])[0], title: p.title, summary: p.summary, href: href, zhOnly: !!r.zhOnly });
           list.appendChild(tmp.firstChild);
           var empty = document.querySelector('[data-lab-notes-empty]');
           if (empty) empty.hidden = true;
