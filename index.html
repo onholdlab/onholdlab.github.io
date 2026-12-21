@@ -452,6 +452,7 @@ for(const attr of ['aria-label','placeholder','alt','title','content'])document.
  const labLink=document.querySelector('.reading a.onn[href^="lab-notes/"]');labLink.href=lang==='zh'?'lab-notes/':'lab-notes/en/';
  labLink.querySelector('span').textContent=lang==='zh'?'AI 實驗 →':'AI experiments →';
  labLink.querySelector('small').textContent=lang==='zh'?'AI 寫摘要時，會把「可能」寫成決定嗎？':'Can an AI summary turn a suggestion into a decision?';
+ $('logTitle').parentElement.href=lang==='zh'?'devlog/':'devlog/en/';
  $('logTitle').textContent=lang==='zh'?'開發日誌 →':'Devlog →';
  $('onnLink').href=lang==='zh'?'weekly/':'weekly/en/';
  $('onnT').textContent=lang==='zh'?'科技遊戲週報 →':'Science games weekly →';
