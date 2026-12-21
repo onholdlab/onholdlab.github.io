@@ -20,6 +20,6 @@ a{text-decoration:none}
 .note-body th{color:var(--muted);font-weight:700;font-size:13px;letter-spacing:.04em}
 .lab-home .issues li{padding:18px 0}
 .lab-home .issues .names{display:block}
-.lab-home .issues a.en{display:inline;font-size:14px;font-weight:700;color:var(--accent)}
+.lab-home .issues .zh-only{font-size:13px;font-weight:700;color:var(--muted)}
 .lab-home .lede{max-width:640px;color:var(--muted)}
 .issue-heading .meta a{font-weight:700}

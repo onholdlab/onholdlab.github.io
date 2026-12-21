@@ -30,10 +30,12 @@ export const REQUIRED = [
   'midterm-sim/index.html', 'wish-lamp/index.html', 'crossroad/index.html', 'relay-ai-guess/index.html',
   'crossroad/survive/index.html', 'crossroad/bump/index.html',
   'clapping-cat/index.html', 'dodge-dog/index.html', 'tool-twins/index.html',
-  'lab-notes/index.html', 'lab-notes/read/index.html', 'lab-notes/lab-notes.css', 'lab-notes/lab-notes.js',
+  'lab-notes/index.html', 'lab-notes/en/index.html', 'lab-notes/read/index.html', 'lab-notes/lab-notes.css', 'lab-notes/lab-notes.js',
 ];
 // 公開規則以外，另外不上線的 repo 設定檔。
 const EXCLUDE = [/^package(-lock)?\.json$/, /^docs\//, /^test-results\//];
+
+const SHELLS = ['lab-notes/index.html', 'lab-notes/en/index.html'];
 
 export async function buildDist(source, output, { required = REQUIRED, labNotesDir = null } = {}) {
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: source }).toString('utf8').split('\0').filter(Boolean);
@@ -47,16 +49,17 @@ export async function buildDist(source, output, { required = REQUIRED, labNotesD
   }
   const count = await packageSite(source, { files }, output);
   if (!labNotesDir) return count;
-  // /lab-notes/：從 onholdlab/lab-notes 產生的頁面。只覆蓋 lab-notes/index.html（列表的殼），其他一律新檔。
+  // /lab-notes/：從 onholdlab/lab-notes 產生的頁面。只覆蓋中英文列表的殼，其他一律新檔。
   const shell = await readFile(join(source, 'lab-notes/index.html'), 'utf8');
-  const generated = await renderLabNotes(labNotesDir, { shell });
+  const shellEn = await readFile(join(source, 'lab-notes/en/index.html'), 'utf8');
+  const generated = await renderLabNotes(labNotesDir, { shell, shellEn });
   for (const [path, data] of generated) {
     if (!path.startsWith('lab-notes/') || !isPublicPath(path)) throw new Error('Unsafe lab-notes path: ' + path);
     const target = join(output, path);
     await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, data, { flag: path === 'lab-notes/index.html' ? 'w' : 'wx' });
+    await writeFile(target, data, { flag: SHELLS.includes(path) ? 'w' : 'wx' });
   }
-  return count + generated.size - 1;
+  return count + generated.size - SHELLS.filter(p => generated.has(p)).length;
 }
 
 // 部署用：LAB_NOTES_DIR 指定本機 checkout，否則下載 GitHub 上的 main。下載失敗時照樣部署，

@@ -62,9 +62,13 @@ ${main}
 }
 
 // 讀一個 lab-notes checkout，回傳 Map(發布路徑 → 內容)。shell 是 lab-notes/index.html 的原檔。
-export async function renderLabNotes(dir, { shell }) {
+// shellEn 是 lab-notes/en/index.html 的原檔；有給才產生英文列表（語言切換跟 /weekly/ 一樣放在頁首）。
+export async function renderLabNotes(dir, { shell, shellEn = null }) {
   const files = new Map();
-  const indexMd = (await read(join(dir, 'README.zh-Hant.md'))) || (await read(join(dir, 'README.md'))) || '';
+  const rootZhHant = await read(join(dir, 'README.zh-Hant.md'));
+  const indexMd = rootZhHant || (await read(join(dir, 'README.md'))) || '';
+  // 根目錄有 README.zh-Hant.md 時 README.md 是英文；舊結構看 README.en.md。
+  const indexEnMd = (rootZhHant != null ? await read(join(dir, 'README.md')) : await read(join(dir, 'README.en.md'))) || '';
   const notes = [];
   for (const e of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
     if (!e.isDirectory() || !L.isSlug(e.name)) continue;
@@ -97,8 +101,10 @@ export async function renderLabNotes(dir, { shell }) {
         link: L.makeLinker({ from: `${slug}/${zh.path}`, slug, pages, site }) }),
     }));
     let enTitle = '';
+    let enSummary = '';
     if (en) {
       const ep = L.parse(en.text);
+      enSummary = L.summaryFromIndex(indexEnMd, slug) || (zhHant != null ? L.parse(await read(join(folder, 'README.md'))).summary : '') || ep.summary;
       enTitle = L.plain(ep.title);
       files.set(`lab-notes/${slug}/en/index.html`, articleDoc({
         lang: 'en', slug, title: enTitle || slug, description: ep.summary || enTitle, canonical: `${base}en/`, alternates,
@@ -112,12 +118,20 @@ export async function renderLabNotes(dir, { shell }) {
         if (isPublicPath(out)) files.set(out, await readFile(join(folder, 'site', rel)));
       }
     }
-    notes.push({ slug, date, title: zp.title, summary, href: base, enHref: en ? `${base}en/` : '' });
+    notes.push({ slug, date, title: zp.title, summary, href: base, en: en ? { title: enTitle, summary: enSummary, href: `${base}en/` } : null });
   }
   notes.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
   let list = shell.replace('<!--LAB_NOTES_LIST-->', notes.map(L.listItem).join('\n'));
   if (notes.length) list = list.replace(/<!--LAB_NOTES_EMPTY-->[\s\S]*?<!--\/LAB_NOTES_EMPTY-->/, '');
   files.set('lab-notes/index.html', list);
+  if (shellEn != null) {
+    const enItems = notes.map(n => n.en
+      ? L.listItem({ slug: n.slug, date: n.date, title: n.en.title, summary: n.en.summary, href: n.en.href })
+      : L.listItem({ slug: n.slug, date: n.date, title: n.title, summary: '', href: n.href, zhOnly: true }));
+    let enList = shellEn.replace('<!--LAB_NOTES_LIST-->', enItems.join('\n'));
+    if (notes.length) enList = enList.replace(/<!--LAB_NOTES_EMPTY-->[\s\S]*?<!--\/LAB_NOTES_EMPTY-->/, '');
+    files.set('lab-notes/en/index.html', enList);
+  }
   return files;
 }
 
