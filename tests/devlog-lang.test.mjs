@@ -31,8 +31,11 @@ test('英文頁：lang="en"、頁首可切回中文、hreflang 兩頁都有、�
   assert.doesNotMatch(body.replace(/<[^>]+>/g, ''), /[\u4e00-\u9fff]/, 'English page body has no Chinese text');
 });
 
-test('英文頁：已上線的英文原文照用，手繪圖用同一張', () => {
-  assert.match(en, /As a kid I watched artists take turns working on one drawing\./);
+// 2026-12-21：why 段舊英文是中文四段的濃縮（少了「印象裡，玩畫畫遊戲總得看著時間」），改成逐句忠實譯文；其他已上線英文照用。
+test('英文頁：why 段逐句對應中文四段，其他已上線英文照用，手繪圖用同一張', () => {
+  assert.match(en, /drawing games always made you keep an eye on the clock/);
+  assert.match(en, /drawn for two days and still aren’t done/);
+  assert.doesNotMatch(en, /spend days drawing/);
   assert.match(en, /Making this little game was one way to hold on to something I liked at the time\./);
   assert.match(en, /<figure class="note" data-note="sketch"><img src="\/devlog\/img\/relay-sketch\.webp"/);
 });
