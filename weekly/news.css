@@ -3,6 +3,7 @@
 :root[data-theme="dark"]{--bg:#10221d;--ink:#e3efe9;--muted:#9fb8b0;--panel:#17302a;--line:#9fb8b0;--accent:#ff6b5e;--tag:#24443b;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.8 "Noto Sans TC","Noto Sans CJK TC",system-ui,sans-serif}
+html[lang="en"] body{font-family:"Inter","Noto Sans TC",system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:20px 16px 72px;overflow-wrap:anywhere}
 a{ color:var(--accent);text-decoration:none }
 :focus-visible{ outline:none;color:var(--accent) }

@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>開發日誌｜onholdlab</title>
-<meta name="description" content="onholdlab 做遊戲時的筆記和手繪草稿。Notes and hand-drawn sketches from making games.">
+<meta name="description" content="onholdlab 做遊戲時的筆記和手繪草稿。">
 <link rel="canonical" href="https://onholdlab.com/devlog/">
+<link rel="alternate" hreflang="zh-Hant" href="https://onholdlab.com/devlog/">
+<link rel="alternate" hreflang="en" href="https://onholdlab.com/devlog/en/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="onholdlab">
 <meta property="og:title" content="開發日誌｜onholdlab">
@@ -23,12 +25,13 @@ main{max-width:720px;margin:0 auto;padding:20px 16px 72px;overflow-wrap:anywhere
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:none;color:var(--accent)}
 .play:focus-visible{color:var(--ink)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
-.top a{min-height:44px;display:inline-grid;place-items:center}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:12px;row-gap:0;font-weight:700}
+.top a{min-height:44px;display:inline-grid;place-items:center;white-space:nowrap;overflow-wrap:normal}
+.top span{display:flex;gap:8px;align-items:center}
+.lang{font-size:14px}
 .series{font:700 13px/1.4 "Inter",system-ui,sans-serif;letter-spacing:.14em;color:var(--accent);margin:28px 0 6px}
 h1{font-size:30px;line-height:1.35;margin:0 0 8px;font-weight:900}
 .lede{margin:0}
-.en{color:var(--muted);font-size:15px;line-height:1.7;margin:4px 0 0}
 article{margin:56px 0 0}
 .date{font:800 14px "Inter",sans-serif;color:var(--accent);letter-spacing:.06em;margin:0}
 h2{font-size:24px;line-height:1.35;margin:2px 0 14px}
@@ -37,10 +40,6 @@ h2{font-size:24px;line-height:1.35;margin:2px 0 14px}
 .note.text{line-height:1.95;font-size:19px;margin:0 0 6px}
 .note.text p{margin:0}
 figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin:-4px 0 10px}
-details{font-size:15px;color:var(--muted)}
-summary{cursor:pointer;min-height:44px;line-height:44px;width:max-content}
-details p{margin:0 0 8px;color:var(--ink)}
-details p.e{color:var(--muted)}
 .play{display:inline-block;margin-top:6px;font-weight:700;color:var(--accent);min-height:44px;line-height:44px}
 footer{margin-top:72px;color:var(--muted);font-size:14px}
 </style>
@@ -48,12 +47,11 @@ footer{margin-top:72px;color:var(--muted);font-size:14px}
 </head>
 <body>
 <main>
-<nav class="top"><a href="/">← onholdlab</a><a href="/weekly/">ONHOLDNEWS</a></nav>
+<nav class="top"><a href="/">← onholdlab 首頁</a><span><a class="lang" href="/devlog/en/" hreflang="en" lang="en">English</a> · <a href="/weekly/">ONHOLDNEWS</a></span></nav>
 
 <p class="series">DEVLOG</p>
 <h1>開發日誌</h1>
 <p class="lede">做遊戲時的筆記和手繪草稿。</p>
-<p class="en">Notes and hand-drawn sketches from making games.</p>
 
 <article id="relay-ai-guess">
 <p class="date">2026-10-28</p>
@@ -62,18 +60,13 @@ footer{margin-top:72px;color:var(--muted);font-size:14px}
 <p>印象裡，玩畫畫遊戲總得看著時間。我想讓人像在自己的畫布上那樣，畫到一半可以停下來，晚點再接著畫。</p>
 <p>結果你看草稿左邊，我寫的是「24 小時內提交」。</p>
 <p>現在，畫了兩天還沒畫完也沒關係。只有超過 24 小時都沒動筆，這一棒才會讓給別人。</p></div>
-<details><summary>English</summary>
-<p class="e">As a kid I watched artists take turns working on one drawing. I wanted to try that in a game, with enough time to put the brush down and come back later.</p>
-<p class="e">Then look at the left side of my sketch. It says “Submit within 24 hours.” In the game you can spend days drawing. Someone else can take your turn only after 24 hours without a stroke.</p>
-</details>
 <figure class="note" data-note="sketch"><img src="img/relay-sketch.webp" width="961" height="1387" loading="lazy" alt="手繪的首頁草稿：上方是 AI 畫師「8號」，中間是畫布、色盤與筆刷，左邊寫著 24 小時內提交，下方是一整卷畫卷分成 1 到 8 格，可以投票猜哪一號是 AI。"></figure>
-<p class="figcap" style="font-size:14px;color:var(--muted);margin:0">同一天畫的首頁草稿 · Homepage sketch, same day</p>
-<a class="play" href="/relay-ai-guess/">去畫一棒 → Play</a>
+<p class="figcap" style="font-size:14px;color:var(--muted);margin:0">同一天畫的首頁草稿</p>
+<a class="play" href="/relay-ai-guess/">去畫一棒 →</a>
 </article>
 
 <aside id="standard">
 <div class="note text" data-note="standard"><p>做這個小遊戲，也算是把當時的喜好保存下來。</p></div>
-<details><summary>English</summary><p class="e">Making this little game was one way to hold on to something I liked at the time.</p></details>
 </aside>
 
 <footer>© 2026 onholdlab</footer>
