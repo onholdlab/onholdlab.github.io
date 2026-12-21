@@ -28,7 +28,15 @@
       "weekly/index.html",
       "weekly/2026-11-10/index.html",
       "weekly/2026-11-03/index.html",
-      "weekly/2026-11-17/index.html"
+      "weekly/2026-11-17/index.html",
+      "devlog/en/index.html",
+      "lab-notes/index.html",
+      "lab-notes/en/index.html",
+      "weekly/en/index.html",
+      "weekly/2026-11-24/index.html",
+      "weekly/2026-12-01/index.html",
+      "weekly/2026-12-08/index.html",
+      "weekly/2026-12-15/index.html"
     ],
     "mountedRoutes": ["/relay-ai-guess/"],
     "inappLock": "none",
