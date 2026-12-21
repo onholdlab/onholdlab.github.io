@@ -25,6 +25,7 @@
 
 - 每個 PR 都會在 GitHub Actions 跑 `test`：harness 自我測試 → 靜態規則（`tests/site-rules.test.mjs`：本機檔案不 404、不用 100vh、og:image 絕對網址、inapp-lock）→ 既有測試 → Playwright 煙霧測試（每頁手機與桌面寬度都能開、沒有 JS 錯誤）。
 - `test-guard` 要等它合併進 `main` 之後，才會檢查之後送往 `main` 的 PR。有紅叉就不要合併；要讓紅叉真的擋住合併，需在 GitHub 另設分支保護。
+- `test-guard` 由 `guard-trigger`（`pull_request`，空工作、無權限）跑完後以 `workflow_run` 啟動，程式與設定一律來自 `main`（2026-12-22 起；之前的 `pull_request_target` 自 2026-12-02 被 GitHub 在公開 repo 預設封鎖，12-19 起每次 startup_failure）。改 `test-guard.yml` 的 PR 本身不會被新版檢查到，要合併後才生效。
 - 本機第一次跑：在專案資料夾執行 `npm i --no-save @playwright/test@1.56.1`，之後 `node --test && node i18n/check.mjs && npx playwright test`。需要電腦上有 Google Chrome。
 
 ## 部署（onholdlab.com）
