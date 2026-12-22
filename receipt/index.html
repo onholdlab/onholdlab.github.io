@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>差一碼 · One digit off</title>
+<meta name="claude:search" content="A Taiwan receipt lottery toy. Seven of the eight digits on your receipt match the grand prize. Drag the last digit to the winning number and watch it find another way to be wrong.">
+<meta name="robots" content="noindex">
+<meta name="description" content="八碼中了七碼，最後一碼你自己撥。 Seven of eight lottery digits match. Turn the last one yourself.">
+<meta name="theme-color" content="#cfc8bb">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onholdlab.com/receipt/">
+<meta property="og:title" content="差一碼 · One digit off">
+<meta property="og:description" content="八碼中了七碼，最後一碼你自己撥。 Seven of eight lottery digits match. Turn the last one yourself.">
+<meta property="og:image" content="https://onholdlab.com/receipt/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style id="inapp-lock">
+/* Threads / IG / FB 內建瀏覽器:不讓整頁跟著手指晃 */
+html,body{overflow:hidden;overscroll-behavior:none}
+</style>
+<script id="inapp-lock-js">
+(function(){
+  var SKIP='button,input,textarea,select,a,label,[contenteditable]';
+  function scrollable(el){
+    for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+      var y=getComputedStyle(el).overflowY;
+      if((y==='auto'||y==='scroll')&&el.scrollHeight>el.clientHeight)return true;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(t&&!t.closest(SKIP)&&!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchmove',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('gesturestart',function(e){e.preventDefault();});
+  /* inapp-keep1 */
+  function keep(){if(window.scrollY<1)window.scrollTo(0,1);}
+  keep();addEventListener('load',keep);addEventListener('resize',keep);addEventListener('scroll',keep,{passive:true});
+  document.addEventListener('touchstart',keep,{passive:true,capture:true});
+})();
+</script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#cfc8bb;color:#1c1b19;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#a11c1c}
+#p{position:fixed;left:50%;top:0;bottom:0;width:min(88vw,400px);transform:translateX(-50%);background:linear-gradient(90deg,#f1ede4,#fdfbf6 12%,#fdfbf6 88%,#efeae0);padding:calc(34px + env(safe-area-inset-top)) 26px 0;font-family:"Courier New","Noto Sans TC","PingFang TC",monospace}#p h1{font:700 21px/1.4 "Noto Sans TC","PingFang TC",sans-serif;margin:0;text-align:center}#p .s{text-align:center;font-size:14px;color:#77716a;margin:0}
+.l{font:500 15px/1.4 "Noto Sans TC","PingFang TC",sans-serif;margin:4.4vh 0 6px;color:#5b5650}.d{display:flex;align-items:center;justify-content:space-between;font:700 min(11.4vw,48px)/1.25 "Courier New",monospace;height:1.25em}.d span{display:inline-block;width:1ch;text-align:center;transition:transform .3s cubic-bezier(.2,1.6,.4,1),color .2s;white-space:nowrap}.hit{color:#c22}.big{font-size:min(12.4vw,53px)}
+#w{position:relative;touch-action:none;cursor:grab;overflow:visible}#say{margin-top:5vh;font:700 23px/1.5 "Noto Sans TC","PingFang TC",sans-serif;min-height:104px}#say small{display:block;font-weight:500;font-size:15px;color:#77716a}#go{display:flex;gap:30px;opacity:0;pointer-events:none}#go.on{opacity:1;pointer-events:auto}#go button{font:700 18px "Noto Sans TC","PingFang TC",sans-serif;color:#a11c1c;padding:12px 0}#tr{position:absolute;left:26px;right:26px;bottom:calc(16px + env(safe-area-inset-bottom));font:500 12px/1.5 "Noto Sans TC",sans-serif;color:#9a938a;text-align:center}canvas#c{display:none!important}
+</style>
+<script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas><main id="p"><h1></h1><p class="s"></p><p class="l" id="l1"></p><div class="d" id="a"></div><p class="l" id="l2"></p><div class="d big" id="b"></div><div id="say" aria-live="polite"></div><div id="go"><button type="button" id="again"></button><button type="button" id="snd"></button></div><p id="tr"></p></main>
+<script>
+const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
+document.documentElement.lang=zh?'zh-Hant':'en';
+const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
+function fit(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);window.onfit&&onfit()}
+addEventListener('resize',fit);
+// 聲音：只用雜訊和低頻敲擊，不放有音高的電子音
+let ac=null,nb=null;function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function hiss(f=2000,q=1,v=.2,t=.08,type='bandpass'){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain(),n=ac.currentTime;s.buffer=nb;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);s.connect(b).connect(a).connect(ac.destination);s.start(n,Math.random()*.6,t+.02)}
+function thump(f=150,v=.4,t=.12){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.35,n+t);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t+.02)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.test(navigator.userAgent)){await navigator.share({url,text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+  if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
+let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+const T=zh?{h:'對獎',s:'一次一碼，從左邊開始',a:'頭獎號碼',b:'你的發票，點一下對下一碼',b2:'最後一碼可以上下撥',m:['中','又中','三碼了','四碼，先別告訴別人','五碼，手有點抖','六碼','七碼，想好怎麼花了'],off:['差一碼','用手撥撥看'],r:[['它自己彈回去了','再用力一點'],n=>[`它說它是 ${n}`,'還差 0.1'],n=>[`現在是 ${n}`,'無限接近，就是不是'],['寫國字不算','兌獎要阿拉伯數字'],['最後一碼對了','第一碼跑了'],['你的對了','換頭獎號碼改了'],['它說它只是路過','撥回來'],['八碼全中','恭喜']],last:['這張是上個月的','已經過期 3 天'],end:n=>`你撥了 ${n} 次`,again:'下一張',snd:'傳給朋友',txt:'八碼中了七碼，最後一碼我撥了好久',tr:'號碼是亂數，不是財政部的開獎號碼'}
+:{h:'Receipt lottery',s:'One digit at a time, from the left',a:'Grand prize',b:'Your receipt. Tap for the next digit',b2:'Drag the last digit up or down',m:['Match','Another','Three','Four. Tell nobody','Five. Hands shaking','Six','Seven. Already spent it'],off:['One digit off','Try turning it by hand'],r:[['It sprang back','Push harder'],n=>[`It says it is ${n}`,'0.1 short'],n=>[`Now it is ${n}`,'Infinitely close. Not it'],['Spelling it out does not count','Digits only'],['The last digit is right','The first one left'],['Yours is right','So they changed the prize'],['It says it was just passing by','Turn it back'],['All eight match','Congratulations']],last:['This receipt is from last month','It expired 3 days ago'],end:n=>`You turned it ${n} times`,again:'Next receipt',snd:'Send to a friend',txt:'Seven of eight digits. I spent ages turning the last one',tr:'Random numbers, not real winning numbers'};
+const CN='零一二三四五六七八九',EN=['zero','one','two','three','four','five','six','seven','eight','nine'];
+$('#p h1').textContent=T.h;$('#p .s').textContent=T.s;$('#l1').textContent=T.a;$('#tr').textContent=T.tr;$('#again').textContent=T.again;$('#snd').textContent=T.snd;
+let win,me,k,stage,n,val,off,drag,busy;const say=(a,b)=>{const e=$('#say');e.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;e.append(s)}};
+const A=()=>$('#a').children,B=()=>$('#b').children;
+function mk(el,arr){el.innerHTML='';arr.forEach(c=>{const s=document.createElement('span');s.textContent=c;el.append(s)})}
+function start(){win=Array.from({length:8},()=>Math.random()*10|0);if(win[7]<2)win[7]=7;me=win.slice();me[7]=win[7]-1;k=0;stage=0;n=0;busy=0;mk($('#a'),win);mk($('#b'),Array(8).fill('?'));$('#l2').textContent=T.b;say('');$('#go').classList.remove('on')}
+function reveal(){if(k>7||busy)return;const s=B()[k];s.textContent=me[k];s.style.transform='translateY(-8px)';setTimeout(()=>s.style.transform='',90);if(k<7){s.classList.add('hit');A()[k].classList.add('hit');say(T.m[k]);thump(140+k*26,.35,.08);hiss(1800,3,.15,.04);buzz(10+k*4);k++}else{k++;thump(70,.6,.3);buzz(70);say(...T.off);$('#l2').textContent=T.b2;const e=s;e.id='w'}}
+const lastD=()=>B()[7];const put=(x,sc=1)=>{const e=lastD();e.textContent=x;e.style.transform='';e.style.fontSize=sc===1?'':sc+'em';e.style.width=sc===1?'':'auto';e.style.alignSelf='center'};
+function done(){ // 撥到中獎號碼並放手
+ n++;const w=win[7],e=lastD();hiss(2600,3,.25,.04);buzz(20);const r=T.r[stage];busy=1;const after=(f,t)=>setTimeout(()=>{f&&f();busy=0},t);
+ if(stage===0){after(()=>{put(w-1);thump(180,.5,.1);say(...r)},420)}
+ else if(stage===1){const v=(w-.1).toFixed(1);put(v,.62);say(...r(v));after(null,300)}
+ else if(stage===2){const v=(w-.1).toFixed(1)+'99999';put(v,.3);say(...r(v));let c=0;const it=setInterval(()=>{if(++c>5||!e.isConnected)return clearInterval(it);e.textContent+='9';hiss(3000,5,.08,.02)},110);after(null,1100)}
+ else if(stage===3){put(zh?CN[w]:EN[w],zh?.9:.4);say(...r);after(null,300)}
+ else if(stage===4){put(w);e.classList.add('hit');const f=B()[0];f.style.transform='translateX(-160px) rotate(-200deg)';setTimeout(()=>{f.textContent=(win[0]+1)%10;f.classList.remove('hit');f.style.transform='';A()[0].classList.remove('hit');say(...r)},420);after(null,700)}
+ else if(stage===5){B()[0].textContent=win[0];B()[0].classList.add('hit');A()[0].classList.add('hit');put(w);e.classList.add('hit');setTimeout(()=>{win[7]=(w+1)%10;const q=A()[7];q.style.transform='translateY(-14px)';setTimeout(()=>{q.textContent=win[7];q.style.transform=''},160);e.classList.remove('hit');thump(110,.5,.15);say(...r)},620);after(null,1000)}
+ else if(stage===6){put(w);e.classList.add('hit');setTimeout(()=>{e.classList.remove('hit');e.style.transition='transform 1.3s linear';e.style.transform='translateX(130px) rotate(260deg)';say(...r)},500);setTimeout(()=>{e.style.transition='none';e.style.transform='translateX(-420px)';e.textContent=(w+9)%10;e.offsetWidth;e.style.transition='transform 1.1s cubic-bezier(.2,.8,.3,1)';e.style.transform='';setTimeout(()=>e.style.transition='',1150)},2300);after(null,3500)}
+ else{put(w);e.classList.add('hit');A()[7].classList.add('hit');[...B()].forEach((s,i)=>setTimeout(()=>{s.style.transform='translateY(-14px)';setTimeout(()=>s.style.transform='',140);thump(150+i*30,.4,.08)},i*70));say(...r);k=9;setTimeout(()=>{say(...T.last);thump(60,.7,.4);buzz(120)},2300);setTimeout(()=>{say(T.last[0],T.last[1]+(zh?'。':'. ')+T.end(n));$('#go').classList.add('on')},3600);return}
+ val=w-1;stage++}
+$('#p').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;audio();if(k<8){reveal();return}if(k!==8||busy)return;drag={y:e.clientY,v:(win[7]+9)%10,m:0};lastD().style.transition='none';if(stage>1||lastD().textContent.length>1)put(drag.v)});
+addEventListener('pointermove',e=>{if(!drag)return;const w=win[7],q=(drag.y-e.clientY)/46,s=Math.round(q),v=((drag.v+s)%10+10)%10,f=q-s;lastD().style.transform=`translateY(${-f*26}px)`;if(+lastD().textContent!==v){lastD().textContent=v;hiss(2400,6,.16,.025);buzz(6)}});
+const up=()=>{if(!drag)return;drag=null;const e=lastD();e.style.transition='';e.style.transform='';if(+e.textContent===win[7])done()};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('#again').onclick=start;$('#snd').onclick=()=>share('https://onholdlab.com/receipt/',T.txt,$('#snd'));start();
+</script>
+</body>
+</html>

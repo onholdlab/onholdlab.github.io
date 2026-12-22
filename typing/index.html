@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>對方正在輸入 · Still typing</title>
+<meta name="claude:search" content="A toy chat screen where the three typing dots are loose physics balls. Pull them out of the bubble, throw them around and see what the other person finally sends.">
+<meta name="robots" content="noindex">
+<meta name="description" content="那三個點，可以拔下來。 Those three dots come off.">
+<meta name="theme-color" content="#101418">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onholdlab.com/typing/">
+<meta property="og:title" content="對方正在輸入 · Still typing">
+<meta property="og:description" content="那三個點，可以拔下來。 Those three dots come off.">
+<meta property="og:image" content="https://onholdlab.com/typing/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style id="inapp-lock">
+/* Threads / IG / FB 內建瀏覽器:不讓整頁跟著手指晃 */
+html,body{overflow:hidden;overscroll-behavior:none}
+</style>
+<script id="inapp-lock-js">
+(function(){
+  var SKIP='button,input,textarea,select,a,label,[contenteditable]';
+  function scrollable(el){
+    for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+      var y=getComputedStyle(el).overflowY;
+      if((y==='auto'||y==='scroll')&&el.scrollHeight>el.clientHeight)return true;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(t&&!t.closest(SKIP)&&!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchmove',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('gesturestart',function(e){e.preventDefault();});
+  /* inapp-keep1 */
+  function keep(){if(window.scrollY<1)window.scrollTo(0,1);}
+  keep();addEventListener('load',keep);addEventListener('resize',keep);addEventListener('scroll',keep,{passive:true});
+  document.addEventListener('touchstart',keep,{passive:true,capture:true});
+})();
+</script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#101418;color:#fff;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#ffd34d}
+#st{position:fixed;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;pointer-events:none}#st{z-index:2}#st b{display:block;font-size:19px}#st span{font-size:14px;color:#8fa0ad}
+#say{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:26px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}#say.on{opacity:1;pointer-events:auto}#say button{padding:14px 10px;font-size:18px;color:#6fd3ff}
+</style>
+<script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="st"><b></b><span aria-live="polite"></span></div><div id="say"></div>
+<script>
+const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
+document.documentElement.lang=zh?'zh-Hant':'en';
+const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
+function fit(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);window.onfit&&onfit()}
+addEventListener('resize',fit);
+// 聲音：只用雜訊和低頻敲擊，不放有音高的電子音
+let ac=null,nb=null;function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function hiss(f=2000,q=1,v=.2,t=.08,type='bandpass'){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain(),n=ac.currentTime;s.buffer=nb;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);s.connect(b).connect(a).connect(ac.destination);s.start(n,Math.random()*.6,t+.02)}
+function thump(f=150,v=.4,t=.12){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.35,n+t);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t+.02)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.test(navigator.userAgent)){await navigator.share({url,text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+  if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
+let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+const T=zh?{who:'他',on:'正在輸入',me:[['在嗎','我有事想問你'],['所以是什麼意思'],['你說清楚一點'],['？？？'],['算了，你慢慢打']],
+ less:['正在輸入','少一個點，還在輸入','剩一個點，打得很慢','沒有點了，他打不出來'],mood:['正在輸入','停了','又在輸入','刪掉重打','打了 312 個字','全部刪掉','正在輸入'],
+ re:['嗯','沒事','你猜','哈'],re0:'沒有標點我不會講話',big:'其實我想說的是',gone:'對方已收回訊息',ask:[['那就好','什麼意思'],['蛤','說啊'],['不猜','快講'],['笑什麼','？？']],end:['再等一次'],n:k=>'他現在有 '+k+' 個點'}
+:{who:'Them',on:'typing',me:[['hey','can I ask you something'],['so what does that mean'],['be specific'],['???'],['ok take your time']],
+ less:['typing','typing, one dot short','one dot left, typing slowly','no dots, cannot type'],mood:['typing','stopped','typing again','deleting it','wrote 312 words','deleted all of it','typing'],
+ re:['k','nvm','guess','lol'],re0:'i cant talk without dots',big:'ok so what i wanted to say is',gone:'Message unsent',ask:[['ok good','meaning?'],['what','say it'],['no','just say it'],['lol what','??']],end:['Wait again'],n:k=>'They now have '+k+' dots'};
+let log=[],dots=[],round=0,t0=0,phase='type',scroll=0,held=null,thrown=0,PAD=18,bub={x:18,y:0,w:86,h:46},next=0,pop=0;
+$('#st b').textContent=T.who;const stat=s=>{const e=$('#st span');if(e.textContent!==s)e.textContent=s};
+const font=s=>g.font=`500 ${s}px "Noto Sans TC","PingFang TC",system-ui,sans-serif`;
+function wrap(s,w){font(18);const o=[''];for(const ch of s){if(g.measureText(o[o.length-1]+ch).width>w)o.push('');o[o.length-1]+=ch}return o}
+function add(me,s,faint){const L=wrap(s,Math.min(W,460)*.66);font(18);log.push({me,L,faint,w:Math.max(...L.map(l=>g.measureText(l).width))+30,h:L.length*26+18,a:0});scrollTo_()}
+function scrollTo_(){const h=log.reduce((a,m)=>a+m.h+8,0);scroll=Math.max(0,h-(H-330))}
+const COUNT=[3,6,14,34,90];
+function begin(){phase='type';t0=0;thrown=0;const n=COUNT[Math.min(round,4)];dots=[];for(let i=0;i<n;i++)dots.push({r:n>40?4.5:n>10?5.5:7,x:0,y:0,vx:0,vy:0,out:false,i,born:rand(.3)});next=9+round*1.5;layout();for(const d of dots){const h=home(d);d.x=h[0];d.y=h[1]}}
+function layout(){PAD=Math.max(18,(W-460)/2);bub.x=PAD;const y=108+log.reduce((a,m)=>a+m.h+8,0)-scroll,n=dots.length,c=Math.min(n,n>40?12:n>10?8:n>3?6:3),r=Math.ceil(n/c);bub.w=c*22+26;bub.h=r*20+26;bub.y=y+4}
+const home=d=>{const n=dots.length,c=Math.min(n,n>40?12:n>10?8:n>3?6:3);return[bub.x+24+(d.i%c)*22,bub.y+23+(d.i/c|0)*20]};
+function me(k){for(const s of T.me[k])add(true,s)}
+window.onfit=()=>{if(!log.length){me(0);begin()}else{scrollTo_();layout()}};
+cv.addEventListener('pointerdown',e=>{audio();if(phase!=='type')return;let b=null,m=34;for(const d of dots){const q=Math.hypot(d.x-e.clientX,d.y-e.clientY);if(q<m){m=q;b=d}}
+ if(b){held={d:b,id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),vx:0,vy:0,far:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}hiss(900,1,.15,.05)}
+ else for(const d of dots){const dx=d.x-e.clientX,dy=d.y-e.clientY,q=Math.hypot(dx,dy)+20;if(q<170){d.vx+=dx/q*420;d.vy+=dy/q*420}}});
+cv.addEventListener('pointermove',e=>{if(!held||held.id!==e.pointerId)return;const n=performance.now(),dt=Math.max(8,n-held.t);held.vx=mix(held.vx,(e.clientX-held.x)/dt*1000,.5);held.vy=mix(held.vy,(e.clientY-held.y)/dt*1000,.5);held.far+=Math.hypot(e.clientX-held.x,e.clientY-held.y);held.x=e.clientX;held.y=e.clientY;held.t=n});
+const drop=e=>{if(!held||held.id!==e.pointerId)return;const d=held.d,h=home(d);if(held.far<8){for(const q of dots)if(!q.out)q.vy-=rand(520,260);thump(210,.25,.09)}
+ else{d.vx=clamp(held.vx,-1500,1500);d.vy=clamp(held.vy,-1500,1500);if(Math.hypot(d.x-h[0],d.y-h[1])>60&&!d.out){d.out=true;thrown++;next+=.5;hiss(500,2,.3,.09);buzz(12)}else if(d.out&&inB(d.x,d.y)){d.out=false;thump(150,.35,.1)}}held=null};
+cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
+const inB=(x,y)=>x>bub.x-10&&x<bub.x+bub.w+10&&y>bub.y-10&&y<bub.y+bub.h+10;
+function reply(){phase='said';stat('');const left=dots.filter(d=>!d.out).length;const s=!left?T.re0:round>=4?T.big+'。'.repeat(3):T.re[Math.min(round,3)];add(false,s);thump(260,.3,.12);buzz(20);
+ if(round>=4){setTimeout(()=>{log.pop();add(false,T.gone,true);choose(T.end,()=>{log=[];round=0;scroll=0;me(0);begin()})},1500)}else{const k=round;choose(T.ask[Math.min(round,3)],s=>{add(true,s);round++;setTimeout(()=>{if(round<5)me(round);begin()},500)})}
+ for(const d of dots)d.out=true}
+function choose(a,f){const b=$('#say');b.innerHTML='';a.forEach(s=>{const q=document.createElement('button');q.type='button';q.textContent=s;q.onclick=()=>{b.classList.remove('on');audio();hiss(1500,1,.15,.05);f(s)};b.append(q)});setTimeout(()=>b.classList.add('on'),500)}
+run((dt,t)=>{g.clearRect(0,0,W,H);
+ if(phase==='type'){t0+=dt;layout();const left=dots.filter(d=>!d.out).length;if(dots.length===3)stat(left<3?T.less[3-left]:T.mood[Math.floor(t0/1.7)%T.mood.length]);else stat(t0<3?T.n(dots.length):T.mood[Math.floor(t0/1.5)%T.mood.length]);if((t0>next||!left&&t0>2.5&&thrown&&t0>next-5)&&!held)reply()}
+ let y=108-scroll;for(const m of log){m.a=Math.min(1,m.a+dt*5);const e=1-(1-m.a)**3,x=m.me?W-PAD-m.w:PAD;g.globalAlpha=e;if(!m.faint){g.fillStyle=m.me?'#1f7ae0':'#27313a';rr(x,y+(1-e)*14,m.w,m.h,20)}g.fillStyle=m.faint?'#7b8a96':'#fff';font(m.faint?14:18);m.L.forEach((l,i)=>g.fillText(l,x+15,y+(1-e)*14+27+i*26));g.globalAlpha=1;m.y=y;y+=m.h+8}
+ if(phase==='type'){g.fillStyle='#27313a';rr(bub.x,bub.y,bub.w,bub.h,22)}
+ const S=2,sd=dt/S;for(let k=0;k<S;k++){for(const d of dots){if(held&&held.d===d){d.x=mix(d.x,held.x,.5);d.y=mix(d.y,held.y,.5);continue}
+   if(!d.out){const h=home(d),b=Math.sin(t*5-d.i*.55)*5;d.vx+=(h[0]-d.x)*260*sd;d.vy+=(h[1]+(b>0?-b:0)-d.y)*260*sd;d.vx*=1-7*sd;d.vy*=1-7*sd}
+   else{d.vy+=1500*sd;d.vx*=1-.25*sd;
+     for(const m of log){const x=m.me?W-PAD-m.w:PAD;if(m.faint)continue;const cx=clamp(d.x,x,x+m.w),cy=clamp(d.y,m.y,m.y+m.h),dx=d.x-cx,dy=d.y-cy,q=Math.hypot(dx,dy);if(q<d.r&&q>0){const nx=dx/q,ny=dy/q,vn=d.vx*nx+d.vy*ny;d.x=cx+nx*d.r;d.y=cy+ny*d.r;if(vn<0){d.vx-=1.72*vn*nx;d.vy-=1.72*vn*ny;if(vn<-180)hiss(1300,3,Math.min(.2,-vn/5000),.04)}}}
+     if(d.x<d.r){d.x=d.r;d.vx=Math.abs(d.vx)*.75}if(d.x>W-d.r){d.x=W-d.r;d.vx=-Math.abs(d.vx)*.75}const f=H-92-d.r;if(d.y>f){d.y=f;if(d.vy>140)hiss(700,2,Math.min(.18,d.vy/6000),.05);d.vy=-Math.abs(d.vy)*.68;d.vx*=.98;if(Math.abs(d.vy)<40)d.vy=0}}
+   if(d.out&&Math.abs(d.vy)<60&&d.y<H-100-d.r)d.vx+=rand(260,-260)*sd*8;d.x+=d.vx*sd;d.y+=d.vy*sd}
+  const o=dots.filter(d=>d.out);if(o.length<100)for(let i=0;i<o.length;i++)for(let j=i+1;j<o.length;j++){const a=o[i],b=o[j],dx=b.x-a.x,dy=b.y-a.y,q=Math.hypot(dx,dy),m=a.r+b.r;if(q<m&&q>0){const nx=dx/q,ny=dy/q,p=(m-q)/2;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p;const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){a.vx+=v*nx*.85+rand(6,-6);a.vy+=v*ny*.85;b.vx-=v*nx*.85;b.vy-=v*ny*.85}}}}
+ {const q=g.createLinearGradient(0,70,0,104);q.addColorStop(0,'#101418');q.addColorStop(1,'rgba(16,20,24,0)');g.fillStyle='#101418';g.fillRect(0,0,W,70);g.fillStyle=q;g.fillRect(0,70,W,34)}
+ for(const d of dots){if(phase!=='type'&&!d.out)continue;const k=d.out?1:.55+.45*Math.max(0,Math.sin(t*5-d.i*.55));g.fillStyle=d.out?'#cfe3ef':`rgba(207,227,239,${k})`;g.beginPath();g.arc(d.x,d.y,d.r,0,TAU);g.fill()}
+});
+function rr(x,y,w,h,r){r=Math.min(r,h/2,w/2);g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+</script>
+</body>
+</html>
