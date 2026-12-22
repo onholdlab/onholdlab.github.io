@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>/* 已經發出去的連結要打開最新版 /ring/；# 後面帶敲痕的是別人敲到一半的，新版讀不懂，留在這頁。dpr 是測試用參數 */if(!/^#[hr][\w.-]/.test(location.hash)&&!/[?&]dpr=/.test(location.search))location.replace('/ring/'+location.search)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#b9b6ae">
 <title>敲</title>
@@ -730,7 +731,7 @@ cv.addEventListener('blur',()=>{if(press&&press.id==='k')press=null;ham.a=0;draw
 // 從按鈕上開始拖，也算在撥戒指，不算按到按鈕
 let slip=null;for(const i of['send','again'])$(i).addEventListener('pointerdown',e=>{slip=S.mode==='ring'?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
 addEventListener('pointermove',e=>{if(slip&&slip.id===e.pointerId&&Math.hypot(e.clientX-slip.x,e.clientY-slip.y)>12){slip=null;take(e)}});addEventListener('pointerup',()=>{slip=null});
-$('again').onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}start();cv.focus()};
+$('again').onclick=()=>{location.href='/ring/'+location.search};
 const link=()=>{clearTimeout(hashT);try{history.replaceState(null,'','#'+enc())}catch(e){}return location.href.replace(/[?#].*/,'')+'#'+enc()};
 for(const i of['half','send'])$(i).onclick=()=>give($(i),link(),true);
 addEventListener('hashchange',start);addEventListener('resize',()=>{refit=draw=true});for(const n of['pageshow','focus'])addEventListener(n,()=>{draw=true});
