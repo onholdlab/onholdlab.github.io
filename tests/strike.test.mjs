@@ -40,3 +40,11 @@ test('敲：除了 GoatCounter 不載入任何外部檔案或圖片', () => {
   assert.deepEqual(src, ['//gc.zgo.at/count.js']);
   assert.doesNotMatch(html(), /url\((?!#|"data:)|\bfetch\(|XMLHttpRequest|sendBeacon/);
 });
+
+test('敲：太陽反光的算式不會溢位（部分手機會把整枚戒指畫成純黑純白）', () => {
+  const s = html();
+  assert.doesNotMatch(s, /pow\([^;]*,26\.\)/, '高次方改用連乘');
+  const sun = s.match(/vec3 sun\(vec3 d,float b\)\{.*\}/)?.[0] ?? '';
+  const exps = sun.match(/exp\(/g) ?? [];
+  assert.ok(exps.length > 0 && exps.length === (sun.match(/exp\(-min\(/g) ?? []).length, 'exp 的指數要先封頂');
+});
