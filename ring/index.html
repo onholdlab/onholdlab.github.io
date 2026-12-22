@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#b9b6ae">
-<title>畫一個印 · Make your mark</title>
+<title>敲 · Make your mark</title>
 <meta name="claude:search" content="An interactive toy: draw a mark on a strip of silver with a finger, use it as a stamp that repeats around the band, then push up to bend the strip into a ring that can be flicked and spun.">
-<meta name="description" content="用手指畫一個印，敲進銀裡，再傳給朋友。Draw a mark, hammer it into silver, pass it on.">
+<meta name="description" content="自己畫圖案，敲進銀條，彎成戒指。Draw a mark, hammer it into silver, pass it on.">
 <link rel="canonical" href="https://onholdlab.com/ring/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onholdlab.com/ring/">
-<meta property="og:title" content="畫一個印 · Make your mark">
-<meta property="og:description" content="用手指畫一個印，敲進銀裡，再傳給朋友。Draw a mark, hammer it into silver, pass it on.">
+<meta property="og:title" content="敲 · Make your mark">
+<meta property="og:description" content="自己畫圖案，敲進銀條，彎成戒指。Draw a mark, hammer it into silver, pass it on.">
 <meta property="og:image" content="https://onholdlab.com/ring/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="畫一個印 · Make your mark">
-<meta name="twitter:description" content="用手指畫一個印，敲進銀裡，再傳給朋友。Draw a mark, hammer it into silver, pass it on.">
+<meta name="twitter:title" content="敲 · Make your mark">
+<meta name="twitter:description" content="自己畫圖案，敲進銀條，彎成戒指。Draw a mark, hammer it into silver, pass it on.">
 <meta name="twitter:image" content="https://onholdlab.com/ring/og.jpg">
 
 <style>
@@ -335,8 +335,8 @@ const $=id=>document.getElementById(id),cv=$('c'),Q=new URLSearchParams(location
 /* ---------- 文字跟瀏覽器的語言走 ---------- */
 const LG=['zh','en','ja','ko','es','de','fr'],LNM={zh:'中文',en:'English',ja:'日本語',ko:'한국어',es:'Español',de:'Deutsch',fr:'Français'};
 const lang=(()=>{const ok=v=>{v=String(v||'').toLowerCase().slice(0,2);return LG.includes(v)?v:''};let s='';try{s=localStorage.getItem('ohl_play_lang')}catch(e){}for(const v of[Q.get('lang'),s,...(navigator.languages||[navigator.language])])if(ok(v))return ok(v);return'en'})();const zh=lang==='zh';
-const T=zh?{title:'畫一個印',draw:'用手指畫一個你的印',turnDraw:'換你，畫一個你的印',use:'拿它來敲',redo:'重畫',add:'加上我的印',tap:'點一下，敲上去',turn:'換你敲',push:'往上推',half:'傳給朋友接著敲',send:'傳出去',again:'重來',copied:'連結複製好了',copy:'複製連結',link:'把這個連結傳出去',
-  no:'這個瀏覽器敲不動它。用 Safari 或 Chrome 打開這個連結，就可以敲。',n:k=>'已敲 '+k+' 下',ring:'彎成戒指了',flick:'撥它',ariaRing:'一枚敲好的銀戒，立在有陽光的桌上，敲痕把光打在桌面和牆上。左右拖會跟著轉，用力撥會像硬幣一樣轉到倒下，點一下會跳起來。鍵盤：左右鍵轉它，上鍵或空白鍵讓它跳，下鍵推倒。',
+const T=zh?{title:'敲',draw:'用手指畫圖案',turnDraw:'換你畫',use:'拿它來敲',redo:'重畫',add:'加上我的圖案',tap:'點一下，敲上去',turn:'換你敲',push:'往上推',half:'傳給朋友接著敲',send:'傳出去',again:'重來',copied:'連結複製好了',copy:'複製連結',link:'把這個連結傳出去',
+  no:'這個瀏覽器敲不動它。用 Safari 或 Chrome 打開這個連結，就可以敲。',n:k=>'已敲 '+k+' 下',ring:'彎成戒指了',flick:'撥它',ariaRing:'一個敲好的銀戒指，立在有陽光的桌上，敲痕把光打在桌面和牆上。左右拖會跟著轉，用力撥會像硬幣一樣轉到倒下，點一下會跳起來。鍵盤：左右鍵轉它，上鍵或空白鍵讓它跳，下鍵推倒。',
   aria:'一條銀，已經敲好大半，中間還有一段是鏡面。點一下就敲一下，按久一點再放會更重。往上推，彎成戒指。鍵盤：方向鍵移動，空白鍵敲，Enter 彎成戒指。'}
  :{title:'Make your mark',draw:'Draw your own mark',turnDraw:'Your turn. Draw your mark',use:'Hammer with it',redo:'Redraw',add:'Add my mark',tap:'Tap to stamp it',turn:'Your turn',push:'Push up',half:'Send to a friend',send:'Send it',again:'Start over',copied:'Link copied',copy:'Copy link',link:'Send this link',
   no:'This browser can’t hammer it. Open this link in Safari or Chrome.',n:k=>k+(k===1?' strike':' strikes'),ring:'It is a ring now',flick:'Flick it',ariaRing:'A hammered silver ring standing on a sunlit table; its marks throw light onto the table and the wall. Drag sideways to turn it, flick it to spin it like a coin until it falls, tap to make it jump. Keyboard: left and right to turn, up or space to jump, down to tip it over.',
