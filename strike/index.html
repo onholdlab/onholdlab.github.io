@@ -122,13 +122,13 @@ vec3 room(vec3 d,float b){
 }
 // 拋光面殘留的霧：很寬的散射，用幾團光近似
 uniform float uG,uSun;uniform vec3 uL;const vec3 SUNC=vec3(1.12,.90,.60);
-vec3 sun(vec3 d,float b){float s=.00020+b*b*.8,a=2.*max(0.,1.-dot(d,uL));return SUNC*uSun*(.011*exp(-a/(2.*s))/s+.9*exp(-a*60.));}
+vec3 sun(vec3 d,float b){float s=.00020+b*b*.8,a=2.*max(0.,1.-dot(d,uL));return SUNC*uSun*clamp(.011*exp(-min(a/(2.*s),30.))/s+.9*exp(-min(a*60.,30.)),0.,60.);} // 指數封頂：有些手機算不了 exp(-10000)，會把整枚戒指畫成純黑純白
 vec3 haze(vec3 d){
   float w=max(0.,dot(d,normalize(vec3(-.05,.12,1.)))),l=max(0.,dot(d,normalize(vec3(-1.,.2,-.05))));
   vec3 c=SKY*(1.5*pow(w,10.)+.5*pow(w,2.)+.9*pow(l,7.));
   c+=PLASTER*.26*smoothstep(-.3,1.,d.y);c+=mix(WOOD,vec3(.35),uG)*.22*smoothstep(.2,-1.,d.y);
   c+=vec3(1.,.55,.24)*.35*pow(max(0.,dot(d,normalize(vec3(2.6,0.,.95)))),12.);
-  c+=SUNC*uSun*1.1*pow(max(0.,dot(d,uL)),26.);return c+.03;
+  float k=clamp(dot(d,uL),0.,1.),k2=k*k,k8=k2*k2*k2*k2;c+=SUNC*uSun*1.1*k8*k8*k8*k2;return c+.03; // 26 次方用連乘，不用 pow
 }
 vec3 tone(vec3 x){x=vec3(x.r>=0.?min(x.r,99.):0.,x.g>=0.?min(x.g,99.):0.,x.b>=0.?min(x.b,99.):0.);x*=uExp; // NaN 比大小一定是否，會變成 0；無限大封頂。手機上才不會整片變黑
   x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return pow(clamp(x,0.,1.),vec3(1./2.2));}
