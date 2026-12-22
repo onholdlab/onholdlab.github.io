@@ -27,6 +27,8 @@ export const REQUIRED = [
   ...['cover', 'fig-01', 'fig-02', 'fig-03', 'fig-04', 'fig-05'].map(name => `weekly/en/2026-12-08/medium/${name}.png`),
   'weekly/2026-12-15/index.html', 'weekly/en/2026-12-15/index.html', 'weekly/en/2026-12-15/medium/index.html',
   ...['cover', 'fig-01', 'fig-02', 'fig-03', 'fig-04', 'fig-05'].map(name => `weekly/en/2026-12-15/medium/${name}.png`),
+  'weekly/2026-12-22/index.html', 'weekly/en/2026-12-22/index.html', 'weekly/en/2026-12-22/medium/index.html',
+  ...['cover', 'fig-01', 'fig-02', 'fig-03'].map(name => `weekly/en/2026-12-22/medium/${name}.png`),
   'midterm-sim/index.html', 'wish-lamp/index.html', 'crossroad/index.html', 'relay-ai-guess/index.html',
   'crossroad/survive/index.html', 'crossroad/bump/index.html',
   'clapping-cat/index.html', 'dodge-dog/index.html', 'tool-twins/index.html',
