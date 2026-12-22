@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>再五分鐘 · Five more minutes</title>
+<meta name="claude:search" content="A phone lock screen at seven in the morning with one snooze button. Each press sleeps longer, from five minutes to eight billion years, while the missed notifications pile up.">
+<meta name="robots" content="noindex">
+<meta name="description" content="七點了，你可以一直按。 It is 7:00. Keep pressing snooze.">
+<meta name="theme-color" content="#0d1322">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onholdlab.com/snooze/">
+<meta property="og:title" content="再五分鐘 · Five more minutes">
+<meta property="og:description" content="七點了，你可以一直按。 It is 7:00. Keep pressing snooze.">
+<meta property="og:image" content="https://onholdlab.com/snooze/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style id="inapp-lock">
+/* Threads / IG / FB 內建瀏覽器:不讓整頁跟著手指晃 */
+html,body{overflow:hidden;overscroll-behavior:none}
+</style>
+<script id="inapp-lock-js">
+(function(){
+  var SKIP='button,input,textarea,select,a,label,[contenteditable]';
+  function scrollable(el){
+    for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+      var y=getComputedStyle(el).overflowY;
+      if((y==='auto'||y==='scroll')&&el.scrollHeight>el.clientHeight)return true;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(t&&!t.closest(SKIP)&&!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchmove',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('gesturestart',function(e){e.preventDefault();});
+  /* inapp-keep1 */
+  function keep(){if(window.scrollY<1)window.scrollTo(0,1);}
+  keep();addEventListener('load',keep);addEventListener('resize',keep);addEventListener('scroll',keep,{passive:true});
+  document.addEventListener('touchstart',keep,{passive:true,capture:true});
+})();
+</script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d1322;color:#fff;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#ffd34d}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none}#clk{text-align:center;margin-top:calc(7vh + env(safe-area-inset-top));font:300 min(25vw,124px)/1 "Helvetica Neue",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#day{text-align:center;font-size:17px;margin-top:8px;min-height:27px}
+#n{flex:1;min-height:0;overflow:hidden;margin:20px auto 0;width:100%;max-width:480px;padding:0 28px;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}#n div{overflow:hidden;max-height:0;opacity:0;transform:translateY(-14px);transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1)}#n div.on{max-height:120px;opacity:1;transform:none}#n b{font-size:14px;font-weight:600;opacity:.72;display:block;padding-top:13px}#n p{margin:0;font-size:18.5px;line-height:1.45;font-weight:500}
+#ui{text-shadow:0 1px 14px rgba(0,0,0,.38)}#b{pointer-events:auto;width:100%;height:21vh;text-align:center;line-height:18vh;font-size:32px;font-weight:700;letter-spacing:.06em;transition:transform .12s}#b:active{transform:scale(.95)}
+</style>
+<script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="ui"><div id="clk"></div><div id="day"></div><div id="n" aria-live="polite"></div><button id="b" type="button"></button></div>
+<script>
+const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
+document.documentElement.lang=zh?'zh-Hant':'en';
+const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
+function fit(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);window.onfit&&onfit()}
+addEventListener('resize',fit);
+// 聲音：只用雜訊和低頻敲擊，不放有音高的電子音
+let ac=null,nb=null;function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function hiss(f=2000,q=1,v=.2,t=.08,type='bandpass'){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain(),n=ac.currentTime;s.buffer=nb;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);s.connect(b).connect(a).connect(ac.destination);s.start(n,Math.random()*.6,t+.02)}
+function thump(f=150,v=.4,t=.12){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.35,n+t);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t+.02)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.test(navigator.userAgent)){await navigator.share({url,text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+  if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
+let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+const M=60,DY=1440,Y=525600;
+const E=zh?[[0,['鬧鐘','起床']],[5,['鬧鐘','起床，第二次']],[10,['鬧鐘','起床，我不會再說了'],['鬧鐘','起床']],[25,['天氣','今天很適合出門，可惜']],[45,['同學','你到了嗎'],['同學','幫你佔位子了']],[70,['同學','老師點名了'],['同學','我幫你喊了，他發現了']],[180,['媽媽','還在睡？']],[330,['外送','您的早餐已送達，您的早餐已涼']],[660,['媽媽','還在睡？？'],['健康','今天走了 0 步，破紀錄']],[DY,['鬧鐘','起床，這是昨天的份']],[DY*3,['手機','電量 0%，鬧鐘會繼續響']],[DY*12,['貓','我學會開罐頭了，你不用起來了']],[DY*45,['便利商店','您的包裹已退回，店員跟它說了再見']],[DY*200,['房東','你還在嗎？租金有準時扣，那沒事']],[Y,['行事曆','今天是您的生日，大家唱得很小聲']],[Y*5,['系統更新','此手機已不支援「起床」']],[Y*30,['建商','大樓蓋好了，您的床在 14 樓，沒有移動']],[Y*120,['文化部','您已列為古蹟，請勿自行翻身']],[Y*1000,['考古學家','不要吵醒他，標籤寫再五分鐘']],[Y*12000,['天氣','冰河期，降溫 40 度，記得蓋被子']],[Y*3e5,['海','來過，看你在睡，先走了']],[Y*65e6,['恐龍','我們又出現了，換你們滅絕'],['恐龍','抱歉，已讀不用回']],[Y*1e9,['月亮','我又遠了一點，有事再叫我']],[Y*5e9,['太陽','有點熱齁，不好意思']],[Y*8e9,['太陽','我先睡了，晚安']]]
+:[[0,['Alarm','Wake up']],[5,['Alarm','Wake up, take two']],[10,['Alarm','Wake up. I will not say it again'],['Alarm','Wake up']],[25,['Weather','Lovely day to go outside. Pity']],[45,['Friend','you here yet?'],['Friend','saved you a seat']],[70,['Friend','they are taking attendance'],['Friend','i answered for you. they noticed']],[180,['Mom','Still asleep?']],[330,['Delivery','Your breakfast has arrived. It has also gone cold']],[660,['Mom','Still asleep??'],['Health','0 steps today. A new record']],[DY,['Alarm','Wake up. This one is from yesterday']],[DY*3,['Phone','Battery 0%. The alarm will continue']],[DY*12,['Cat','I can open cans now. No need to get up']],[DY*45,['Parcel shop','Your parcel went home. We said goodbye to it']],[DY*200,['Landlord','Are you alive? Rent still arrives, so never mind']],[Y,['Calendar','Happy birthday. We sang quietly']],[Y*5,['Update','This phone no longer supports waking up']],[Y*30,['Builder','Tower finished. Your bed is on floor 14. We did not move it']],[Y*120,['Heritage office','You are now a protected site. Do not roll over']],[Y*1000,['Archaeologist','Do not wake it. The label says five more minutes']],[Y*12000,['Weather','Ice age. Down 40 degrees. Keep the blanket on']],[Y*3e5,['The sea','Came by. You were asleep. Left']],[Y*65e6,['Dinosaurs','We are back. Your turn to go extinct'],['Dinosaurs','sorry. no need to reply']],[Y*1e9,['The moon','Drifted a bit further. Call me']],[Y*5e9,['The sun','Bit warm, sorry']],[Y*8e9,['The sun','Going to bed. Good night']]];
+const L=zh?{b:'再五分鐘',up:'起床',al:'鬧鐘',real:'現在 6:59，剛剛都是夢',real2:'還有一分鐘可以睡',again:'再睡一次',fmt:m=>m<M?m+' 分鐘':m<DY?+(m/M).toFixed(1)+' 小時':m<Y?Math.round(m/DY)+' 天':m<Y*1e4?Math.round(m/Y).toLocaleString()+' 年':m<Y*1e8?Math.round(m/Y/1e4).toLocaleString()+' 萬年':Math.round(m/Y/1e8)+' 億年',s:'多睡了 '}
+:{b:'Five more minutes',up:'Get up',al:'Alarm',real:'It is 6:59. That was all a dream',real2:'One minute of sleep left',again:'Sleep again',fmt:m=>m<M?m+' min':m<DY?+(m/M).toFixed(1)+' hours':m<Y?Math.round(m/DY)+' days':m<Y*1e6?Math.round(m/Y).toLocaleString()+' years':m<Y*1e9?Math.round(m/Y/1e6)+' million years':(m/Y/1e9)+' billion years',s:'Overslept '};
+let i=0,cur=0,from=0,to=0,an=1,end=0,ring=1,vis=0;const S=Array.from({length:120},()=>[Math.random(),Math.random(),rand(1.6,.4),rand(9)]);
+let Qn=[];const flushN=()=>{for(const q of Qn.splice(0)){clearTimeout(q.t);q.f()}};
+function note(a,k){const q={f:()=>{const d=document.createElement('div'),b=document.createElement('b'),p=document.createElement('p');b.textContent=a[0];p.textContent=a[1];d.append(b,p);$('#n').prepend(d);d.offsetWidth;d.classList.add('on');while($('#n').children.length>9)$('#n').lastChild.remove();hiss(1700,5,.12,.05);buzz(12)}};q.t=setTimeout(()=>{Qn.splice(Qn.indexOf(q),1);q.f()},k);Qn.push(q)}
+const show=()=>{E[i].slice(1).forEach((a,k)=>note(a,(i?an<1?900:0:200)+k*650));$('#b').textContent=L.b};show();
+$('#b').onclick=()=>{audio();flushN();buzz(15);thump(130,.45,.1);if(end===2){i=0;cur=from=to=0;an=1;end=0;ring=1;$('#n').innerHTML='';show();return}if(end===1){end=2;note([L.al,L.real2],0);$('#b').textContent=L.again;return}
+ if(i<E.length-1){i++;from=cur;to=E[i][0];an=0;show()}else{end=1;cur=from=to=-1;ring=0;$('#n').innerHTML='';note([L.al,L.real],500);$('#b').textContent=L.up}};
+const hx=(a,b,t)=>a.map((v,k)=>mix(v,b[k],t)),C=[[0,[8,11,30],[30,30,66]],[.24,[50,52,112],[224,132,108]],[.31,[74,120,186],[240,178,136]],[.5,[60,136,214],[150,200,236]],[.7,[76,100,176],[240,150,100]],[.79,[36,30,84],[180,84,92]],[.87,[8,11,30],[30,30,66]],[1,[8,11,30],[30,30,66]]];
+function sky(f){let k=0;while(C[k+1][0]<f)k++;const t=(f-C[k][0])/(C[k+1][0]-C[k][0]);return[hx(C[k][1],C[k+1][1],t),hx(C[k][2],C[k+1][2],t)]}
+run((dt,t)=>{an=Math.min(1,an+dt/1.5);const e=an*an*(3-2*an);cur=from<1?mix(from,to,e):from*Math.pow(to/from,e);
+ const m=an<1&&to-from>DY?from+e*DY*3+7*M:cur+7*M,f=((m%DY)+DY)%DY/DY;let[a,b]=sky(clamp(f,0,.9999));const big=cur/Y,hot=clamp((big-2e9)/3e9,0,1)*(big<7e9?1:clamp((7.8e9-big)/8e8,0,1)),dead=clamp((big-6e9)/2e9,0,1),ice=big>5000&&big<1e5?1:0,sea=clamp((big-1.5e5)/1.5e5,0,1)*(big<2e6?1:0),jung=clamp((big-2e6)/5e7,0,1)*(big<3e8?1:0);
+ a=hx(a,[100,136,170],ice*.8);b=hx(b,[214,230,240],ice*.8);a=hx(a,[8,58,96],sea*.85);b=hx(b,[24,128,140],sea*.85);a=hx(a,[30,84,60],jung*.8);b=hx(b,[206,190,110],jung*.7);a=hx(a,[110,16,8],hot);b=hx(b,[255,112,36],hot);a=hx(a,[1,1,4],dead);b=hx(b,[5,5,10],dead);
+ const G=g.createLinearGradient(0,0,0,H);G.addColorStop(0,`rgb(${a.map(Math.round)})`);G.addColorStop(1,`rgb(${b.map(Math.round)})`);g.fillStyle=G;g.fillRect(0,0,W,H);
+ const night=clamp((Math.abs(f-.5)-.24)*10,0,1)*(1-hot);g.fillStyle='#fff';for(const[x,y,r,p]of S){const q=Math.max(night,dead)*(.5+.4*Math.sin(t*1.5+p));if(q>.02){g.globalAlpha=q;g.fillRect(x*W,y*H,r,r)}}g.globalAlpha=1;
+ if(ice){g.fillStyle='rgba(255,255,255,.85)';for(const[x,y,r,p]of S){g.beginPath();g.arc((x*W+Math.sin(t+p)*14+W)%W,(y*H+t*38*r)%H,r*1.7,0,TAU);g.fill()}}
+ const an2=(f-.25)*TAU,sr=mix(36,W*.95,hot*hot)*(1-dead),px=mix(W/2-Math.cos(an2)*W*.42,W*.5,hot),py=mix(H*.93-Math.max(0,Math.sin(an2))*H*.13,H*.86,hot);if(sr>1&&(f>.2&&f<.82||hot>.2)&&!sea){const q=g.createRadialGradient(px,py,sr*.3,px,py,sr*(hot>.3?1.7:5));q.addColorStop(0,'rgba(255,236,196,.75)');q.addColorStop(.3,hot>.3?'rgba(255,130,50,.55)':'rgba(255,214,150,.26)');q.addColorStop(1,'rgba(255,180,110,0)');g.fillStyle=q;g.fillRect(0,0,W,H);g.fillStyle=hot>.3?'#ff8a3c':'#fff4d8';g.beginPath();g.arc(px,py,sr,0,TAU);g.fill()}
+ const mm=end===1?419:end===2?419:Math.floor(((m%DY)+DY)%DY);$('#clk').textContent=(mm/60|0)+':'+String(mm%60|0).padStart(2,'0');const sh=ring&&!RM&&an>=1&&(t%1.8)<.5;$('#clk').style.transform=sh?`translateX(${Math.sin(t*80)*3}px)`:'';if(sh&&(t*12|0)!==vis){vis=t*12|0;hiss(2300,9,.05,.03)}
+ const d=end||cur<1?'':L.s+L.fmt(Math.round(cur));if($('#day').textContent!==d)$('#day').textContent=d;
+});
+</script>
+</body>
+</html>

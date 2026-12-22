@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>捲尺不要倒 · Don't let the tape fall</title>
+<meta name="claude:search" content="A one-finger balancing game with a tape measure. Push the yellow tape straight up, keep it balanced as it grows past the door, the ceiling and the upstairs neighbour, until it buckles.">
+<meta name="robots" content="noindex">
+<meta name="description" content="往上推，看它撐到多高才折斷。大家都玩過。 Push the tape measure up until it buckles. Everyone has done this.">
+<meta name="theme-color" content="#e9e4da">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://onholdlab.com/tape/">
+<meta property="og:title" content="捲尺不要倒 · Don't let the tape fall">
+<meta property="og:description" content="往上推，看它撐到多高才折斷。大家都玩過。 Push the tape measure up until it buckles. Everyone has done this.">
+<meta property="og:image" content="https://onholdlab.com/tape/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style id="inapp-lock">
+/* Threads / IG / FB 內建瀏覽器:不讓整頁跟著手指晃 */
+html,body{overflow:hidden;overscroll-behavior:none}
+</style>
+<script id="inapp-lock-js">
+(function(){
+  var SKIP='button,input,textarea,select,a,label,[contenteditable]';
+  function scrollable(el){
+    for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+      var y=getComputedStyle(el).overflowY;
+      if((y==='auto'||y==='scroll')&&el.scrollHeight>el.clientHeight)return true;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(t&&!t.closest(SKIP)&&!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchmove',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('gesturestart',function(e){e.preventDefault();});
+  /* inapp-keep1 */
+  function keep(){if(window.scrollY<1)window.scrollTo(0,1);}
+  keep();addEventListener('load',keep);addEventListener('resize',keep);addEventListener('scroll',keep,{passive:true});
+  document.addEventListener('touchstart',keep,{passive:true,capture:true});
+})();
+</script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#e9e4da;color:#24221e;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#b8860b}
+#t{position:fixed;left:26px;top:calc(26px + env(safe-area-inset-top));pointer-events:none}#t b{display:block;font:800 60px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums}#t span{font-size:16px;color:#6d675c}#e{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:34px;opacity:0;pointer-events:none;transition:opacity .25s}#e.on{opacity:1;pointer-events:auto}#e button{font-size:19px;font-weight:700;padding:14px 8px}#say{position:fixed;left:26px;right:26px;top:22vh;font-size:24px;font-weight:700;line-height:1.45;pointer-events:none}
+</style>
+<script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="t"><b></b><span></span></div><div id="say" aria-live="polite"></div><div id="e"><button type="button" id="again"></button><button type="button" id="snd"></button></div>
+<script>
+const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
+document.documentElement.lang=zh?'zh-Hant':'en';
+const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
+function fit(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);window.onfit&&onfit()}
+addEventListener('resize',fit);
+// 聲音：只用雜訊和低頻敲擊，不放有音高的電子音
+let ac=null,nb=null;function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function hiss(f=2000,q=1,v=.2,t=.08,type='bandpass'){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain(),n=ac.currentTime;s.buffer=nb;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);s.connect(b).connect(a).connect(ac.destination);s.start(n,Math.random()*.6,t+.02)}
+function thump(f=150,v=.4,t=.12){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.35,n+t);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t+.02)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.test(navigator.userAgent)){await navigator.share({url,text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+  if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
+let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+const T=zh?{s:'往上推，左右移動保持平衡',best:'最高 ',again:'收回來',snd:'傳給朋友',m:[[16,'手機'],[42,'貓'],[75,'書桌'],[110,'你六歲'],[170,'現在的你'],[210,'門框'],[260,'天花板，借過'],[300,'樓上的地板'],[345,'樓上的貓'],[420,'樓上鄰居：？'],[520,'三樓的盆栽'],[700,'四樓的冷氣'],[950,'鴿子'],[1300,'頂樓的棉被'],[1800,'剛起飛的塑膠袋'],[2600,'吊車司機跟你揮手'],[4000,'風箏'],[7000,'無人機以為你在挑釁'],[12000,'雲'],[25000,'飛機，機長請大家看左邊'],[50808,'台北 101'],[99999,'捲尺不夠長了']],end:l=>l<60?'折了，這才剛開始':l<170?'折了，還沒有你高':l<260?'折了，差一點到天花板':l<520?'折了，樓上來敲門了':l<1800?'折了，整條街都看到了':l<12000?'折了，請小心下方的人':'折了，氣象局打來了',txt:l=>`我的捲尺撐到 ${l} 才折，換你`}
+:{s:'Push up. Move sideways to balance',best:'Best ',again:'Reel it in',snd:'Send to a friend',m:[[16,'A phone'],[42,'A cat'],[75,'Desk'],[110,'You, age six'],[170,'You, now'],[210,'Door frame'],[260,'Ceiling. Excuse me'],[300,'Upstairs floor'],[345,'Upstairs cat'],[420,'Neighbour: ?'],[520,'Third floor plants'],[700,'Fourth floor AC'],[950,'A pigeon'],[1300,'Laundry on the roof'],[1800,'A runaway plastic bag'],[2600,'The crane driver waves'],[4000,'A kite'],[7000,'A drone feels threatened'],[12000,'Clouds'],[25000,'A plane. Look left, everyone'],[50808,'Taipei 101'],[99999,'Out of tape']],end:l=>l<60?'Buckled. That was the start':l<170?'Buckled. Shorter than you':l<260?'Buckled. So close to the ceiling':l<520?'Buckled. The neighbour is at the door':l<1800?'Buckled. The whole street saw it':l<12000?'Buckled. Watch out below':'Buckled. The weather bureau called',txt:l=>`My tape made it to ${l} before it buckled. Your turn`};
+let L=6,th=0,om=0,st='play',hand=0,hv=0,best=0,feed=0,S=9,kink=0,kv=0,kd=1,t0=0,said=0,tick=6,vib=0,ptr=null;try{best=+localStorage.getItem('ohl-tape')||0}catch(e){}
+const fm=l=>l<100?l.toFixed(0)+' cm':l<100000?(l/100).toFixed(2)+' m':'1 km';$('#t span').textContent=best?T.best+fm(best):T.s;$('#again').textContent=T.again;$('#snd').textContent=T.snd;
+cv.addEventListener('pointerdown',e=>{audio();ptr={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!ptr||ptr.id!==e.pointerId||st!=='play')return;const dx=e.clientX-ptr.x,dy=ptr.y-e.clientY;ptr.x=e.clientX;ptr.y=e.clientY;hv+=dx*.9;if(dy>0)feed+=dy;else feed+=dy*.15});
+const up=()=>{ptr=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('#again').onclick=()=>{if(st!=='down')return;audio();st='reel';$('#e').classList.remove('on');$('#say').textContent='';t0=0};
+$('#snd').onclick=()=>share('https://onholdlab.com/tape/',T.txt(fm(last_)),$('#snd'));let last_=0;
+function buckle(){st='down';kink=0;kv=0;kd=Math.sign(th)||1;last_=L;if(L>best){best=L;try{localStorage.setItem('ohl-tape',best)}catch(e){}}hiss(900,.7,.6,.25);hiss(3800,2,.3,.12);thump(120,.5,.18);buzz([30,30,60]);$('#say').textContent=T.end(L);$('#t span').textContent=T.best+fm(best);setTimeout(()=>$('#e').classList.add('on'),700)}
+run((dt,t)=>{
+ if(st==='play'){const k=clamp(feed,-60,60);feed=0;const gr=1+Math.max(0,L-60)/110;const add=k*.16*gr;L=clamp(L+add,6,99999);if(Math.abs(L-tick)>Math.max(1,L*.012)){tick=L;hiss(3400,6,.1,.02)}
+  const h=Math.log10(L/28);const ins=h>0?2.7+h*7:-6;om+=(ins*th*2.2+(h>0?Math.sin(t*1.3)*.2*h+Math.sin(t*3.1+1)*.2*h:0))*dt;om-=hv*.0042*(h>0?1:.4)*(1);hand=mix(hand,clamp(hand+hv,-W*.3,W*.3),1);hv=0;om*=1-1.5*dt;th+=om*dt;hand*=1-.5*dt;
+  if(Math.abs(th)>.62&&L>26)buckle();if(L<=28)th*=1-3*dt;if(L>=99999&&st==='play')buckle()}
+ if(st==='down'){kv+=(5.2-kv*.6)*dt*2.2;kink=Math.min(2.55,kink+kv*dt);if(kink>=2.55&&kv){if(kv>.5){thump(90,.5,.15);hiss(2600,1,.4,.12);buzz(30)}kv=0}}
+ if(st==='reel'){L=Math.max(6,L-(L*4.2+80)*dt);kink*=1-5*dt;th*=1-4*dt;if((t0+=dt)>.03){t0=0;hiss(4200,1.4,.13,.05)}if(L<=6.01){st='play';th=om=0;kink=0;tick=6;thump(170,.6,.1);hiss(2500,1,.5,.07);buzz(40);vib=1;$('#t span').textContent=T.best+fm(best)}}
+ vib*=1-9*dt;S=mix(S,Math.min(9,H*.54/L),1-Math.exp(-dt*6));S=Math.min(S,(H*.80-20-150)/L);
+ const bg=g.createLinearGradient(0,0,0,H),hi=clamp(Math.log10(L/500)/1.8,0,1),c0=[233,228,218],c1=[120,170,216];const top=c0.map((v,i)=>Math.round(mix(v,c1[i],hi)));bg.addColorStop(0,`rgb(${top})`);bg.addColorStop(1,'#e9e4da');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const bx=W*.5+hand+Math.sin(t*90)*vib*4,by=H*.80-20;
+ // 高度標記
+ g.font='600 15px "Noto Sans TC","PingFang TC",system-ui,sans-serif';const px0=L*S,RX=Math.min(W,W/2+250);let ly=1e9;for(const[h,s]of[...T.m].reverse()){}for(const[h,s]of T.m){const y=by-h*S;if(y<96||y>by-18||st!=='play'&&y>by-px0*.5)continue;if(ly-y<25)continue;ly=y;const on=L>=h;g.fillStyle=on?'#24221e':'rgba(60,54,44,.42)';g.textAlign='right';g.fillText(s,RX-22,y+5);g.fillStyle=on?'#c48a00':'rgba(60,54,44,.3)';g.fillRect(RX-16,y-1,16,2)}g.textAlign='left';
+ // 尺帶：分段積分成彎曲的帶子
+ const N=90,pts=[];let x=bx,y=by,px=L*S,ds=px/N;const kp=.36;for(let i=0;i<=N;i++){const s=i/N;let a=th*(.25+1.05*s*s);if(kink){const q=clamp((s-kp)*26,0,1);a=mix(th*.5,a,.3)*(1-q*.4)+kd*kink*q}pts.push([x,y,a]);x+=Math.sin(a)*ds;y-=Math.cos(a)*ds;if(kink&&y>by+36)y=by+36}
+ const w=clamp(13*S/5,9,17);
+ const edge=(k,o)=>{const p=pts[k];return[p[0]+Math.cos(p[2])*o,p[1]+Math.sin(p[2])*o]};
+ const rib=(o0,o1,c)=>{g.fillStyle=c;g.beginPath();for(let k=0;k<=N;k++)g.lineTo(...edge(k,o0));for(let k=N;k>=0;k--)g.lineTo(...edge(k,o1));g.fill()};
+ g.save();g.translate(7,5);rib(-w,w,'rgba(60,50,30,.13)');g.restore();rib(-w,w,'#f6c90e');rib(-w,-w*.35,'#ffe04a');rib(w*.6,w,'#dcae00');
+ const step=S>5?1:S>1.6?5:S>.5?10:S>.12?50:S>.03?200:S>.008?1000:5000,major=step*(step===1?5:step===5?2:5);
+ for(let cm=0;cm<=L;cm+=step){const s=(L-cm)/L*N,k=Math.min(N-1,s|0),p=pts[k];if(!p)continue;const f=s-k,q=pts[k+1],X=mix(p[0],q[0],f),Yy=mix(p[1],q[1],f),a=p[2],mj=cm%major===0;g.save();g.translate(X,Yy);g.rotate(a);g.fillStyle='#1d1a12';g.fillRect(-w,-.6,mj?w*1.0:w*.5,1.3);if(mj&&cm&&s>2){g.font=`700 ${Math.min(12,w*.8)}px "Arial Narrow",system-ui`;g.fillStyle=cm%(major*2)===0?'#c02a1a':'#1d1a12';const n=String(cm);g.textAlign='center';g.save();g.translate(w*.45,-3);if(n.length>2)g.rotate(-Math.PI/2),g.translate(8,4);g.fillText(n,0,0);g.restore();g.textAlign='left'}g.restore()}
+ const e=pts[N];g.save();g.translate(e[0],e[1]);g.rotate(e[2]);g.fillStyle='#b9bcc0';g.fillRect(-w-2,-4,w*2+4,6);g.fillStyle='#8d9196';g.fillRect(-w-2,-4,6,12);g.restore();
+ // 尺身
+ const bw=74;g.save();g.translate(bx+22,by+42);g.fillStyle='rgba(60,50,30,.16)';g.beginPath();g.ellipse(0,50,64,9,0,0,TAU);g.fill();const q=g.createLinearGradient(-50,-40,50,50);q.addColorStop(0,'#ffcf1f');q.addColorStop(1,'#e2a400');g.fillStyle='#23211d';g.beginPath();g.roundRect(-52,-44,104,92,[26,40,18,14]);g.fill();g.fillStyle=q;g.beginPath();g.arc(2,2,34,0,TAU);g.fill();g.fillStyle='#23211d';g.font='800 15px "Barlow Condensed",system-ui';g.textAlign='center';g.fillText('ONHOLD',2,7);g.restore();
+ const s=fm(L>=99999?100000:L);if($('#t b').textContent!==s)$('#t b').textContent=s;
+});
+</script>
+</body>
+</html>
