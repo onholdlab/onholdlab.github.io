@@ -231,7 +231,7 @@ td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
       <p class="tagline" data-t="tagline">檢查你的 skills 會不會互相搶觸發</p>
       <div class="cta"><button class="btn p big" id="tryDemo" type="button" data-t="tryDemo">用示範試試看</button></div>
     </div>
-    <div class="art-col"><div id="art" aria-hidden="true"></div><p class="lint" data-t="lint">檢查工具只看單一 skill；工具雙胞胎看它們彼此之間。</p></div>
+    <div class="art-col"><div id="art" aria-hidden="true"></div><p class="lint" data-t="lint">命令列工具（例如 claude-skills-doctor、NVIDIA SkillEvaluator）也會互相比對 skills；工具雙胞胎打開網頁就能用，不用安裝。</p></div>
   </section>
   <div class="drop" id="drop">
     <p class="drop-h"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9 13l3 3 3-3"/></svg><span data-t="dropTitle">把 skills 資料夾拖到這裡</span></p>
@@ -261,7 +261,7 @@ td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
     <h2>這個工具需要 JavaScript · JavaScript required</h2>
     <p>工具雙胞胎檢查你的 Claude skills 與 MCP 工具會不會互相搶觸發：找出名稱或描述太像、模型可能選錯的組合，給一句可以補進描述的排除說明，並估算每個項目佔用的 token。</p>
     <p>怎麼用：開啟 JavaScript 後重新整理，按「選擇 skills 資料夾」（例如 ~/.claude/skills），或貼上 SKILL.md、tools/list 的 JSON，再按「分析」。也可以先按「用示範試試看」。</p>
-    <p>隱私：所有計算都在你的瀏覽器裡完成，頁面不送出任何網路請求，你的檔案不會上傳。</p>
+    <p>隱私：所有計算都在你的瀏覽器裡完成，你的檔案不會上傳；頁面只用 GoatCounter 計算造訪次數。</p>
     <p class="poll">這個工具有幫到你嗎？<a href="https://github.com/onholdlab/tool-twins/discussions/2" target="_blank" rel="noopener">一鍵投票 →</a></p>
     <p lang="en">Tool Twins checks whether your Claude skills and MCP tools compete for the same requests, suggests an exclusion line for each confusable pair, and estimates the tokens each item costs. Turn on JavaScript and reload, then choose your skills folder (e.g. ~/.claude/skills) or paste SKILL.md files and press Analyze. Everything runs in your browser; nothing is uploaded.</p>
     <p class="poll" lang="en">Did this tool help you? <a href="https://github.com/onholdlab/tool-twins/discussions/2" target="_blank" rel="noopener">Vote in one click →</a></p>
@@ -269,7 +269,7 @@ td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
   <div id="out" style="display:grid;gap:16px;scroll-margin-top:12px"></div>
   <details class="foot card" id="foot"><summary data-t="footH">方法與來源 · 示範資料授權（Apache-2.0、MIT）</summary>
     <p class="sub" data-t="lede">貼上 MCP 伺服器的 tools/list 結果、SKILL.md，或把整個 skills 資料夾拖進來。這個工具找出名字和描述太像、模型可能選錯的「雙胞胎」，並估算每個項目佔多少 token。全部在瀏覽器內計算，不會上傳。</p>
-    <p class="note" data-t="lint">檢查工具只看單一 skill；工具雙胞胎看它們彼此之間。</p>
+    <p class="note" data-t="lint">命令列工具（例如 claude-skills-doctor、NVIDIA SkillEvaluator）也會互相比對 skills；工具雙胞胎打開網頁就能用，不用安裝。</p>
     <p class="note" data-t="note">相似度用 TF-IDF 加餘弦距離，比較名稱、描述與參數名稱；英文會合併詞形（file／files）與常見同義動詞（get／fetch、delete／remove），中文用兩字詞片段。名稱開頭是已知動詞時，動作不同、或動作相同但物件互不相干的兩個工具，分數減半。skill 只比較描述：相似度 ≥ 0.50，或共用觸發詞（兩個詞，或一個引號短語）且相似度 ≥ 0.30，而且兩邊都沒有指向對方的排除說明或轉交句（例如「For …, use 另一個 skill」）時，列為需要先處理；只共用觸發詞、相似度低於 0.30 的組合放在摺疊的弱訊號區塊。這是啟發式檢查，可能誤報，也可能漏報；分數和標籤只是提示，不是定論，也不是模型實際的選擇機率。token 數是以字元數換算的估計值。</p>
     <p class="note" data-t="tokNote">token 是估算值：英文約 4 個字元算 1 個，中日韓文約 1.25 個字元算 1 個。各模型的 tokenizer 不同，實際數字會有出入。MCP 工具計算名稱、描述與 inputSchema；skill 只計算啟動時載入的名稱與描述。</p>
     <p class="note" data-t="where">skills 放在哪：Claude Code 的個人 skills 在 ~/.claude/skills，專案層級的在 .claude/skills。其他工具據說使用 .agents/skills/ 與 .github/skills/（未經驗證）。選資料夾時只讀取裡面的 SKILL.md。</p>
@@ -304,7 +304,7 @@ zh:{h1:'工具雙胞胎',lede:'貼上 MCP 伺服器的 tools/list 結果、SKILL
  sigTitle:'Skill 訊號',sigTrig:'共用觸發詞：',sigNoTrig:'沒有共用觸發詞',exBoth:'雙向已說明',exOne:function(n){return '單向（建議 '+n+' 補上排除說明）'},exNone:'未偵測到指向對方的排除說明',exFound:function(n){return n+' 的排除句：'},exNoneFound:'沒有找到排除句',exUsed:function(by,w,cue){return '判定採用這句：命中'+{name:'完整名稱',words:'名稱詞',anchor:'代表詞',handoff:'轉交句中的完整名稱'}[by]+'「'+w+'」，轉交詞「'+cue+'」'},
  sugWhere:function(a,b){return '放的位置：'+a+' 的 description 文字最後（SKILL.md 裡引號的裡面，或工具描述的結尾），不是另起一行。___ 要填「'+a+' 不負責、由 '+b+' 負責的事」。'},sugOther:function(b){return b+' 自己的描述開頭（原文，供你判斷 ___ 可以寫什麼）：'},howH:'怎麼改？___ 要填什麼？',howSteps:function(a,b){return ['打開 '+a+' 的 SKILL.md（MCP 工具則改工具的 description）。','找到 <code>description:</code> 那一行。','把上面那句貼在 description 文字的最後面。如果 description 有用雙引號包起來，要貼在結尾的引號前面。','把 ___ 換成一件具體的事：一件你想讓 '+b+' 處理、不想讓 '+a+' 處理的事。','存檔。不要把這句單獨放在 description 外面一行，格式會壞掉。']},howEx:'範例（假設的 skill）：pdf-forms 的描述結尾加上 Not for editing existing PDF text; use pdf-editor instead.',sugAdd:function(n){return '在 '+n+' 的描述補上一句：'},sugWords:function(b,wb,a,wa){return '可參考的詞，'+b+'：'+(wb.join('、')||'—')+'；'+a+'：'+(wa.join('、')||'—')},sugMerge:'兩邊的描述幾乎沒有各自獨有的詞，考慮合併成一個。',copy:'複製',copied:'已複製',copyFail:'無法複製，請手動選取',fam:'同家族',famSub:'名稱只差一個子資源詞（files、comments、reviews…），處理的是同一物件的不同部分，不算雙胞胎。在描述裡寫清楚各自處理哪個部分即可。',
  bodyTok:function(n){return '本文 ≈'+n+'（使用時才載入，不計入總量）'},tokNote:'token 是估算值：英文約 4 個字元算 1 個，中日韓文約 1.25 個字元算 1 個。各模型的 tokenizer 不同，實際數字會有出入。MCP 工具計算名稱、描述與 inputSchema；skill 只計算啟動時載入的名稱與描述。',
- tagline:'檢查你的 skills 會不會互相搶觸發',lint:'檢查工具只看單一 skill；工具雙胞胎看它們彼此之間。',tryDemo:'用示範試試看',
+ tagline:'檢查你的 skills 會不會互相搶觸發',lint:'命令列工具（例如 claude-skills-doctor、NVIDIA SkillEvaluator）也會互相比對 skills；工具雙胞胎打開網頁就能用，不用安裝。',tryDemo:'用示範試試看',
  dropTitle:'把 skills 資料夾拖到這裡',pasteH:'或貼上文字（tools/list JSON 或 SKILL.md）',footH:'方法與來源 · 示範資料授權（Apache-2.0、MIT）',
  heur:'這是啟發式檢查，可能誤報，也可能漏報；分數和標籤只是提示，不是定論。',
  artSim:'相似度 0.40',artBoth:'已互相說明',
@@ -350,7 +350,7 @@ en:{h1:'Tool Twins',lede:'Paste an MCP server\'s tools/list result or SKILL.md f
  sigTitle:'Skill signals',sigTrig:'Shared trigger words: ',sigNoTrig:'No shared trigger words',exBoth:'Both sides say when not to use it',exOne:function(n){return 'One side only (suggest adding an exclusion to '+n+')'},exNone:'No exclusion pointing at the other was detected',exFound:function(n){return 'Exclusion sentences in '+n+': '},exNoneFound:'none found',exUsed:function(by,w,cue){return 'decided by this one: matched '+{name:'full name',words:'name words',anchor:'anchor word',handoff:'full name in a routing clause'}[by]+' "'+w+'", hand-off cue "'+cue+'"'},
  sugWhere:function(a,b){return 'Where it goes: at the end of the description text of '+a+' (inside the quotes in SKILL.md, or at the end of the tool description), not on a new line. Fill ___ with what '+a+' does not handle and '+b+' does.'},sugOther:function(b){return 'How '+b+' describes itself (quoted as written, to help you judge what ___ can say): '},howH:'How to edit? What goes in the blank?',howSteps:function(a,b){return ['Open the SKILL.md of '+a+' (for an MCP tool, edit the tool description).','Find the <code>description:</code> line.','Paste the sentence above at the very end of the description text. If the description is wrapped in double quotes, paste it before the closing quote.','Replace ___ with one concrete thing: something you want '+b+' to handle and not '+a+'.','Save. Do not put the sentence on its own line outside the description; that breaks the format.']},howEx:'Example (made-up skills): add to the end of the pdf-forms description: Not for editing existing PDF text; use pdf-editor instead.',sugAdd:function(n){return 'Add a line to the description of '+n+':'},sugWords:function(b,wb,a,wa){return 'Words to consider, '+b+': '+(wb.join(', ')||'—')+'; '+a+': '+(wa.join(', ')||'—')},sugMerge:'The two descriptions have almost no words of their own; consider merging them.',copy:'Copy',copied:'Copied',copyFail:'Could not copy; select the text instead',fam:'Same family',famSub:'These names differ only by a sub-resource word (files, comments, reviews…): different parts of one object, not twins. Say in each description which part it handles.',
  bodyTok:function(n){return 'body ≈'+n+' (loaded only when used, not in the total)'},tokNote:'Tokens are estimates: about 4 characters per token for English and about 1.25 for Chinese, Japanese and Korean. Every model\'s tokenizer differs, so real counts will vary. MCP tools count name, description and inputSchema; skills count only the name and description loaded at startup.',
- tagline:'Check whether your skills compete for the same requests',lint:'Linters check each skill alone. Tool Twins checks them against each other.',tryDemo:'Try the demo',
+ tagline:'Check whether your skills compete for the same requests',lint:'Command-line tools such as claude-skills-doctor and NVIDIA SkillEvaluator also compare skills with each other. Tool Twins does it in a web page, with nothing to install.',tryDemo:'Try the demo',
  dropTitle:'Drop your skills folder here',pasteH:'Or paste text (tools/list JSON or SKILL.md)',footH:'Method and sources · demo data licenses (Apache-2.0, MIT)',
  heur:'This is a heuristic check: it can raise false alarms or miss real twins. Scores and tags are hints, not verdicts.',
  artSim:'similarity 0.40',artBoth:'explain each other',
