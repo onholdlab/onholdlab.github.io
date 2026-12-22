@@ -2,7 +2,6 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#b9b6ae">
 <title>畫一個印 · Make your mark</title>
@@ -334,14 +333,21 @@ void main(){
 (()=>{'use strict';
 const $=id=>document.getElementById(id),cv=$('c'),Q=new URLSearchParams(location.search);
 /* ---------- 文字跟瀏覽器的語言走 ---------- */
-const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
+const LG=['zh','en','ja','ko','es','de','fr'],LNM={zh:'中文',en:'English',ja:'日本語',ko:'한국어',es:'Español',de:'Deutsch',fr:'Français'};
+const lang=(()=>{const ok=v=>{v=String(v||'').toLowerCase().slice(0,2);return LG.includes(v)?v:''};let s='';try{s=localStorage.getItem('ohl_play_lang')}catch(e){}for(const v of[Q.get('lang'),s,...(navigator.languages||[navigator.language])])if(ok(v))return ok(v);return'en'})();const zh=lang==='zh';
 const T=zh?{title:'畫一個印',draw:'用手指畫一個你的印',turnDraw:'換你，畫一個你的印',use:'拿它來敲',redo:'重畫',add:'加上我的印',tap:'點一下，敲上去',turn:'換你敲',push:'往上推',half:'傳給朋友接著敲',send:'傳出去',again:'重來',copied:'連結複製好了',copy:'複製連結',link:'把這個連結傳出去',
   no:'這個瀏覽器敲不動它。用 Safari 或 Chrome 打開這個連結，就可以敲。',n:k=>'已敲 '+k+' 下',ring:'彎成戒指了',flick:'撥它',ariaRing:'一枚敲好的銀戒，立在有陽光的桌上，敲痕把光打在桌面和牆上。左右拖會跟著轉，用力撥會像硬幣一樣轉到倒下，點一下會跳起來。鍵盤：左右鍵轉它，上鍵或空白鍵讓它跳，下鍵推倒。',
   aria:'一條銀，已經敲好大半，中間還有一段是鏡面。點一下就敲一下，按久一點再放會更重。往上推，彎成戒指。鍵盤：方向鍵移動，空白鍵敲，Enter 彎成戒指。'}
  :{title:'Make your mark',draw:'Draw your own mark',turnDraw:'Your turn. Draw your mark',use:'Hammer with it',redo:'Redraw',add:'Add my mark',tap:'Tap to stamp it',turn:'Your turn',push:'Push up',half:'Send to a friend',send:'Send it',again:'Start over',copied:'Link copied',copy:'Copy link',link:'Send this link',
   no:'This browser can’t hammer it. Open this link in Safari or Chrome.',n:k=>k+(k===1?' strike':' strikes'),ring:'It is a ring now',flick:'Flick it',ariaRing:'A hammered silver ring standing on a sunlit table; its marks throw light onto the table and the wall. Drag sideways to turn it, flick it to spin it like a coin until it falls, tap to make it jump. Keyboard: left and right to turn, up or space to jump, down to tip it over.',
   aria:'A strip of silver, mostly hammered, with a stretch still mirror smooth. Tap to strike, hold longer to strike harder. Push up to bend it into a ring. Keyboard: arrows to move, space to strike, Enter to bend.'};
-document.documentElement.lang=zh?'zh-Hant':'en';document.title=T.title;cv.setAttribute('aria-label',T.aria);
+Object.assign(T,({ja:{title:'しるしを描く',draw:'指で自分のしるしを描く',turnDraw:'あなたの番。しるしを描いて',use:'これで打つ',redo:'描き直す',add:'しるしを足す',tap:'タップで打ち込む',turn:'あなたの番',push:'上に押す',half:'友だちに続きを送る',send:'送る',again:'最初から',copied:'リンクをコピーしました',copy:'リンクをコピー',link:'このリンクを送ってね',ring:'指輪になった',flick:'はじいて回す',no:'このブラウザでは動きません。Safari か Chrome で開いてください。'},
+ko:{title:'나만의 표시',draw:'손가락으로 나만의 표시를 그려요',turnDraw:'당신 차례. 표시를 그려요',use:'이걸로 두드리기',redo:'다시 그리기',add:'내 표시 더하기',tap:'톡 치면 새겨져요',turn:'당신 차례',push:'위로 밀기',half:'친구에게 이어서 보내기',send:'보내기',again:'처음부터',copied:'링크를 복사했어요',copy:'링크 복사',link:'이 링크를 보내세요',ring:'반지가 됐어요',flick:'튕겨 보세요',no:'이 브라우저에서는 안 돼요. Safari나 Chrome으로 열어 주세요.'},
+es:{title:'Deja tu marca',draw:'Dibuja tu marca con el dedo',turnDraw:'Te toca. Dibuja tu marca',use:'Usarla para grabar',redo:'Borrar',add:'Añadir mi marca',tap:'Toca para grabarla',turn:'Te toca',push:'Empuja hacia arriba',half:'Pásaselo a alguien',send:'Enviar',again:'Empezar de nuevo',copied:'Enlace copiado',copy:'Copiar enlace',link:'Envía este enlace',ring:'Ya es un anillo',flick:'Hazlo girar',no:'Este navegador no puede. Ábrelo en Safari o Chrome.'},
+de:{title:'Dein Zeichen',draw:'Mal dein Zeichen mit dem Finger',turnDraw:'Du bist dran. Mal dein Zeichen',use:'Damit prägen',redo:'Neu malen',add:'Mein Zeichen dazu',tap:'Tippen zum Prägen',turn:'Du bist dran',push:'Nach oben schieben',half:'Weitergeben',send:'Senden',again:'Von vorn',copied:'Link kopiert',copy:'Link kopieren',link:'Schick diesen Link',ring:'Jetzt ist es ein Ring',flick:'Anschnippen',no:'Dieser Browser schafft es nicht. Bitte in Safari oder Chrome öffnen.'},
+fr:{title:'Ta marque',draw:'Dessine ta marque avec le doigt',turnDraw:'À toi. Dessine ta marque',use:'Frapper avec',redo:'Redessiner',add:'Ajouter ma marque',tap:'Touche pour frapper',turn:'À toi',push:'Pousse vers le haut',half:'Passer à quelqu’un',send:'Envoyer',again:'Recommencer',copied:'Lien copié',copy:'Copier le lien',link:'Envoie ce lien',ring:'C’est une bague',flick:'Fais-la tourner',no:'Ce navigateur ne peut pas. Ouvre-la dans Safari ou Chrome.'}})[lang]||{});
+{const e=document.createElement('div');e.style.cssText='position:fixed;z-index:9;left:14px;bottom:calc(2px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:4px 12px;font:500 13px/1.4 system-ui,sans-serif;opacity:.6;transition:opacity .4s;color:#fff;mix-blend-mode:difference';const b=(t,f)=>{const q=document.createElement('button');q.type='button';q.textContent=t;q.style.cssText='all:unset;cursor:pointer;padding:7px 4px';q.onclick=f;e.append(q)};b(LNM[lang]+' ▾',()=>{e.innerHTML='';for(const l of LG)if(l!==lang)b(LNM[l],()=>{try{localStorage.setItem('ohl_play_lang',l)}catch(x){}const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u);location.reload()})});document.body.append(e);addEventListener('pointerdown',x=>{if(!e.contains(x.target)){e.style.opacity=0;e.style.pointerEvents='none'}},true)}
+document.documentElement.lang=zh?'zh-Hant':lang;document.title=T.title;cv.setAttribute('aria-label',T.aria);
 $('why').textContent=T.no;for(const i of['half','send','again','copy','use','redo','add'])$(i).textContent=T[i];
 async function give(b,url,native){ // 先用手機的分享選單；沒有就複製；再不行就把連結攤開給人自己複製
   const ok=()=>{const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=T.copied;$('live').textContent=T.copied;setTimeout(()=>b.textContent=t,1800)};
@@ -382,20 +388,21 @@ const RN=6,DEP=.0105,DN=176,DM=.62; // DM：距離表蓋到 ±0.62 個印的大�
 const B0=new Float32Array(TW*TL),G=new Float32Array(TW*TL),E_=new Float32Array(TW*TL);
 const szOf=w=>.20+.42*w,wOf=z=>clamp((z-.20)/.42,0,1);let myW=.4;
 const groove=x=>x<1?(1-x*x)*(1-x*x):0,lipf=x=>x>.8&&x<2.4?.13*Math.exp(-(((x-1.3)/.38)**2)):0;
+const RT=.059,dq=m=>1+.32*Math.max(0,m-1);let pw=1;
 function segd(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],q=dx*dx+dy*dy,t=q?clamp(((x-a[0])*dx+(y-a[1])*dy)/q,0,1):0;return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
 function smooth(p){const o=[];for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],d=p[i+2]||c;o.push(b);
   const turn=(x,y,z)=>{const u=[y[0]-x[0],y[1]-x[1]],v=[z[0]-y[0],z[1]-y[1]];return(u[0]*v[0]+u[1]*v[1])/(Math.hypot(...u)*Math.hypot(...v)+1e-9)},A=turn(a,b,c)>.55?a:b,D=turn(b,c,d)>.55?d:c;
   for(const t of[.33,.67]){const t2=t*t,t3=t2*t;o.push([0,1].map(k=>.5*(2*b[k]+(c[k]-A[k])*t+(2*A[k]-5*b[k]+4*c[k]-D[k])*t2+(3*b[k]-A[k]-3*c[k]+D[k])*t3)))}}o.push(p[p.length-1]);return o}
-function mold(st0){const st=st0.map(smooth);const f=new Float32Array(DN*DN);for(let j=0,k=0;j<DN;j++)for(let i=0;i<DN;i++,k++){const x=(i/(DN-1)*2-1)*DM,y=(j/(DN-1)*2-1)*DM;let d=9;for(const p of st)for(let n=0;n<Math.max(1,p.length-1);n++)d=Math.min(d,segd(x,y,p[n],p[n+1]||p[n]));f[k]=d}return f}
+function mold(st0){const st=st0.map(p=>{const o=smooth(p);o.r=p.r||RT;return o});const f=new Float32Array(DN*DN),Dq=new Float32Array(DN*DN);for(let j=0,k=0;j<DN;j++)for(let i=0;i<DN;i++,k++){const x=(i/(DN-1)*2-1)*DM,y=(j/(DN-1)*2-1)*DM;let d=99,w=1;for(const p of st){let e=9;for(let n=0;n<Math.max(1,p.length-1);n++)e=Math.min(e,segd(x,y,p[n],p[n+1]||p[n]));e=e<p.r?e/p.r:1+(e-p.r)/Math.min(RT,p.r);if(e<d){d=e;w=dq(p.r/RT)}}f[k]=d;Dq[k]=w}f.q=Dq;return f}
 const lay_=q=>{const c=G[q]/DEP;H[q]=B0[q]-G[q]+E_[q]*Math.max(0,1-c*3)};
 const put=(q,g,l)=>{if(g>G[q])G[q]=g;if(l>E_[q])E_[q]=l;const c=G[q]/DEP;H[q]=B0[q]-G[q]+E_[q]*Math.max(0,1-c*3)};
 function press1(F,u,v,z,fl,now_){const hw=.036*z+.0085,R=z*DM,i0=Math.max(0,Math.floor((v+.5-R)*TW)),i1=Math.min(TW-1,Math.ceil((v+.5+R)*TW)),j0=Math.floor(((u-R)/SP+.5)*TL),j1=Math.ceil(((u+R)/SP+.5)*TL),sc=(DN-1)/(2*DM);
   for(let j=j0;j<=j1;j++){const y=(((j+.5)/TL-.5)*SP-u)/z,o=((j%TL+TL)%TL)*TW,fy=(y+DM)*sc,jy=fy|0,ty=fy-jy;if(jy<0||jy>=DN-1)continue;
-    for(let i=i0;i<=i1;i++){const x=fl*((i+.5)/TW-.5-v)/z,fx=(x+DM)*sc,ix=fx|0,tx=fx-ix;if(ix<0||ix>=DN-1)continue;const k=jy*DN+ix,d=((F[k]*(1-tx)+F[k+1]*tx)*(1-ty)+(F[k+DN]*(1-tx)+F[k+DN+1]*tx)*ty)*z/hw;if(d<4.4){const m=d<3?0:(d-3)/1.4,q=o+i;if(G[q]||E_[q]){G[q]*=m;E_[q]*=m;lay_(q)}if(d<2.4)put(q,DEP*groove(d),DEP*lipf(d))}}}
+    for(let i=i0;i<=i1;i++){const x=fl*((i+.5)/TW-.5-v)/z,fx=(x+DM)*sc,ix=fx|0,tx=fx-ix;if(ix<0||ix>=DN-1)continue;const k=jy*DN+ix,d=((F[k]*(1-tx)+F[k+1]*tx)*(1-ty)+(F[k+DN]*(1-tx)+F[k+DN+1]*tx)*ty);if(d<3.2){const m=d<2.4?0:(d-2.4)/.8,q=o+i;if(G[q]||E_[q]){G[q]*=m;E_[q]*=m;lay_(q)}if(d<2.4)put(q,DEP*F.q[k]*groove(d),DEP*lipf(d))}}}
   if(now_)soil(i0,Math.max(0,j0),i1,Math.min(TL-1,j1))}
 function punch(s,F){const z=szOf(s.w);for(let k=0;k<RN;k++){const odd=k&1;press1(F,lap(s.u+k*L/RN),odd?-s.v:s.v,z,odd?-1:1,k===0||k===1||k===RN-1&&0)}back=0;marks.push({u:s.u,v:s.v,r:z/2})}
-function scratch(a,b){const hw=.026,R=hw*2.5,u0=Math.min(a[1],b[1])-R,u1=Math.max(a[1],b[1])+R,v0=Math.min(a[0],b[0])-R,v1=Math.max(a[0],b[0])+R,i0=Math.max(0,Math.floor((v0+.5)*TW)),i1=Math.min(TW-1,Math.ceil((v1+.5)*TW)),j0=Math.max(0,Math.floor((u0/SP+.5)*TL)),j1=Math.min(TL-1,Math.ceil((u1/SP+.5)*TL));
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=segd((i+.5)/TW-.5,((j+.5)/TL-.5)*SP,a,b)/hw;if(d<2.4)put(j*TW+i,DEP*groove(d),DEP*lipf(d))}soil(i0,j0,i1,j1)}
+function scratch(a,b,m=1){const hw=.026,r=hw*m,dk=dq(m),R=r+hw*1.5,u0=Math.min(a[1],b[1])-R,u1=Math.max(a[1],b[1])+R,v0=Math.min(a[0],b[0])-R,v1=Math.max(a[0],b[0])+R,i0=Math.max(0,Math.floor((v0+.5)*TW)),i1=Math.min(TW-1,Math.ceil((v1+.5)*TW)),j0=Math.max(0,Math.floor((u0/SP+.5)*TL)),j1=Math.min(TL-1,Math.ceil((u1/SP+.5)*TL));
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){let d=segd((i+.5)/TW-.5,((j+.5)/TL-.5)*SP,a,b);d=d<r?d/r:1+(d-r)/hw;if(d<2.4)put(j*TW+i,DEP*dk*groove(d),DEP*lipf(d))}soil(i0,j0,i1,j1)}
 const rOf=w=>.092+.068*Math.pow(w,.8);
 /* 離最近的舊痕還差多少才碰得到（負的＝已經疊上去） */
 function miss(u,v,r){let b=9,m=null;for(const k of marks){const d=Math.hypot(k.u-u,k.v-v)-k.r*.90-r*.30;if(d<b){b=d;m=k}}return[b,m]}
@@ -580,12 +587,12 @@ const pack=(u,v,w,d)=>[clamp(Math.round((u+UM)/(2*UM)*1023),0,1023),clamp(Math.r
 const open_=([a,b,c,d])=>({u:a/1023*2*UM-UM,v:b/255-.5,w:c/31,dt:d7(d),q:[a,b,c,d]});
 /* 網址：h＝還沒彎、r＝已經是戒指；每個人一段，用「.」隔開；最後一個 e 只是保護尾巴，通訊軟體切掉也讀得回來 */
 const code=h=>{const[a,b,c,d]=h.q;let n=a*2**20+b*2**12+c*2**7+d,s='';for(let i=4;i>=0;i--)s+=B64[Math.floor(n/64**i)%64];return s};
-const ink=st=>B64[st.length]+st.map(p=>B64[p.length]+p.map(([x,y])=>B64[clamp(Math.round((x+.5)*63),0,63)]+B64[clamp(Math.round((y+.5)*63),0,63)]).join('')).join('');
-function unink(t){let i=0;const g=()=>B64.indexOf(t[i++]),n=g(),st=[];for(let a=0;a<n;a++){const m=g(),p=[];for(let b=0;b<m;b++){const x=g(),y=g();if(y<0)return null;p.push([x/63-.5,y/63-.5])}if(p.length)st.push(p)}return st.length?{st,rest:t.slice(i)}:null}
-const enc=()=>(S.bent?'r':'h')+S.men.map((m,k)=>ink(m.st)+S.hits.filter(h=>h.k===k).map(code).join('')).join('.')+'e';
-function dec(x){const m=/^#?([hr])([\w.-]+)e$/.exec(x||'');if(!m)return null;const hits=[],men=[];
-  for(const p of m[2].split('.')){const a=unink(p);if(!a)continue;const k=men.length;men.push({st:a.st,F:mold(a.st)});for(let i=0;i+5<=a.rest.length&&hits.length<MAX;i+=5){let n=0;for(let c=0;c<5;c++)n=n*64+B64.indexOf(a.rest[i+c]);hits.push({...open_([Math.floor(n/2**20)%1024,Math.floor(n/4096)%256,Math.floor(n/128)%32,n%128]),k})}}
-  return hits.length?{bent:m[1]==='r',hits,men,cuts:[]}:null}
+const ink=st=>B64[st.length]+st.map(p=>B64[p.length]+B64[clamp(Math.round(Math.sqrt((p.r||RT)/.6)*63),1,63)]+p.map(([x,y])=>B64[clamp(Math.round((x+.5)*63),0,63)]+B64[clamp(Math.round((y+.5)*63),0,63)]).join('')).join('');
+function unink(t,old){let i=0;const g=()=>B64.indexOf(t[i++]),n=g(),st=[];for(let a=0;a<n;a++){const m=g(),p=[];p.r=old?RT:.6*(g()/63)**2;for(let b=0;b<m;b++){const x=g(),y=g();if(y<0)return null;p.push([x/63-.5,y/63-.5])}if(p.length)st.push(p)}return st.length?{st,rest:t.slice(i)}:null}
+const enc=()=>(S.bent?'R':'H')+S.men.map((m,k)=>ink(m.st)+S.hits.filter(h=>h.k===k).map(code).join('')).join('.')+'e';
+function dec(x){const m=/^#?([hrHR])([\w.-]+)e$/.exec(x||'');if(!m)return null;const hits=[],men=[];
+  for(const p of m[2].split('.')){const a=unink(p,m[1]>'a');if(!a)continue;const k=men.length;men.push({st:a.st,F:mold(a.st)});for(let i=0;i+5<=a.rest.length&&hits.length<MAX;i+=5){let n=0;for(let c=0;c<5;c++)n=n*64+B64.indexOf(a.rest[i+c]);hits.push({...open_([Math.floor(n/2**20)%1024,Math.floor(n/4096)%256,Math.floor(n/128)%32,n%128]),k})}}
+  return hits.length?{bent:/r/i.test(m[1]),hits,men,cuts:[]}:null}
 let hashT=0;const save=()=>{clearTimeout(hashT);hashT=setTimeout(()=>{try{history.replaceState(null,'',S.hits.length?'#'+enc():location.pathname+location.search)}catch(e){}},120)};
 
 /* ---------- 敲 ---------- */
@@ -697,13 +704,21 @@ function start(){
   land=innerWidth>innerHeight;blank();bi=0;const d=dec(location.hash);S.from=d?d.hits.length:0;size();cells=[];
   if(d){S.men=d.men;S.mode='replay';wait(RM.matches?300:600,()=>replay(d))}else sketch()}
 let pen=[],line=null;const minD=.012;
-function sketch(){S.mode='draw';pen=[];line=null;show();wait(500,()=>{if(S.mode==='draw'&&!pen.length&&!line)say(S.men.length?T.turnDraw:T.draw)})}
+/* 粗細：一條由細到粗的楔形，拉到哪就多粗 */
+const wd=document.createElement('div');wd.id='wd';wd.setAttribute('role','slider');wd.tabIndex=0;wd.setAttribute('aria-label',{zh:'粗細',ja:'太さ',ko:'굵기',es:'Grosor',de:'Strichstärke',fr:'Épaisseur'}[lang]||'Thickness');wd.setAttribute('aria-valuemin','1');wd.setAttribute('aria-valuemax','7');
+wd.style.cssText='position:fixed;z-index:6;left:50%;bottom:calc(128px + env(safe-area-inset-bottom));width:236px;height:52px;margin-left:-118px;touch-action:none;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s;outline:none;filter:drop-shadow(0 1px 5px rgba(0,0,0,.55))';
+wd.innerHTML='<svg width="236" height="52" viewBox="0 0 236 52" fill="#fff"><path d="M14 25.2 L222 17 A9 9 0 0 1 222 35 L14 26.8Z" opacity=".55"/><circle cy="26"/></svg>';document.body.append(wd);
+const setW=k=>{k=clamp(k,0,1);pw=1+k*k*6;const c=wd.querySelector('circle');c.setAttribute('cx',14+k*208);c.setAttribute('r',7+k*14);wd.setAttribute('aria-valuenow',pw.toFixed(1))};let wk=0;setW(0);
+const wide=v=>{wd.style.opacity=v?1:0;wd.style.pointerEvents=v?'auto':'none'},wm=e=>{const r=wd.getBoundingClientRect();setW(wk=clamp((e.clientX-r.left-14)/208,0,1))};
+wd.addEventListener('pointerdown',e=>{e.preventDefault();audio();try{wd.setPointerCapture(e.pointerId)}catch(_){}wm(e);wd._=1});wd.addEventListener('pointermove',e=>{if(wd._)wm(e)});for(const n of['pointerup','pointercancel'])wd.addEventListener(n,()=>{wd._=0});
+wd.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();setW(wk=clamp(wk+(e.key==='ArrowRight'?.1:-.1),0,1))}});
+function sketch(){S.mode='draw';pen=[];line=null;show();wide(true);wait(500,()=>{if(S.mode==='draw'&&!pen.length&&!line)say(S.men.length?T.turnDraw:T.draw)})}
 function redraw(){blank();for(const h of S.hits)punch(h,S.men[h.k].F);draw=true}
 $('redo').onclick=()=>{redraw();sketch();cv.focus()};
 const thin=p=>{const o=[p[0]];for(let i=1;i<p.length-1;i++){const a=o[o.length-1];if(Math.hypot(p[i][0]-a[0],p[i][1]-a[1])>.019)o.push(p[i])}if(p.length>1)o.push(p[p.length-1]);if(o.length>62){const k=o.length/62;return Array.from({length:62},(_,i)=>o[Math.min(o.length-1,Math.round(i*k))])}return o};
-function useIt(){if(S.mode!=='draw'||!pen.length)return;const all=pen.flat(),x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0])),y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1])),z=Math.max(x1-x0,y1-y0,.08),cx=(x0+x1)/2,cy=(y0+y1)/2;
-  const st=unink(ink(pen.slice(0,12).map(p=>thin(p).map(([x,y])=>[(x-cx)/z,(y-cy)/z])))).st;
-  S.men.push({st,F:mold(st)});redraw();S.mode='flat';S.mine=0;myW=wOf(Math.min(z,.46));hit(cy,cx,myW);S.mode='flat';wait(500,()=>{if(S.mode==='flat'&&S.mine===1)say(T.tap)})}
+function useIt(){if(S.mode!=='draw'||!pen.length)return;const all=pen.flatMap(l=>{const g=l.m>1?.026*l.m:0;return l.flatMap(p=>[[p[0]-g,p[1]-g],[p[0]+g,p[1]+g]])}),x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0])),y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1])),z=Math.max(x1-x0,y1-y0,.08),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const st=unink(ink(pen.slice(0,12).map(p=>{const o=thin(p).map(([x,y])=>[(x-cx)/z,(y-cy)/z]);o.r=p.m>1.25?Math.min(.5,.026*p.m/z):clamp(.026/z,.045,.085);return o}))).st;
+  S.men.push({st,F:mold(st)});redraw();wide(false);S.mode='flat';S.mine=0;myW=wOf(Math.min(z,.46));hit(cy,cx,myW);S.mode='flat';wait(500,()=>{if(S.mode==='flat'&&S.mine===1)say(T.tap)})}
 $('use').onclick=()=>{audio();useIt();cv.focus()};
 $('add').onclick=()=>{jobs.clear();grab=null;S.bent=false;S.t=0;S.sun=0;S.mine=0;S.from=S.hits.length;P.st='rest';cam.z=1;cam.flash=0;redraw();sketch()};
 function replay(d){let i=0;const next=()=>{if(i>=d.hits.length){S.mode='flat';lastHit=now();S.mode=d.bent?'flat':'draw';if(d.bent)wait(RM.matches?200:500,()=>{if(S.mode==='flat'&&!press)finish()});else sketch();return}
@@ -718,11 +733,11 @@ const wt=ms=>clamp((ms-30)/620,0,1);
 cv.addEventListener('pointerdown',e=>{if(e.button>0||press||grab)return;audio();e.preventDefault();cv.focus({preventScroll:true});
   if(S.mode==='replay'){S.skip=true;return}
   if(S.mode==='ring'){take(e);return}
-  if(S.mode==='draw'){try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=at(e.clientX,e.clientY);line={id:e.pointerId,p:[[clamp(p.v,-.46,.46),p.u]]};scratch(line.p[0],line.p[0]);show();draw=true;return}
+  if(S.mode==='draw'){try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=at(e.clientX,e.clientY);line={id:e.pointerId,p:[[clamp(p.v,-.46,.46),p.u]]};line.p.m=pw;scratch(line.p[0],line.p[0],pw);show();draw=true;return}
   if(S.mode==='intro'){jobs.clear();ham.a=0;impact(DEMO,0,true);grid();S.mode='flat'} // 等不及的人：示範直接完成，馬上可以敲
   if(S.mode!=='flat')return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   const p=at(e.clientX,e.clientY);press={id:e.pointerId,x:e.clientX,y:e.clientY,t:now(),p,push:false};hover(p);idle();if(!RM.matches){sw.tx=p.v*.05;sw.ty=p.u*.022}});
-cv.addEventListener('pointermove',e=>{if(line){if(line.id!==e.pointerId)return;for(const q of(e.getCoalescedEvents?.()||[e]).concat(e)){const p=at(q.clientX,q.clientY),a=line.p[line.p.length-1],b=[clamp(p.v,-.46,.46),p.u];if(Math.hypot(b[0]-a[0],b[1]-a[1])>minD){line.p.push(b);scratch(a,b)}}draw=true;return}if(grab){if(grab.id===e.pointerId)pull(e);return}if(!press||press.id!==e.pointerId)return;const dy=press.y-e.clientY,dx=e.clientX-press.x;
+cv.addEventListener('pointermove',e=>{if(line){if(line.id!==e.pointerId)return;for(const q of(e.getCoalescedEvents?.()||[e]).concat(e)){const p=at(q.clientX,q.clientY),a=line.p[line.p.length-1],b=[clamp(p.v,-.46,.46),p.u];if(Math.hypot(b[0]-a[0],b[1]-a[1])>minD){line.p.push(b);scratch(a,b,pw)}}draw=true;return}if(grab){if(grab.id===e.pointerId)pull(e);return}if(!press||press.id!==e.pointerId)return;const dy=press.y-e.clientY,dx=e.clientX-press.x;
   if(!press.push&&!press.off&&Math.hypot(dx,dy)>16){if(dy>Math.abs(dx)){lay(1e9);press.push=true;press.y0=e.clientY;S.mode='bend';if(idleJ)jobs.delete(idleJ);show()}else press.off=true;ham.a=0}
   if(press.push){S.tt=clamp((press.y0-e.clientY)/(Hh*.46),0,1);draw=true}});
 const up=e=>{if(line){if(line.id!==e.pointerId)return;pen.push(line.p);line=null;show('redo','use');return}if(grab){if(grab.id===e.pointerId)drop_(e);return}if(!press||press.id!==e.pointerId)return;const p=press;press=null;sw.tx=sw.ty=0;draw=true;audio();
@@ -763,8 +778,7 @@ function dance(){requestAnimationFrame(dance);const t=performance.now(),dt=Math.
   for(let i=0;i<c;i++){const q=m[(n>5?n-5+i:i)%n],a=dP+i*(n===1?.55:1.1),h=Math.abs(Math.sin(a)),land_=Math.max(0,1-h*3.2),k=1-dF,dir=i&1?-1:1;
     const X=VW/2+(i-(c-1)/2)*(VW*.94/c)+Math.sin(a*.5)*z*.10*k,sq=(land_*.24-h*.10)*k,rot=(Math.sin(a+.4)*.26*k+dF*1.45)*dir,Y=by-h*z*.42*k-z*.5*(1-dF*.72);
     x.save();x.translate(X,Y);x.rotate(rot);x.transform(1,0,Math.sin(a*2)*.12*k,1,0,0);x.scale((1+sq)*z*(q.st.length&&i&1&&n===1?-1:1),(1-sq)*z);
-    x.beginPath();for(const l of q.st){x.moveTo(l[0][0],-l[0][1]*DS);if(l.length<2)x.lineTo(l[0][0]+.001,-l[0][1]*DS);for(let j=1;j<l.length-1;j++)x.quadraticCurveTo(l[j][0],-l[j][1]*DS,(l[j][0]+l[j+1][0])/2,-(l[j][1]+l[j+1][1])/2*DS);if(l.length>1)x.lineTo(l[l.length-1][0],-l[l.length-1][1]*DS)}
-    x.strokeStyle=`rgba(255,214,150,${.20*dE})`;x.lineWidth=.20;x.stroke();x.strokeStyle=`rgba(255,226,176,${.34*dE})`;x.lineWidth=.115;x.stroke();x.strokeStyle=`rgba(255,248,228,${.92*dE})`;x.lineWidth=.052;x.stroke();x.restore()}}
+    for(const l of q.st){const lw=l.r>.09?l.r*1.8:.052;x.beginPath();x.moveTo(l[0][0],-l[0][1]*DS);if(l.length<2)x.lineTo(l[0][0]+.001,-l[0][1]*DS);for(let j=1;j<l.length-1;j++)x.quadraticCurveTo(l[j][0],-l[j][1]*DS,(l[j][0]+l[j+1][0])/2,-(l[j][1]+l[j+1][1])/2*DS);if(l.length>1)x.lineTo(l[l.length-1][0],-l[l.length-1][1]*DS);x.strokeStyle=`rgba(255,214,150,${.20*dE})`;x.lineWidth=lw+.148;x.stroke();x.strokeStyle=`rgba(255,226,176,${.34*dE})`;x.lineWidth=lw+.063;x.stroke();x.strokeStyle=`rgba(255,248,228,${.92*dE})`;x.lineWidth=lw;x.stroke()}x.restore()}}
 const DS=1;requestAnimationFrame(dance);
 /* ---------- 迴圈：沒事就不畫 ---------- */
 function step(t){

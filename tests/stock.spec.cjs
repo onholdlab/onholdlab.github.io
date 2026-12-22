@@ -70,3 +70,61 @@ test('畫什麼，炸什麼：壞掉的網址當作沒有，照樣可以畫', as
   expect(errors).toEqual([]);
   await expect(page.locator('#m')).toContainText('用手指畫');
 });
+
+// 規格（2026-12-23）：網址 ?lang= 直接決定語言；左下角可以換語言，手碰到畫面就淡掉，不多一個步驟。
+for (const [lang, text] of [['ja', '指で'], ['ko', '손가락'], ['es', 'Dibuja'], ['de', 'Finger'], ['fr', 'Dessine'], ['en', 'Draw'], ['zh', '手指']])
+  test(`畫什麼，炸什麼：?lang=${lang} 直接是那個語言`, async ({ page }) => {
+    await open(page, `/firework/?lang=${lang}`, phone);
+    await expect(page.locator('#m')).toContainText(text);
+  });
+
+test('換語言：點了會換、會記住，碰到畫面就淡掉', async ({ page }) => {
+  await open(page, '/firework/?lang=en', phone);
+  await page.click('#lg button'); await page.click('#lg button:has-text("日本語")');
+  await expect(page.locator('#m')).toContainText('指で');
+  await page.goto('/firework/');
+  await expect(page.locator('#m')).toContainText('指で');
+  await page.mouse.click(200, 300);
+  await expect(page.locator('#lg')).toHaveClass('off');
+});
+
+test('對方正在輸入：把點丟出去，看得到他刪掉的話；沒有 3D 也能玩', async ({ page }) => {
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : g.call(this, t, ...a); }; });
+  const errors = await open(page, '/typing/', phone);
+  await expect(page.locator('#st')).toHaveText('他正在輸入', { timeout: 15000 });
+  await page.waitForTimeout(900);
+  const [x, y] = await page.evaluate(() => [dots[0].x, dots[0].y]);
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 60, y - 200, { steps: 5 }); await page.mouse.up();
+  expect(await page.evaluate(() => [got.length, dots.length])).toEqual([1, 2]);
+  await expect(page.locator('#say.on')).toBeVisible({ timeout: 20000 });
+  expect(errors).toEqual([]);
+});
+
+test('捲尺不要倒：按住就會長，放開不會再長', async ({ page }) => {
+  await open(page, '/tape/', phone);
+  await page.mouse.move(195, 600); await page.mouse.down(); await page.waitForTimeout(1200);
+  const a = await page.evaluate(() => L); expect(a).toBeGreaterThan(12);
+  await page.mouse.up(); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => L)).toBeLessThanOrEqual(a + 1);
+});
+
+test('畫一個印：可以調粗細，粗細會寫進網址，朋友打開一樣粗', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = await open(page, '/ring/?dpr=.5&lang=zh', phone);
+  // 測試機可能沒有 WebGL2：那就只確認有請人換瀏覽器的說明
+  await page.waitForFunction(() => window.__ring, null, { timeout: 40000 });
+  if (!await page.evaluate(() => window.__ring.ok)) { await expect(page.locator('#why')).toBeVisible(); expect(errors).toEqual([]); return; }
+  await page.waitForFunction(() => window.__ring.S.mode === 'draw', null, { timeout: 60000 });
+  const b = await page.locator('#wd').boundingBox();
+  await page.mouse.click(b.x + 14 + 208, b.y + 26);
+  await page.mouse.move(195, 300); await page.mouse.down(); await page.mouse.move(200, 330, { steps: 4 }); await page.mouse.up();
+  await page.click('#use');
+  await expect.poll(() => page.evaluate(() => location.hash), { timeout: 20000 }).toMatch(/^#H/);
+  const read = () => page.evaluate(() => window.__ring.S.men[0].st[0].r);
+  const r = await read(); expect(r).toBeGreaterThan(.2);
+  const hash = await page.evaluate(() => location.hash);
+  await page.goto('about:blank'); await page.goto('/ring/?dpr=.5' + hash);
+  await page.waitForFunction(() => window.__ring?.S?.men?.length, null, { timeout: 60000 });
+  expect(Math.abs(await read() - r)).toBeLessThan(.03);
+  expect(errors).toEqual([]);
+});

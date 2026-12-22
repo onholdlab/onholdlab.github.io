@@ -48,6 +48,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b0d0c;color:#fff;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#lg{position:fixed;z-index:8;left:14px;bottom:calc(2px + env(safe-area-inset-bottom));display:flex;gap:12px;font-size:13px;opacity:.62;transition:opacity .4s}#lg.off{opacity:0;pointer-events:none}#lg button{padding:7px 4px}
 button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#ffd34d}
 #cap{position:fixed;left:24px;right:24px;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;font-size:19px;min-height:60px;color:#e8f3ec;pointer-events:none}#cap small{display:block;font-size:13px;color:#7f8f86}
 </style>
@@ -56,8 +57,10 @@ button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{c
 <body>
 <canvas id="c"></canvas><div id="cap" aria-live="polite"></div>
 <script>
-const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
-document.documentElement.lang=zh?'zh-Hant':'en';
+// 語言：網址 ?lang= 最優先，再來是自己選過的，最後跟瀏覽器走
+const LANGS=window.PAGE_LANGS||['zh','en'],LN={zh:'中文',en:'English',ja:'日本語',ko:'한국어',es:'Español',de:'Deutsch',fr:'Français'};
+const lang=(()=>{const ok=v=>{v=String(v||'').toLowerCase().slice(0,2);return LANGS.includes(v)?v:''};let s='';try{s=localStorage.getItem('ohl_play_lang')}catch(e){}for(const v of[new URLSearchParams(location.search).get('lang'),s,...(navigator.languages||[navigator.language])])if(ok(v))return ok(v);return'en'})();
+const zh=lang==='zh';document.documentElement.lang=zh?'zh-Hant':lang;const tr=(t,m)=>Object.assign(t,m[lang]||{});
 const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
@@ -72,6 +75,11 @@ async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
   if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
 let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+// 語言切換：左下角一行小字，手一碰畫面就淡掉，不擋畫面、不多一個步驟；頁面需要時叫 langShow()
+const lgEl=document.createElement('div');lgEl.id='lg';const langShow=v=>lgEl.classList.toggle('off',v===false);
+{const b=(t,f)=>{const q=document.createElement('button');q.type='button';q.textContent=t;q.onclick=e=>{e.stopPropagation();f()};lgEl.append(q);return q};const set=l=>{try{localStorage.setItem('ohl_play_lang',l)}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u);location.reload()};
+ const list=()=>{lgEl.innerHTML='';for(const l of LANGS)if(l!==lang)b(LN[l],()=>set(l))};if(LANGS.length===2)list();else b(LN[lang]+' ▾',list);document.body.append(lgEl);addEventListener('pointerdown',e=>{if(!lgEl.contains(e.target))langShow(false)},true)}
 
 const T=zh?{start:'點他',law:'交通部說，小綠人快跑的動畫要取消了',no:['規定說不能跑','真的不能跑','走快一點也不行','那我用滾的'],acts:{walk:'走路，合法',moon:'倒著走，規定沒寫',wheel:'翻過去，這不算跑',swim:'游過去',skate:'滑過去，腳沒有跑',phone:'滑手機',tea:'等我喝完',crawl:'爬過去',dance:'跳過去',bow:'謝謝用路人',umb:'飄過去',hop:'青蛙跳',push:'做伏地挺身，反正還有秒數',dog:'遛狗'},red:'紅燈。你沒碰他，他就會偷走',caught:['我沒動','真的沒動','我本來就站這','你看錯了'],away:'他走掉了',back:'他回來上班了',sec:'再給你 30 秒'}
 :{start:'Tap him',law:'Taiwan says the running animation on its walk signals will go',no:['Running is not allowed','Really not allowed','Not even fast walking','Fine, I will roll'],acts:{walk:'Walking. Legal',moon:'Backwards. Nobody banned that',wheel:'A cartwheel is not running',swim:'Swimming across',skate:'My feet are not running',phone:'On my phone',tea:'Let me finish this',crawl:'Crawling',dance:'Dancing across',bow:'Thank you, pedestrians',umb:'Floating',hop:'Frog jumps',push:'Push-ups, there is time',dog:'Walking the dog'},red:'Red. If you stop touching him he sneaks off',caught:['I did not move','Really','I was always here','You saw nothing'],away:'He left',back:'Back at work',sec:'30 more seconds'};
