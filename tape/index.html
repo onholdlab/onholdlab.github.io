@@ -94,7 +94,7 @@ function buckle(){st='down';ptr=null;kink=0;kv=0;kd=Math.sign(th)||1;last_=L;if(
 run((dt,t)=>{
  if(st==='play'){const h=Math.max(0,Math.log10(L/28));if(ptr){held_+=dt;const v=(16+L*.24)*Math.min(1,held_*1.6);L=clamp(L+v*dt,6,99999);if(L>=50808&&!won){won=1;$('#say').textContent=zh?'頂到台北 101 了，還能再高':'You reached Taipei 101. Keep going';thump(200,.5,.2);buzz([40,40,40]);setTimeout(()=>{if(st==='play')$('#say').textContent=''},2600)};if(Math.abs(L-tick)>Math.max(1,L*.02)){tick=L;hiss(3400,6,.07,.018)}}else{held_=0;L=Math.max(6,L-(L*.05)*dt)}
   // 尺尖跟不上手：手往右，尺往左倒；手要追著歪的方向走
-  const fall=h>0?1.3+h*2.9:-5;om+=(fall*Math.sin(th)*2.2+(h>0?(Math.sin(t*.9)*.22+Math.sin(t*2.3+1)*.2+Math.sin(t*5.1)*.12)*h:0))*dt;const mv=hv;hv=0;hand=clamp(hand+mv,-W*.40,W*.40);om-=mv*.0105*(h>0?1:.3);om*=Math.exp(-dt*1.9);th+=om*dt;
+  const fall=h>0?.75+h*1.05:-5;om+=(fall*Math.sin(th)*2.2+(h>0?(Math.sin(t*.9)*.16+Math.sin(t*2.3+1)*.12)*h:0))*dt;const mv=hv;hv=0;hand=clamp(hand+mv,-W*.30,W*.30);om-=mv*.0105*(h>0?1:.3);om*=Math.exp(-dt*1.9);th+=om*dt;
   if(!ptr)hand*=1-1.2*dt;if(Math.abs(th)>.7&&L>26)buckle();if(L<=28)th*=Math.exp(-dt*4);if(L>=99999&&st==='play')buckle()}
  if(st==='down'){kv+=(5.2-kv*.6)*dt*2.2;kink=Math.min(2.55,kink+kv*dt);if(kink>=2.55&&kv){if(kv>.5){thump(90,.5,.15);hiss(2600,1,.4,.12);buzz(30)}kv=0}}
  if(st==='reel'){L=Math.max(6,L-(L*4.2+80)*dt);kink*=1-5*dt;th*=1-4*dt;if((t0+=dt)>.03){t0=0;hiss(4200,1.4,.13,.05)}if(L<=6.01){st='play';th=om=0;kink=0;tick=6;thump(170,.6,.1);hiss(2500,1,.5,.07);buzz(40);vib=1;$('#t span').textContent=T.best+fm(best)}}
