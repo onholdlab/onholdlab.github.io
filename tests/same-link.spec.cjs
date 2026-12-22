@@ -21,7 +21,10 @@ test('敲：別人敲到一半傳來的連結留在原本那頁，敲痕還在',
 });
 
 test('敲：在原本那頁按重來，會到新版', async ({ page }) => {
+  test.setTimeout(90000);
   await page.goto('/strike/#hgAPCAgAPCBe');
+  await page.waitForFunction(() => window.__ring?.ok || !document.getElementById('no').hidden, null, { timeout: 40000 });
+  test.skip(!(await page.evaluate(() => Boolean(window.__ring?.ok))), '這台機器不能算圖，頁面只顯示說明，沒有「重來」可按');
   await page.evaluate(() => document.getElementById('again').click());
   await expect(page).toHaveURL(/\/ring\/$/);
 });
