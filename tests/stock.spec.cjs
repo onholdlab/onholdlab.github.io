@@ -154,3 +154,22 @@ test('對方正在輸入：中間平常是空的，拔到有畫面的那句才�
   expect(await page.evaluate(() => got.map(q => q.g))).toEqual([0]);
   expect(errors).toEqual([]);
 });
+
+test('對方正在輸入：沒點圓圈就沒有畫面；他打到一半的話在左邊、我的在右邊', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.addInitScript(() => { window.__seen = []; setInterval(() => { try { if (sc && !got.length) window.__seen.push(sc); } catch (e) {} }, 30); });
+  const errors = await open(page, '/typing/', phone);
+  await page.waitForFunction(() => phase === 'type', null, { timeout: 40000 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => window.__seen)).toEqual([]);
+  await page.keyboard.press(' ');
+  await page.waitForFunction(() => document.querySelector('#log .d b')?.textContent.length > 0, null, { timeout: 20000 });
+  const [d, m] = await page.evaluate(() => ['.d span', '.m span'].map(s => { const r = document.querySelector('#log ' + s).getBoundingClientRect(); return [r.left, innerWidth - r.right]; }));
+  expect(d[0]).toBeLessThan(40); expect(m[1]).toBeLessThan(40);
+  await page.waitForFunction(() => !fly.length && !document.querySelector('#log .d'), null, { timeout: 60000 });
+  await page.evaluate(() => { tt = 99; });
+  await page.click('#say.on button', { timeout: 30000 });
+  await page.waitForFunction(() => phase === 'type' && round === 1, null, { timeout: 30000 });
+  expect(await page.evaluate(() => sc)).toBe(0);
+  expect(errors).toEqual([]);
+});
