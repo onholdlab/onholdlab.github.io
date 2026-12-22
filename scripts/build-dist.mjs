@@ -33,6 +33,7 @@ export const REQUIRED = [
   'crossroad/survive/index.html', 'crossroad/bump/index.html',
   'clapping-cat/index.html', 'dodge-dog/index.html', 'tool-twins/index.html',
   'strike/index.html', 'strike/og.jpg',
+  'ring/en/index.html', 'ring/en/og.jpg', 'firework/en/index.html',
   ...['ring', 'rehearse', 'typing', 'greenman', 'snooze', 'boba', 'firework', 'tape', 'usb', 'receipt'].flatMap(p => [`${p}/index.html`, `${p}/og.jpg`]),
   'lab-notes/index.html', 'lab-notes/en/index.html', 'lab-notes/read/index.html', 'lab-notes/lab-notes.css', 'lab-notes/lab-notes.js',
 ];
