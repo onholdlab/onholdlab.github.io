@@ -111,7 +111,10 @@ test('捲尺不要倒：按住就會長，放開不會再長', async ({ page }) 
 test('畫一個印：可以調粗細，粗細會寫進網址，朋友打開一樣粗', async ({ page }) => {
   test.setTimeout(120000);
   const errors = await open(page, '/ring/?dpr=.5&lang=zh', phone);
-  await page.waitForFunction(() => window.__ring?.S?.mode === 'draw', null, { timeout: 60000 });
+  // 測試機可能沒有 WebGL2：那就只確認有請人換瀏覽器的說明
+  await page.waitForFunction(() => window.__ring, null, { timeout: 40000 });
+  if (!await page.evaluate(() => window.__ring.ok)) { await expect(page.locator('#why')).toBeVisible(); expect(errors).toEqual([]); return; }
+  await page.waitForFunction(() => window.__ring.S.mode === 'draw', null, { timeout: 60000 });
   const b = await page.locator('#wd').boundingBox();
   await page.mouse.click(b.x + 14 + 208, b.y + 26);
   await page.mouse.move(195, 300); await page.mouse.down(); await page.mouse.move(200, 330, { steps: 4 }); await page.mouse.up();
