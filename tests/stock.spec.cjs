@@ -142,3 +142,15 @@ test('對方正在輸入：每一句刪掉的話都是一棟樓，拆掉就倒�
   await expect(page.locator('#log')).toContainText('＿');
   expect(errors).toEqual([]);
 });
+
+test('對方正在輸入：中間平常是空的，拔到有畫面的那句才出現，演完會跟著話一起刪掉', async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = await open(page, '/typing/', phone);
+  await page.waitForFunction(() => phase === 'type', null, { timeout: 40000 });
+  await page.waitForFunction(() => sc === 0, null, { timeout: 20000 });
+  await page.keyboard.press(' ');
+  await page.waitForFunction(() => sc === 1, null, { timeout: 20000 });
+  await page.waitForFunction(() => sc === 0 && !fly.length, null, { timeout: 30000 });
+  expect(await page.evaluate(() => got.map(q => q.g))).toEqual([0]);
+  expect(errors).toEqual([]);
+});
