@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>對方正在輸入 · Still typing</title>
-<meta name="claude:search" content="A toy chat screen where the three typing dots are loose physics balls. Pull them out of the bubble, throw them around and see what the other person finally sends.">
+<meta name="claude:search" content="A short text story in front of a live 3D city drawn in ASCII characters. The typing dots are sentences your friend typed and deleted. Pull a dot out, throw it into the city and read it, but pull too many and they cannot answer. Three endings.">
 <meta name="robots" content="noindex">
-<meta name="description" content="那三個點，可以拔下來。 Those three dots come off.">
-<meta name="theme-color" content="#101418">
+<meta name="description" content="那些點，是他打了又刪掉的話。拔下來，丟進城市裡看。 The dots are what they typed and deleted. Pull one out and throw it into the city.">
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://onholdlab.com/typing/">
 <meta property="og:title" content="對方正在輸入 · Still typing">
-<meta property="og:description" content="那三個點，可以拔下來。 Those three dots come off.">
+<meta property="og:description" content="那些點，是他打了又刪掉的話。拔下來，丟進城市裡看。 The dots are what they typed and deleted. Pull one out and throw it into the city.">
 <meta property="og:image" content="https://onholdlab.com/typing/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style id="inapp-lock">
@@ -46,19 +46,26 @@ html,body{overflow:hidden;overscroll-behavior:none}
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#101418;color:#fff;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#000000;color:#fff;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#lg{position:fixed;z-index:8;left:14px;bottom:calc(2px + env(safe-area-inset-bottom));display:flex;gap:12px;font-size:13px;opacity:.62;transition:opacity .4s}#lg.off{opacity:0;pointer-events:none}#lg button{padding:7px 4px}
 button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#ffd34d}
-#st{position:fixed;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;pointer-events:none}#st{z-index:2}#st b{display:block;font-size:19px}#st span{font-size:14px;color:#8fa0ad}
-#say{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:26px;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}#say.on{opacity:1;pointer-events:auto}#say button{padding:14px 10px;font-size:18px;color:#6fd3ff}
+canvas#w{position:fixed;inset:0;width:100%;height:100%;display:block}canvas#c{z-index:2}
+#top{position:fixed;z-index:3;left:18px;right:18px;top:calc(14px + env(safe-area-inset-top));display:flex;justify-content:space-between;font:500 14px/1.6 "Noto Sans Mono CJK TC","Noto Sans TC","PingFang TC",ui-monospace,monospace;color:#c9d2da;pointer-events:none}#top span{background:#000;padding:0 5px}
+#log{position:fixed;z-index:1;left:0;right:0;bottom:calc(138px + env(safe-area-inset-bottom));padding:0 18px;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:7px;pointer-events:none}#log p{margin:0;max-width:84%;font:500 18px/1.5 "Noto Sans TC","PingFang TC",system-ui,sans-serif;animation:i .25s both}#log p span{background:#000;padding:2px 7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}#log .m{align-self:flex-end;text-align:right;color:#fff}#log .y{color:#ffc56b}#log .s{color:#8a949d;font-size:14px}@keyframes i{from{opacity:0;transform:translateY(8px)}}
+#say{position:fixed;z-index:4;left:18px;right:18px;max-width:640px;margin:0 auto;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .3s}#say.on{opacity:1;pointer-events:auto}#say button{padding:9px 7px;font-size:18px;font-weight:600;color:#fff;background:#000}#say button::before{content:"> ";color:#ffc56b}
+#hint{position:fixed;z-index:3;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;font-size:15px;color:#c9d2da;pointer-events:none;transition:opacity .4s}#hint span{background:#000;padding:2px 7px}
+#fin{position:fixed;z-index:5;left:22px;right:22px;top:17vh;max-width:640px;margin:0 auto;opacity:0;pointer-events:none;transition:opacity .8s}#fin.on{opacity:1}#fin h1{font-size:25px;line-height:1.4;margin:0 0 6px}#fin p{margin:0;font-size:17px;color:#c9d2da}#fin h1 span,#fin p span{background:#000;padding:2px 7px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 </style>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-<canvas id="c"></canvas><div id="st"><b></b><span aria-live="polite"></span></div><div id="say"></div>
+<canvas id="w"></canvas><canvas id="c"></canvas><div id="top"><span id="ck"></span><span id="st" aria-live="polite"></span></div><div id="log" aria-live="polite"></div><div id="hint"><span></span></div><div id="say"></div><div id="fin"><h1><span></span></h1><p><span></span></p></div>
 <script>
-const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
-document.documentElement.lang=zh?'zh-Hant':'en';
+// 語言：網址 ?lang= 最優先，再來是自己選過的，最後跟瀏覽器走
+const LANGS=window.PAGE_LANGS||['zh','en'],LN={zh:'中文',en:'English',ja:'日本語',ko:'한국어',es:'Español',de:'Deutsch',fr:'Français'};
+const lang=(()=>{const ok=v=>{v=String(v||'').toLowerCase().slice(0,2);return LANGS.includes(v)?v:''};let s='';try{s=localStorage.getItem('ohl_play_lang')}catch(e){}for(const v of[new URLSearchParams(location.search).get('lang'),s,...(navigator.languages||[navigator.language])])if(ok(v))return ok(v);return'en'})();
+const zh=lang==='zh';document.documentElement.lang=zh?'zh-Hant':lang;const tr=(t,m)=>Object.assign(t,m[lang]||{});
 const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
@@ -74,51 +81,118 @@ async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.
   if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
 let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
 
-const T=zh?{who:'他',on:'正在輸入',me:[['在嗎','我有事想問你'],['所以是什麼意思'],['你說清楚一點'],['？？？'],['算了，你慢慢打']],
- less:['正在輸入','少一個點，還在輸入','剩一個點，打得很慢','沒有點了，他打不出來'],mood:['正在輸入','停了','又在輸入','刪掉重打','打了 312 個字','全部刪掉','正在輸入'],
- re:['嗯','沒事','你猜','哈'],re0:'沒有標點我不會講話',big:'其實我想說的是',gone:'對方已收回訊息',ask:[['那就好','什麼意思'],['蛤','說啊'],['不猜','快講'],['笑什麼','？？']],end:['再等一次'],n:k=>'他現在有 '+k+' 個點'}
-:{who:'Them',on:'typing',me:[['hey','can I ask you something'],['so what does that mean'],['be specific'],['???'],['ok take your time']],
- less:['typing','typing, one dot short','one dot left, typing slowly','no dots, cannot type'],mood:['typing','stopped','typing again','deleting it','wrote 312 words','deleted all of it','typing'],
- re:['k','nvm','guess','lol'],re0:'i cant talk without dots',big:'ok so what i wanted to say is',gone:'Message unsent',ask:[['ok good','meaning?'],['what','say it'],['no','just say it'],['lol what','??']],end:['Wait again'],n:k=>'They now have '+k+' dots'};
-let log=[],dots=[],round=0,t0=0,phase='type',scroll=0,held=null,thrown=0,PAD=18,bub={x:18,y:0,w:86,h:46},next=0,pop=0;
-$('#st b').textContent=T.who;const stat=s=>{const e=$('#st span');if(e.textContent!==s)e.textContent=s};
-const font=s=>g.font=`500 ${s}px "Noto Sans TC","PingFang TC",system-ui,sans-serif`;
-function wrap(s,w){font(18);const o=[''];for(const ch of s){if(g.measureText(o[o.length-1]+ch).width>w)o.push('');o[o.length-1]+=ch}return o}
-function add(me,s,faint){const L=wrap(s,Math.min(W,460)*.66);font(18);log.push({me,L,faint,w:Math.max(...L.map(l=>g.measureText(l).width))+30,h:L.length*26+18,a:0});scrollTo_()}
-function scrollTo_(){const h=log.reduce((a,m)=>a+m.h+8,0);scroll=Math.max(0,h-(H-330))}
-const COUNT=[3,6,14,34,90];
-function begin(){phase='type';t0=0;thrown=0;const n=COUNT[Math.min(round,4)];dots=[];for(let i=0;i<n;i++)dots.push({r:n>40?4.5:n>10?5.5:7,x:0,y:0,vx:0,vy:0,out:false,i,born:rand(.3)});next=9+round*1.5;layout();for(const d of dots){const h=home(d);d.x=h[0];d.y=h[1]}}
-function layout(){PAD=Math.max(18,(W-460)/2);bub.x=PAD;const y=108+log.reduce((a,m)=>a+m.h+8,0)-scroll,n=dots.length,c=Math.min(n,n>40?12:n>10?8:n>3?6:3),r=Math.ceil(n/c);bub.w=c*22+26;bub.h=r*20+26;bub.y=y+4}
-const home=d=>{const n=dots.length,c=Math.min(n,n>40?12:n>10?8:n>3?6:3);return[bub.x+24+(d.i%c)*22,bub.y+23+(d.i/c|0)*20]};
-function me(k){for(const s of T.me[k])add(true,s)}
-window.onfit=()=>{if(!log.length){me(0);begin()}else{scrollTo_();layout()}};
-cv.addEventListener('pointerdown',e=>{audio();if(phase!=='type')return;let b=null,m=34;for(const d of dots){const q=Math.hypot(d.x-e.clientX,d.y-e.clientY);if(q<m){m=q;b=d}}
- if(b){held={d:b,id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),vx:0,vy:0,far:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}hiss(900,1,.15,.05)}
- else for(const d of dots){const dx=d.x-e.clientX,dy=d.y-e.clientY,q=Math.hypot(dx,dy)+20;if(q<170){d.vx+=dx/q*420;d.vy+=dy/q*420}}});
+// 語言切換：左下角一行小字，手一碰畫面就淡掉，不擋畫面、不多一個步驟；頁面需要時叫 langShow()
+const lgEl=document.createElement('div');lgEl.id='lg';const langShow=v=>lgEl.classList.toggle('off',v===false);
+{const b=(t,f)=>{const q=document.createElement('button');q.type='button';q.textContent=t;q.onclick=e=>{e.stopPropagation();f()};lgEl.append(q);return q};const set=l=>{try{localStorage.setItem('ohl_play_lang',l)}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u);location.reload()};
+ const list=()=>{lgEl.innerHTML='';for(const l of LANGS)if(l!==lang)b(LN[l],()=>set(l))};if(LANGS.length===2)list();else b(LN[lang]+' ▾',list);document.body.append(lgEl);addEventListener('pointerdown',e=>{if(!lgEl.contains(e.target))langShow(false)},true)}
+
+const S=zh?{on:'他正在輸入',off:'他還在線上',seen:'已讀',hint:'拔下一個點，往城市丟',hint2:'丟出去的，是他刪掉的話',
+R:[{c:'23:41',me:['在嗎','我明天要搬走了'],d:['搬去哪','怎麼現在才講','我以為你早就走了'],r:['喔，這麼突然','喔'],a:['對，早上的車','想說跟你講一下']},
+{c:'23:52',me:[],d:['幾點的車','外面在下雨，東西收好了嗎','我可以去幫忙'],r:['那你早點睡','早點睡'],a:['你最近好嗎','你那本書還在我這']},
+{c:'00:20',me:[],d:['不好','書你留著','你上次那句話我想了很久','我也有東西沒還你','你怎麼突然問','算了'],r:['還好，老樣子','還好'],a:['上次的事，對不起','上次的事，算了吧']},
+{c:'01:08',me:[],d:['我也有錯','那天我話講太重','我有去過你家樓下','看到燈亮著就走了','我打了好多次都沒傳','你先講，我就會講','我不是不理你','我不知道怎麼開頭','我還留著票根','不要搬'],r:['沒事啦，都過去了','沒事'],a:['你剛剛在打什麼','你還在嗎']}],
+mute:'他打不出字',pick:'他刪掉的話，你可以替他說一句',bye:['那我睡了'],
+A:['你怎麼知道','幾點的車，我去送你'],B:['一路順風'],C:['為什麼我打的字一直不見','你是不是看得到'],
+fa:'他說出來了',fb:'他沒說，你也沒問',fc:'他一句話都打不完',cnt:(n,t)=>`他今晚刪掉 ${t} 句，你看到 ${n} 句`,ea:'還有兩種結局',again:'重來',snd:'傳給朋友',txt:(n,t)=>`他打了又刪掉 ${t} 句話，我看到 ${n} 句`}
+:{on:'typing',off:'online',seen:'Read',hint:'Pull out a dot. Throw it at the city',hint2:'Each one is something they deleted',
+R:[{c:'23:41',me:['you up?','im moving away tomorrow'],d:['where to','why are you telling me now','i thought you already left'],r:['oh. that was sudden','oh'],a:['yeah, morning train','thought you should know']},
+{c:'23:52',me:[],d:['what time is the train','its raining, are you all packed','i could come help'],r:['you should get some sleep','get some sleep'],a:['how have you been','i still have your book']},
+{c:'00:20',me:[],d:['not good','keep the book','i kept thinking about what you said','i have something of yours too','why ask now','never mind'],r:['fine. same as always','fine'],a:['im sorry about last time','lets forget last time']},
+{c:'01:08',me:[],d:['it was my fault too','i was too harsh that day','i went to your street once','your light was on so i left','i typed this so many times','if you say it first i will too','i wasnt ignoring you','i dont know how to start','i still have the ticket','dont go'],r:['its ok. its all in the past','its ok'],a:['what were you typing','are you still there']}],
+mute:'cannot type',pick:'Say one of the things they deleted',bye:['ok, good night'],
+A:['how did you know','what time is the train. ill see you off'],B:['have a safe trip'],C:['why do my words keep disappearing','can you see this'],
+fa:'They said it',fb:'They did not say. You did not ask',fc:'They could not finish a sentence',cnt:(n,t)=>`They deleted ${t} messages tonight. You saw ${n}`,ea:'Two other endings',again:'Start over',snd:'Send to a friend',txt:(n,t)=>`They typed and deleted ${t} messages. I saw ${n}`};
+const TOTAL=S.R.reduce((a,r)=>a+r.d.length,0);
+/* ---------- 城市：先把每一格算成「哪個字、多亮、多黃」，再用字的貼圖畫出來 ---------- */
+const wc=$('#w'),gl=wc.getContext('webgl2',{antialias:false,alpha:false});let P1,P2,tex,fbo,atlas,cols=1,rows=1,cw=6,ch=11;const GL=" .:-=+*#%@/|_[]oHMX0";
+const VS=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+const F1=`#version 300 es
+precision highp float;uniform vec2 R;uniform vec3 C;uniform vec2 A;uniform float T,rain,lit,dawn,train,glitch,home,fov,asp;uniform vec4 W;out vec4 o;
+const float Z=30.;
+float h1(float n){return fract(sin(n*127.1)*43758.5453);}float h2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*9.7+p.y*3.1);}
+float hh(vec2 c){float a=h2(c+7.),s=smoothstep(7.,0.,abs(c.x+.5));return .5+pow(a,1.8)*(2.2+s*2.6)+step(.93,h2(c+91.))*2.4;}
+bool box(vec3 p,vec3 d,vec3 a,vec3 b,out float t,out vec3 n){vec3 i=1./d,x=(a-p)*i,y=(b-p)*i,l=min(x,y),m=max(x,y);t=max(max(l.x,l.y),l.z);float f=min(min(m.x,m.y),m.z);n=step(l.yzx,l.xyz)*step(l.zxy,l.xyz);return t<f&&t>0.;}
+// 字的編號：0空 1. 2: 3- 4= 5+ 6* 7# 8% 9@ 10/ 11| 12_ 13[ 14] 15o 16H 17M 18X 19 0
+void main(){vec2 c=floor(gl_FragCoord.xy),u=((c+.5)/R*2.-1.)*vec2(asp,1.)*fov;
+ float cy=cos(A.x),sy=sin(A.x),cp=cos(A.y),sp=sin(A.y);vec3 d=normalize(vec3(u.x,u.y,1.));d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);d+=vec3(1e-5);
+ float best=1e9,g=0.,b=0.,w=0.;vec3 N=vec3(0);vec2 id=vec2(0);float bh=0.;bool sp_=false;
+ vec2 cell=floor(C.xz),st=sign(d.xz),dl=abs(1./d.xz),sd=(st*(cell-C.xz)+st*.5+.5)*dl;
+ for(int i=0;i<64;i++){bool road=abs(cell.x+.5)<.6&&false;float H=hh(cell);bool skip=cell.y>=Z-2.&&cell.y<=Z&&(cell.x==0.||cell.x==-1.);float t;vec3 n;
+  if(!skip&&box(C,d,vec3(cell.x+.2,0.,cell.y+.16),vec3(cell.x+.8,H,cell.y+.84),t,n)&&t<best){best=t;N=n;id=cell;bh=H;break;}
+  if(C.y+d.y*min(sd.x,sd.y)>8.&&d.y>0.)break;if(sd.x<sd.y){sd.x+=dl.x;cell.x+=st.x;}else{sd.y+=dl.y;cell.y+=st.y;}}
+ {float t;vec3 n;if(box(C,d,vec3(-.62,0.,Z),vec3(.62,3.4,Z+.7),t,n)&&t<best){best=t;N=n;id=vec2(777.);bh=3.4;sp_=true;}}
+ float tg=d.y<0.?-C.y/d.y:1e9;
+ if(best<1e8&&best<tg){vec3 p=C+d*best;float fog=exp(-best*.045);
+  if(N.y>.5){g=3.;b=.2;}
+  else{float a=N.x>.5?p.z:p.x,e=N.x>.5?.68:.6;float lo=sp_?-.62:(N.x>.5?id.y+.16:id.x+.2);if(sp_)e=N.x>.5?.7:1.24;if(sp_&&N.x>.5)lo=Z;float q=(a-lo)/e;
+   vec2 k=sp_?vec2(9.,p.y/.2):vec2(7.,p.y/.17);vec2 wi=vec2(floor(q*k.x),floor(k.y)),f=vec2(fract(q*k.x),fract(k.y));float r=h2(wi+id*13.7+N.x*5.);
+   float on=step(r,.3+lit*.55)*step(.02,h1(floor(T*.4+r*50.)+r*9.));bool in_=f.x>.22&&f.x<.82&&f.y>.2&&f.y<.78;float sh=N.x>.5?.2:.42;
+   g=N.x>.5?1.:2.;b=sh;if(best*fov/R.y>.035){float m=step(.35,h2(wi+3.));b=sh+on*m*.95;g=on*m>.5?7.:(N.x>.5?1.:3.);}else if(in_){b=on>.5?.55+r*1.6:.1;g=on>.5?7.:3.;w=on*step(.82,h2(wi*3.+id))*.6;}
+   float ew=max(.035,best*fov/R.y*1.1/e);if(q<ew||q>1.-ew){g=11.;b=N.x>.5?.5:.8;}if(bh-p.y<max(.05,best*fov/R.y*1.6)){g=4.;b=.95;}
+   float sg=h2(id+55.);if(!sp_&&sg>.8&&N.z>.5&&q>.36&&q<.64&&p.y>bh*.35&&p.y<bh*.8){float ch=floor(p.y*7.);g=13.+floor(h2(vec2(ch,id.x+floor(T*.15)))*6.);b=.95*step(.12,h1(floor(T*7.)+sg*77.));}
+   if(sp_&&N.z>.5&&abs(p.x)<.17&&abs(p.y-2.1)<.17){w=1.;float fr=step(abs(p.x),.014)+step(abs(p.y-2.12),.014);g=fr>.0?5.:9.;b=home*(fr>0.?.55:1.15);if(home<.1){g=1.;b=.15;w=0.;}}
+   if(sp_&&N.z>.5&&!(abs(p.x)<.2&&abs(p.y-2.1)<.2))b*=.8;
+   float wr=abs(length(p.xz-W.xy)-W.z);b+=W.w*exp(-wr*wr*2.2)*(in_?1.4:.3);if(wr<.8&&in_&&W.w>.3)g=6.;}
+  b=b*fog+.012;if(sp_&&w>.9)b=max(b,home*.95);}
+ else if(tg<1e8){vec3 p=C+d*tg;float fog=exp(-tg*.07);vec2 f=fract(p.xz);bool rx=f.x<.2||f.x>.8,rz=f.y<.16||f.y>.84;g=1.;b=.07;
+  float lx=abs(fract(p.x+.5)-.5),lz=abs(fract(p.z+.5)-.5);if(rx&&lx<.012&&fract(p.z*5.)<.5){g=11.;b=.5;}else if(rz&&lz<.012&&fract(p.x*5.)<.5){g=3.;b=.4;}
+  if(rx){float s=fract(p.x)<.5?1.:-1.,ln=floor(p.x+.5)*2.+s;float v=.55+h1(ln)*.5,y=(p.z-s*T*v)*.42+h1(ln+3.)*9.;float fy=fract(y);if(abs(lx-.09)<.045&&fy<.07&&h1(floor(y)+ln*7.)>.42){g=15.;b=1.3;w=s>0.?.75:.0;}}
+  if(rz){float s=fract(p.z)<.5?1.:-1.,ln=floor(p.z+.5)*2.+s+99.;float v=.5+h1(ln)*.5,y=(p.x-s*T*v)*.42+h1(ln+3.)*9.;if(abs(lz-.08)<.045&&fract(y)<.07&&h1(floor(y)+ln*7.)>.42){g=15.;b=1.2;w=s>0.?.7:0.;}}
+  if(rain>.1){float r=h2(floor(p.xz*vec2(26.,9.))+floor(T*5.));b+=rain*step(.9,r)*.45;if(r>.9)g=3.;}
+  float wr=abs(length(p.xz-W.xy)-W.z);b+=W.w*exp(-wr*wr*3.)*.7;b=b*fog+.01;best=tg;}
+ else{float el=d.y,s=h2(c+3.);b=step(.985,s)*(.35+.4*sin(T*2.+s*400.));g=1.;vec3 m=normalize(vec3(-.42,.62,1.));float md=dot(d,m);if(md>.9965){g=md>.998?9.:7.;b=.85;}
+  float dd=dawn*smoothstep(.55,-.05,el);if(dd>.02){float q=clamp(dd+(.5-h2(c))*.14,0.,1.);g=1.+floor(q*7.);b=.18+q*.75;w=.55*q;}}
+ {float tz=(Z-7.5-C.z)/d.z;if(tz>0.&&tz<best){vec3 p=C+d*tz;if(p.y>1.42&&p.y<1.5){g=4.;b=.5*exp(-tz*.05);w=0.;}else if(p.y>0.&&p.y<1.42&&fract(p.x*.5)<.03){g=11.;b=.3*exp(-tz*.05);w=0.;}
+   float x=p.x-train;if(p.y>1.5&&p.y<1.86&&x<0.&&x>-13.){float q=fract(x*1.1),in_=step(.12,q)*step(q,.88)*step(1.6,p.y)*step(p.y,1.76);g=in_>0.?16.:4.;b=(in_>0.?1.2:.5)*exp(-tz*.04);w=in_*.25;if(fract(x/3.25)<.03){g=11.;b=.2;}}}}
+ if(rain>.01){float n=c.x+floor(c.y*.32),v=h1(n),y=fract(c.y/R.y*1.4+T*(1.1+v)+v*7.);if(v<.5*rain&&y<.06){if(b<.55){g=10.;b=.3+.25*v;w=0.;}}}
+ if(glitch>.01&&h2(c+floor(T*11.))<glitch*.5){g=floor(h2(c+T)*19.);b=max(b,.25+h2(c+9.)*.5);}
+ o=vec4(g/255.,clamp(b*.62,0.,1.),w,1.);}`;
+const F2=`#version 300 es
+precision highp float;uniform sampler2D S,G;uniform vec2 cell,N;uniform float H,shade,D;out vec4 o;
+void main(){vec2 q=gl_FragCoord.xy/cell,c=floor(q),f=q-c;if(c.x>=N.x||c.y>=N.y){o=vec4(0,0,0,1);return;}vec4 s=texelFetch(S,ivec2(c),0);float g=floor(s.r*255.+.5);float a=texture(G,vec2((g+f.x)/20.,1.-f.y)).r;float b=s.g/.62;vec3 col=1.25*mix(vec3(.86,.93,1.),vec3(1.,.74,.36),s.b)*b;float y=gl_FragCoord.y/H;float k=mix(1.,smoothstep(-.1,.5,y)*.75+.25,shade);o=vec4(col*k*(a+.10*b),1.);}`;
+function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}
+function pg(f){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}}
+let ok=!!gl;if(ok)try{P1=pg(F1);P2=pg(F2);gl.bindVertexArray(gl.createVertexArray())}catch(e){ok=false;console.warn(e.message)}
+window.onfit=()=>{cw=W<600?W/66:9;ch=cw*1.78;wc.width=W*D;wc.height=H*D;cols=Math.ceil(W/cw);rows=Math.ceil(H/ch);if(!ok)return;
+ tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,cols,rows,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);fbo=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+ const a=document.createElement('canvas'),aw=Math.ceil(cw*D*2),ah=Math.ceil(ch*D*2);a.width=aw*20;a.height=ah;const x=a.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,a.width,ah);x.fillStyle='#fff';x.font=`700 ${ah*.86}px Menlo,Consolas,"DejaVu Sans Mono",monospace`;x.textAlign='center';x.textBaseline='middle';[...GL].forEach((q,i)=>{x.save();x.beginPath();x.rect(i*aw,0,aw,ah);x.clip();x.fillText(q,(i+.5)*aw,ah*.52);x.restore()});
+ atlas=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,atlas);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,a);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE)};
+// 每一段故事一個鏡頭：位置、左右、上下、雨、燈
+const CAM=[{p:[-2.4,5.4,6],a:[.14,-.27],v:.3},{p:[.9,3.9,12],a:[-.06,-.17],v:.24,rain:1},{p:[0,2.5,14],a:[0,-.06],v:.10,rain:.55,tr:1},{p:[0,.62,17.4],a:[0,.05],v:.30},{p:[0,2.02,28.35],a:[0,0],v:.012}];
+let cam={p:[-5,8.6,-1],a:[.2,-.42]},U={rain:0,lit:0,dawn:0,glitch:0,home:1,train:-30,shade:1},tgt={lit:0,dawn:0,glitch:0,home:1},scene=0,scT=0,wave=[0,0,0,0];
+function city(dt,t){const k=CAM[scene];scT+=dt;const e=1-Math.exp(-dt*(RM?9:.75));const z=k.p[2]+Math.min(scT*k.v,scene===3?8.5:3);[k.p[0]+Math.sin(t*.21)*(scene>2?.03:.25),k.p[1]+Math.sin(t*.3)*.04,z].forEach((v,i)=>cam.p[i]=mix(cam.p[i],v,e));k.a.forEach((v,i)=>cam.a[i]=mix(cam.a[i],v+(i?0:Math.sin(t*.17)*.035),e));
+ U.rain=mix(U.rain,k.rain||0,e);for(const q of['lit','dawn','glitch','home'])U[q]=mix(U[q],tgt[q],1-Math.exp(-dt*(q==='dawn'?.6:2)));if(k.tr){U.train+=dt*5.2;if(U.train>26)U.train=-26}else U.train=-60;wave[2]+=dt*6.5;wave[3]*=Math.exp(-dt*.85);
+ if(!ok)return;gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,cols,rows);gl.useProgram(P1.p);const u=P1.u;gl.uniform2f(u.R,cols,rows);gl.uniform3f(u.C,...cam.p);gl.uniform2f(u.A,...cam.a);gl.uniform1f(u.T,t%600);for(const q of['rain','lit','dawn','glitch','home','train'])gl.uniform1f(u[q],q==='home'?U.home*(phase==='type'?.82+.18*Math.sin(t*9):1):U[q]);gl.uniform1f(u.fov,W<H?.88:.62);gl.uniform1f(u.asp,W/H);gl.uniform4f(u.W,...wave);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,wc.width,wc.height);gl.useProgram(P2.p);const v=P2.u;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(v.S,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,atlas);gl.uniform1i(v.G,1);gl.activeTexture(gl.TEXTURE0);gl.uniform2f(v.cell,cw*D,ch*D);gl.uniform2f(v.N,cols,rows);gl.uniform1f(v.H,wc.height);gl.uniform1f(v.shade,U.shade);gl.drawArrays(gl.TRIANGLES,0,3)}
+/* ---------- 故事 ---------- */
+let round=0,phase='idle',dots=[],drafts=[],fly=[],got=[],held=null,tt=0,sent=0,run_=0;const later=(f,ms)=>{const id=run_;setTimeout(()=>{if(id===run_)f()},ms)};
+const st=s=>$('#st').textContent=s,ck=s=>$('#ck').textContent=s,hint=s=>{$('#hint').style.opacity=s?1:0;if(s)$('#hint span').textContent=s};
+function line(s,c){const p=document.createElement('p'),q=document.createElement('span');p.className=c;q.textContent=s;p.append(q);$('#log').append(p);while($('#log').children.length>5)$('#log').firstChild.remove();hiss(c==='m'?1700:900,2,.12,.05)}
+const dotR=()=>dots.length>8?9:12;const homeD=d=>{const n=dots.length,per=Math.min(n,10),gap=dots.length>8?31:42,x0=Math.max(34,(W-640)/2+34);return[x0+(d.i%per)*Math.min(gap,(W-60)/per),H-96+(d.i/per|0)*30]};
+function start(){run_++;round=0;got=[];drafts=[];fly=[];dots=[];sent=0;tgt={lit:0,dawn:0,glitch:0,home:1};scene=0;scT=0;$('#log').innerHTML='';$('#fin').classList.remove('on');$('#say').classList.remove('on');U.shade=1;phase='idle';ck(S.R[0].c);st(S.off);S.R[0].me.forEach((s,i)=>later(()=>line(s,'m'),900+i*1100));later(typing,3300)}
+function typing(){const r=S.R[round];phase='type';tt=0;ck(r.c);st(S.on);dots=r.d.map((s,i)=>({s,i,x:0,y:H+40,vx:0,vy:0}));for(const d of dots)d.x=homeD(d)[0];if(round<2&&got.length<2)hint(S.hint)}
+const DUR=[10,10,14,19];
+function reply(){phase='said';hint('');const r=S.R[round],n=dots.length,all=r.d.length;dots=[];st(S.off);if(!n){st(S.mute);line(S.seen,'s')}else line(n===all?r.r[0]:n>=all/2?r.r[0]:r.r[1],'y');buzz(18);later(()=>choose(r.a,s=>{line(s,'m');round++;if(round<S.R.length){scene=round;scT=0;ck(S.R[round].c);later(typing,2300)}else later(last_,1500)}),700)}
+function last_(){scene=4;scT=0;ck('02:17');st(S.on);phase='type5';tt=0;later(()=>{phase='idle';st(S.off);const n=got.length;if(n<7){line(S.B[0],'y');later(()=>end('b'),2200);tgt.home=0}else if(n>=18){tgt.glitch=1;line(S.C[0],'y');later(()=>line(S.C[1],'y'),1700);later(()=>end('c'),4200)}else{hint('');line(S.pick,'s');const want=got.filter(g=>g.r===3),pool=(want.length>=3?want:got).map(g=>g.s).sort(()=>Math.random()-.5).slice(0,3);choose(pool,s=>{line(s,'m');tgt.lit=1;wave=[0,30,0,2.4];later(()=>{phase='type5';st(S.on)},900);later(()=>{phase='idle';st(S.off);line(S.A[0],'y')},3300);later(()=>{line(S.A[1],'y');tgt.dawn=1;ck('05:30')},5000);later(()=>end('a'),8200)})}},5200)}
+function end(k){langShow();phase='end';$('#log').innerHTML='';hint('');U.shade=.25;$('#fin h1 span').textContent=S['f'+k];$('#fin p span').textContent=S.cnt(got.length,TOTAL)+(zh?'。':'. ')+S.ea;$('#fin').classList.add('on');if(k==='a'){scene=0;scT=0}later(()=>{choose([S.again,S.snd],(s,b)=>{if(s===S.again)start();else{share('https://onholdlab.com/typing/',S.txt(got.length,TOTAL),b);return true}})},900)}
+function choose(a,f){const b=$('#say');b.innerHTML='';a.forEach(s=>{const q=document.createElement('button');q.type='button';q.textContent=s;q.onclick=()=>{if(!b.classList.contains('on'))return;audio();thump(170,.3,.07);if(!f(s,q))b.classList.remove('on')};b.append(q)});b.classList.add('on')}
+/* 拔點、丟點 */
+cv.addEventListener('pointerdown',e=>{audio();if(phase!=='type'||held)return;let b=null,m=36;for(const d of dots){const q=Math.hypot(d.x-e.clientX,d.y-e.clientY);if(q<m){m=q;b=d}}if(!b)return;held={d:b,id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0,t:performance.now(),far:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}hiss(1200,2,.2,.05);buzz(10)});
 cv.addEventListener('pointermove',e=>{if(!held||held.id!==e.pointerId)return;const n=performance.now(),dt=Math.max(8,n-held.t);held.vx=mix(held.vx,(e.clientX-held.x)/dt*1000,.5);held.vy=mix(held.vy,(e.clientY-held.y)/dt*1000,.5);held.far+=Math.hypot(e.clientX-held.x,e.clientY-held.y);held.x=e.clientX;held.y=e.clientY;held.t=n});
-const drop=e=>{if(!held||held.id!==e.pointerId)return;const d=held.d,h=home(d);if(held.far<8){for(const q of dots)if(!q.out)q.vy-=rand(520,260);thump(210,.25,.09)}
- else{d.vx=clamp(held.vx,-1500,1500);d.vy=clamp(held.vy,-1500,1500);if(Math.hypot(d.x-h[0],d.y-h[1])>60&&!d.out){d.out=true;thrown++;next+=.5;hiss(500,2,.3,.09);buzz(12)}else if(d.out&&inB(d.x,d.y)){d.out=false;thump(150,.35,.1)}}held=null};
-cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
-const inB=(x,y)=>x>bub.x-10&&x<bub.x+bub.w+10&&y>bub.y-10&&y<bub.y+bub.h+10;
-function reply(){phase='said';stat('');const left=dots.filter(d=>!d.out).length;const s=!left?T.re0:round>=4?T.big+'。'.repeat(3):T.re[Math.min(round,3)];add(false,s);thump(260,.3,.12);buzz(20);
- if(round>=4){setTimeout(()=>{log.pop();add(false,T.gone,true);choose(T.end,()=>{log=[];round=0;scroll=0;me(0);begin()})},1500)}else{const k=round;choose(T.ask[Math.min(round,3)],s=>{add(true,s);round++;setTimeout(()=>{if(round<5)me(round);begin()},500)})}
- for(const d of dots)d.out=true}
-function choose(a,f){const b=$('#say');b.innerHTML='';a.forEach(s=>{const q=document.createElement('button');q.type='button';q.textContent=s;q.onclick=()=>{b.classList.remove('on');audio();hiss(1500,1,.15,.05);f(s)};b.append(q)});setTimeout(()=>b.classList.add('on'),500)}
-run((dt,t)=>{g.clearRect(0,0,W,H);
- if(phase==='type'){t0+=dt;layout();const left=dots.filter(d=>!d.out).length;if(dots.length===3)stat(left<3?T.less[3-left]:T.mood[Math.floor(t0/1.7)%T.mood.length]);else stat(t0<3?T.n(dots.length):T.mood[Math.floor(t0/1.5)%T.mood.length]);if((t0>next||!left&&t0>2.5&&thrown&&t0>next-5)&&!held)reply()}
- let y=108-scroll;for(const m of log){m.a=Math.min(1,m.a+dt*5);const e=1-(1-m.a)**3,x=m.me?W-PAD-m.w:PAD;g.globalAlpha=e;if(!m.faint){g.fillStyle=m.me?'#1f7ae0':'#27313a';rr(x,y+(1-e)*14,m.w,m.h,20)}g.fillStyle=m.faint?'#7b8a96':'#fff';font(m.faint?14:18);m.L.forEach((l,i)=>g.fillText(l,x+15,y+(1-e)*14+27+i*26));g.globalAlpha=1;m.y=y;y+=m.h+8}
- if(phase==='type'){g.fillStyle='#27313a';rr(bub.x,bub.y,bub.w,bub.h,22)}
- const S=2,sd=dt/S;for(let k=0;k<S;k++){for(const d of dots){if(held&&held.d===d){d.x=mix(d.x,held.x,.5);d.y=mix(d.y,held.y,.5);continue}
-   if(!d.out){const h=home(d),b=Math.sin(t*5-d.i*.55)*5;d.vx+=(h[0]-d.x)*260*sd;d.vy+=(h[1]+(b>0?-b:0)-d.y)*260*sd;d.vx*=1-7*sd;d.vy*=1-7*sd}
-   else{d.vy+=1500*sd;d.vx*=1-.25*sd;
-     for(const m of log){const x=m.me?W-PAD-m.w:PAD;if(m.faint)continue;const cx=clamp(d.x,x,x+m.w),cy=clamp(d.y,m.y,m.y+m.h),dx=d.x-cx,dy=d.y-cy,q=Math.hypot(dx,dy);if(q<d.r&&q>0){const nx=dx/q,ny=dy/q,vn=d.vx*nx+d.vy*ny;d.x=cx+nx*d.r;d.y=cy+ny*d.r;if(vn<0){d.vx-=1.72*vn*nx;d.vy-=1.72*vn*ny;if(vn<-180)hiss(1300,3,Math.min(.2,-vn/5000),.04)}}}
-     if(d.x<d.r){d.x=d.r;d.vx=Math.abs(d.vx)*.75}if(d.x>W-d.r){d.x=W-d.r;d.vx=-Math.abs(d.vx)*.75}const f=H-92-d.r;if(d.y>f){d.y=f;if(d.vy>140)hiss(700,2,Math.min(.18,d.vy/6000),.05);d.vy=-Math.abs(d.vy)*.68;d.vx*=.98;if(Math.abs(d.vy)<40)d.vy=0}}
-   if(d.out&&Math.abs(d.vy)<60&&d.y<H-100-d.r)d.vx+=rand(260,-260)*sd*8;d.x+=d.vx*sd;d.y+=d.vy*sd}
-  const o=dots.filter(d=>d.out);if(o.length<100)for(let i=0;i<o.length;i++)for(let j=i+1;j<o.length;j++){const a=o[i],b=o[j],dx=b.x-a.x,dy=b.y-a.y,q=Math.hypot(dx,dy),m=a.r+b.r;if(q<m&&q>0){const nx=dx/q,ny=dy/q,p=(m-q)/2;a.x-=nx*p;a.y-=ny*p;b.x+=nx*p;b.y+=ny*p;const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){a.vx+=v*nx*.85+rand(6,-6);a.vy+=v*ny*.85;b.vx-=v*nx*.85;b.vy-=v*ny*.85}}}}
- {const q=g.createLinearGradient(0,70,0,104);q.addColorStop(0,'#101418');q.addColorStop(1,'rgba(16,20,24,0)');g.fillStyle='#101418';g.fillRect(0,0,W,70);g.fillStyle=q;g.fillRect(0,70,W,34)}
- for(const d of dots){if(phase!=='type'&&!d.out)continue;const k=d.out?1:.55+.45*Math.max(0,Math.sin(t*5-d.i*.55));g.fillStyle=d.out?'#cfe3ef':`rgba(207,227,239,${k})`;g.beginPath();g.arc(d.x,d.y,d.r,0,TAU);g.fill()}
-});
-function rr(x,y,w,h,r){r=Math.min(r,h/2,w/2);g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+const up=e=>{if(!held||held.id!==e.pointerId)return;const h=held,d=h.d;held=null;if(phase!=='type')return;const tap=h.far<9,H0=homeD(d);if(!tap&&h.vy>-260&&d.y>H0[1]-90)return;dots.splice(dots.indexOf(d),1);const slot=got.length%5;got.push({s:d.s,r:round});fly.push({s:d.s,t:0,x0:d.x,y0:d.y,x1:clamp(d.x+h.vx*.12,W*.16,W*.84),y1:H*(.16+slot*.075),slot});dots.forEach((q,i)=>q.i=i);tgt.lit=got.length/TOTAL*.55;hiss(700,1,.25,.16);if(got.length===1)hint(S.hint2);else if(got.length>2)hint('')};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{if(phase==='type'&&e.key===' '&&dots.length&&e.target===document.body){e.preventDefault();const d=dots[0];dots.shift();got.push({s:d.s,r:round});fly.push({s:d.s,t:0,x0:d.x,y0:d.y,x1:W/2,y1:H*(.16+(got.length-1)%5*.075)});dots.forEach((q,i)=>q.i=i);tgt.lit=got.length/TOTAL*.55}});
+start();
+run((dt,t)=>{city(dt,t);g.clearRect(0,0,W,H);
+ if(phase==='type'){if(!held)tt+=dt;if((tt>DUR[round]||!dots.length&&!fly.length)&&!held)reply()}
+ const r=dotR();for(const d of dots){if(held&&held.d===d){d.x=mix(d.x,held.x,.6);d.y=mix(d.y,held.y-6,.6)}else{const h=homeD(d);d.vx+=(h[0]-d.x)*220*dt;d.vy+=(h[1]-Math.max(0,Math.sin(t*5-d.i*.6))*8-d.y)*220*dt;d.vx*=Math.exp(-dt*15);d.vy*=Math.exp(-dt*15);d.x+=d.vx*dt;d.y+=d.vy*dt}g.fillStyle='#000';g.beginPath();g.arc(d.x,d.y,r+4,0,TAU);g.fill();g.fillStyle='#ffc56b';g.beginPath();g.arc(d.x,d.y,r*(held&&held.d===d?1.25:1),0,TAU);g.fill()}
+ if(phase==='type5')for(let i=0;i<34;i++){const per=Math.min(17,Math.floor((W-40)/20)),x=Math.max(24,(W-640)/2+24)+(i%per)*20,y=H-100+(i/per|0)*22-Math.max(0,Math.sin(t*7-i*.3))*7;g.fillStyle='#ffc56b';g.beginPath();g.arc(x,y,5,0,TAU);g.fill()}
+ g.textAlign='center';for(const f of fly){f.t+=dt;const k=clamp(f.t/.55,0,1);if(k<1){const e=1-(1-k)**2,x=mix(f.x0,f.x1,e),y=mix(f.y0,f.y1,e)-Math.sin(k*Math.PI)*60;g.fillStyle='#ffc56b';g.beginPath();g.arc(x,y,mix(12,2.5,e),0,TAU);g.fill();continue}
+  if(!f.hit){f.hit=1;wave=[cam.p[0]+(f.x1/W-.5)*7,cam.p[2]+6,0,1.7];thump(95,.45,.2);hiss(2600,1,.18,.12)}
+  const q=(f.t-.55)*16,n=f.s.length,lp=3.4,del=f.t-.55-n/16-lp;const show=del>0?Math.max(0,n-Math.floor(del*30)):Math.min(n,Math.floor(q));if(del>0&&!show){f.dead=1;continue}if(show!==f.show){f.show=show;hiss(del>0?1200:2300,5,.07,.02)}
+  const s=f.s.slice(0,show);g.font='600 '+(W<600?20:26)+'px "Noto Sans TC","PingFang TC",system-ui,sans-serif';const w=g.measureText(s).width,fw=g.measureText(f.s).width,x=clamp(f.x1,fw/2+20,W-fw/2-20);g.textAlign='left';g.fillStyle='#000';g.fillRect(x-fw/2-6,f.y1-20,w+22,30);g.fillStyle='#fff';g.fillText(s,x-fw/2,f.y1+3);if((t*3|0)%2||del>0)g.fillRect(x-fw/2+w+3,f.y1-15,9,20)}
+ fly=fly.filter(f=>!f.dead)});
 </script>
 </body>
 </html>

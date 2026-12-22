@@ -48,6 +48,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0d1322;color:#fff;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#lg{position:fixed;z-index:8;left:14px;bottom:calc(2px + env(safe-area-inset-bottom));display:flex;gap:12px;font-size:13px;opacity:.62;transition:opacity .4s}#lg.off{opacity:0;pointer-events:none}#lg button{padding:7px 4px}
 button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#ffd34d}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none}#clk{text-align:center;margin-top:calc(7vh + env(safe-area-inset-top));font:300 min(25vw,124px)/1 "Helvetica Neue",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#day{text-align:center;font-size:17px;margin-top:8px;min-height:27px}
 #n{flex:1;min-height:0;overflow:hidden;margin:20px auto 0;width:100%;max-width:480px;padding:0 28px;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}#n div{overflow:hidden;max-height:0;opacity:0;transform:translateY(-14px);transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1)}#n div.on{max-height:120px;opacity:1;transform:none}#n b{font-size:14px;font-weight:600;opacity:.72;display:block;padding-top:13px}#n p{margin:0;font-size:18.5px;line-height:1.45;font-weight:500}
@@ -58,8 +59,10 @@ button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{c
 <body>
 <canvas id="c"></canvas><div id="ui"><div id="clk"></div><div id="day"></div><div id="n" aria-live="polite"></div><button id="b" type="button"></button></div>
 <script>
-const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
-document.documentElement.lang=zh?'zh-Hant':'en';
+// 語言：網址 ?lang= 最優先，再來是自己選過的，最後跟瀏覽器走
+const LANGS=window.PAGE_LANGS||['zh','en'],LN={zh:'中文',en:'English',ja:'日本語',ko:'한국어',es:'Español',de:'Deutsch',fr:'Français'};
+const lang=(()=>{const ok=v=>{v=String(v||'').toLowerCase().slice(0,2);return LANGS.includes(v)?v:''};let s='';try{s=localStorage.getItem('ohl_play_lang')}catch(e){}for(const v of[new URLSearchParams(location.search).get('lang'),s,...(navigator.languages||[navigator.language])])if(ok(v))return ok(v);return'en'})();
+const zh=lang==='zh';document.documentElement.lang=zh?'zh-Hant':lang;const tr=(t,m)=>Object.assign(t,m[lang]||{});
 const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
@@ -74,6 +77,11 @@ async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
   if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
 let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+// 語言切換：左下角一行小字，手一碰畫面就淡掉，不擋畫面、不多一個步驟；頁面需要時叫 langShow()
+const lgEl=document.createElement('div');lgEl.id='lg';const langShow=v=>lgEl.classList.toggle('off',v===false);
+{const b=(t,f)=>{const q=document.createElement('button');q.type='button';q.textContent=t;q.onclick=e=>{e.stopPropagation();f()};lgEl.append(q);return q};const set=l=>{try{localStorage.setItem('ohl_play_lang',l)}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u);location.reload()};
+ const list=()=>{lgEl.innerHTML='';for(const l of LANGS)if(l!==lang)b(LN[l],()=>set(l))};if(LANGS.length===2)list();else b(LN[lang]+' ▾',list);document.body.append(lgEl);addEventListener('pointerdown',e=>{if(!lgEl.contains(e.target))langShow(false)},true)}
 
 const M=60,DY=1440,Y=525600;
 const E=zh?[[0,['鬧鐘','起床']],[5,['鬧鐘','起床，第二次']],[10,['鬧鐘','起床，我不會再說了'],['鬧鐘','起床']],[25,['天氣','今天很適合出門，可惜']],[45,['同學','你到了嗎'],['同學','幫你佔位子了']],[70,['同學','老師點名了'],['同學','我幫你喊了，他發現了']],[180,['媽媽','還在睡？']],[330,['外送','您的早餐已送達，您的早餐已涼']],[660,['媽媽','還在睡？？'],['健康','今天走了 0 步，破紀錄']],[DY,['鬧鐘','起床，這是昨天的份']],[DY*3,['手機','電量 0%，鬧鐘會繼續響']],[DY*12,['貓','我學會開罐頭了，你不用起來了']],[DY*45,['便利商店','您的包裹已退回，店員跟它說了再見']],[DY*200,['房東','你還在嗎？租金有準時扣，那沒事']],[Y,['行事曆','今天是您的生日，大家唱得很小聲']],[Y*5,['系統更新','此手機已不支援「起床」']],[Y*30,['建商','大樓蓋好了，您的床在 14 樓，沒有移動']],[Y*120,['文化部','您已列為古蹟，請勿自行翻身']],[Y*1000,['考古學家','不要吵醒他，標籤寫再五分鐘']],[Y*12000,['天氣','冰河期，降溫 40 度，記得蓋被子']],[Y*3e5,['海','來過，看你在睡，先走了']],[Y*65e6,['恐龍','我們又出現了，換你們滅絕'],['恐龍','抱歉，已讀不用回']],[Y*1e9,['月亮','我又遠了一點，有事再叫我']],[Y*5e9,['太陽','有點熱齁，不好意思']],[Y*8e9,['太陽','我先睡了，晚安']]]

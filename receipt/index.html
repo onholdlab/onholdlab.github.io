@@ -48,6 +48,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#cfc8bb;color:#1c1b19;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#lg{position:fixed;z-index:8;left:14px;bottom:calc(2px + env(safe-area-inset-bottom));display:flex;gap:12px;font-size:13px;opacity:.62;transition:opacity .4s}#lg.off{opacity:0;pointer-events:none}#lg button{padding:7px 4px}
 button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#a11c1c}
 #p{position:fixed;left:50%;top:0;bottom:0;width:min(88vw,400px);transform:translateX(-50%);background:linear-gradient(90deg,#f1ede4,#fdfbf6 12%,#fdfbf6 88%,#efeae0);padding:calc(34px + env(safe-area-inset-top)) 26px 0;font-family:"Courier New","Noto Sans TC","PingFang TC",monospace}#p h1{font:700 21px/1.4 "Noto Sans TC","PingFang TC",sans-serif;margin:0;text-align:center}#p .s{text-align:center;font-size:14px;color:#77716a;margin:0}
 .l{font:500 15px/1.4 "Noto Sans TC","PingFang TC",sans-serif;margin:4.4vh 0 6px;color:#5b5650}.d{display:flex;align-items:center;justify-content:space-between;font:700 min(11.4vw,48px)/1.25 "Courier New",monospace;height:1.25em}.d span{display:inline-block;width:1ch;text-align:center;transition:transform .3s cubic-bezier(.2,1.6,.4,1),color .2s;white-space:nowrap}.hit{color:#c22}.big{font-size:min(12.4vw,53px)}
@@ -58,8 +59,10 @@ button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{c
 <body>
 <canvas id="c"></canvas><main id="p"><h1></h1><p class="s"></p><p class="l" id="l1"></p><div class="d" id="a"></div><p class="l" id="l2"></p><div class="d big" id="b"></div><div id="say" aria-live="polite"></div><div id="go"><button type="button" id="again"></button><button type="button" id="snd"></button></div><p id="tr"></p></main>
 <script>
-const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
-document.documentElement.lang=zh?'zh-Hant':'en';
+// 語言：網址 ?lang= 最優先，再來是自己選過的，最後跟瀏覽器走
+const LANGS=window.PAGE_LANGS||['zh','en'],LN={zh:'中文',en:'English',ja:'日本語',ko:'한국어',es:'Español',de:'Deutsch',fr:'Français'};
+const lang=(()=>{const ok=v=>{v=String(v||'').toLowerCase().slice(0,2);return LANGS.includes(v)?v:''};let s='';try{s=localStorage.getItem('ohl_play_lang')}catch(e){}for(const v of[new URLSearchParams(location.search).get('lang'),s,...(navigator.languages||[navigator.language])])if(ok(v))return ok(v);return'en'})();
+const zh=lang==='zh';document.documentElement.lang=zh?'zh-Hant':lang;const tr=(t,m)=>Object.assign(t,m[lang]||{});
 const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
@@ -74,6 +77,11 @@ async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
   if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
 let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+// 語言切換：左下角一行小字，手一碰畫面就淡掉，不擋畫面、不多一個步驟；頁面需要時叫 langShow()
+const lgEl=document.createElement('div');lgEl.id='lg';const langShow=v=>lgEl.classList.toggle('off',v===false);
+{const b=(t,f)=>{const q=document.createElement('button');q.type='button';q.textContent=t;q.onclick=e=>{e.stopPropagation();f()};lgEl.append(q);return q};const set=l=>{try{localStorage.setItem('ohl_play_lang',l)}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u);location.reload()};
+ const list=()=>{lgEl.innerHTML='';for(const l of LANGS)if(l!==lang)b(LN[l],()=>set(l))};if(LANGS.length===2)list();else b(LN[lang]+' ▾',list);document.body.append(lgEl);addEventListener('pointerdown',e=>{if(!lgEl.contains(e.target))langShow(false)},true)}
 
 const T=zh?{h:'對獎',s:'一次一碼，從左邊開始',a:'頭獎號碼',b:'你的發票，點一下對下一碼',b2:'最後一碼可以上下撥',m:['中','又中','三碼了','四碼，先別告訴別人','五碼，手有點抖','六碼','七碼，想好怎麼花了'],off:['差一碼','用手撥撥看'],r:[['它自己彈回去了','再用力一點'],n=>[`它說它是 ${n}`,'還差 0.1'],n=>[`現在是 ${n}`,'無限接近，就是不是'],['寫國字不算','兌獎要阿拉伯數字'],['最後一碼對了','第一碼跑了'],['你的對了','換頭獎號碼改了'],['它說它只是路過','撥回來'],['八碼全中','恭喜']],last:['這張是上個月的','已經過期 3 天'],end:n=>`你撥了 ${n} 次`,again:'下一張',snd:'傳給朋友',txt:'八碼中了七碼，最後一碼我撥了好久',tr:'號碼是亂數，不是財政部的開獎號碼'}
 :{h:'Receipt lottery',s:'One digit at a time, from the left',a:'Grand prize',b:'Your receipt. Tap for the next digit',b2:'Drag the last digit up or down',m:['Match','Another','Three','Four. Tell nobody','Five. Hands shaking','Six','Seven. Already spent it'],off:['One digit off','Try turning it by hand'],r:[['It sprang back','Push harder'],n=>[`It says it is ${n}`,'0.1 short'],n=>[`Now it is ${n}`,'Infinitely close. Not it'],['Spelling it out does not count','Digits only'],['The last digit is right','The first one left'],['Yours is right','So they changed the prize'],['It says it was just passing by','Turn it back'],['All eight match','Congratulations']],last:['This receipt is from last month','It expired 3 days ago'],end:n=>`You turned it ${n} times`,again:'Next receipt',snd:'Send to a friend',txt:'Seven of eight digits. I spent ages turning the last one',tr:'Random numbers, not real winning numbers'};

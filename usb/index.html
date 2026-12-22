@@ -48,6 +48,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#d9dcd8;color:#20242a;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#lg{position:fixed;z-index:8;left:14px;bottom:calc(2px + env(safe-area-inset-bottom));display:flex;gap:12px;font-size:13px;opacity:.62;transition:opacity .4s}#lg.off{opacity:0;pointer-events:none}#lg button{padding:7px 4px}
 button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#0a62c9}
 #say{position:fixed;left:24px;right:96px;top:calc(24px + env(safe-area-inset-top));font-size:22px;line-height:1.4;font-weight:700;pointer-events:none;color:#fff}#say small{display:block;font-weight:500;font-size:14px;color:#aab2ba;margin-top:4px}#k{position:fixed;right:22px;top:calc(20px + env(safe-area-inset-top));font:800 40px/1 "Barlow Condensed","Arial Narrow",system-ui;text-align:right;pointer-events:none;color:#fff}#k small{display:block;font:500 13px/1.6 system-ui}#go{position:fixed;left:0;right:0;padding:0 30px;bottom:calc(24px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;opacity:0;pointer-events:none}#go.on{opacity:1;pointer-events:auto}#go button{padding:12px 8px;font-size:18px;font-weight:700;color:#0a62c9}
 </style>
@@ -56,8 +57,10 @@ button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{c
 <body>
 <canvas id="c"></canvas><div id="k"></div><div id="say" aria-live="polite"></div><div id="go"><button type="button" id="again"></button><button type="button" id="snd"></button></div>
 <script>
-const zh=/^zh/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'');
-document.documentElement.lang=zh?'zh-Hant':'en';
+// 語言：網址 ?lang= 最優先，再來是自己選過的，最後跟瀏覽器走
+const LANGS=window.PAGE_LANGS||['zh','en'],LN={zh:'中文',en:'English',ja:'日本語',ko:'한국어',es:'Español',de:'Deutsch',fr:'Français'};
+const lang=(()=>{const ok=v=>{v=String(v||'').toLowerCase().slice(0,2);return LANGS.includes(v)?v:''};let s='';try{s=localStorage.getItem('ohl_play_lang')}catch(e){}for(const v of[new URLSearchParams(location.search).get('lang'),s,...(navigator.languages||[navigator.language])])if(ok(v))return ok(v);return'en'})();
+const zh=lang==='zh';document.documentElement.lang=zh?'zh-Hant':lang;const tr=(t,m)=>Object.assign(t,m[lang]||{});
 const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
@@ -72,6 +75,11 @@ async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.
   let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
   if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
 let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+// 語言切換：左下角一行小字，手一碰畫面就淡掉，不擋畫面、不多一個步驟；頁面需要時叫 langShow()
+const lgEl=document.createElement('div');lgEl.id='lg';const langShow=v=>lgEl.classList.toggle('off',v===false);
+{const b=(t,f)=>{const q=document.createElement('button');q.type='button';q.textContent=t;q.onclick=e=>{e.stopPropagation();f()};lgEl.append(q);return q};const set=l=>{try{localStorage.setItem('ohl_play_lang',l)}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u);location.reload()};
+ const list=()=>{lgEl.innerHTML='';for(const l of LANGS)if(l!==lang)b(LN[l],()=>set(l))};if(LANGS.length===2)list();else b(LN[lang]+' ▾',list);document.body.append(lgEl);addEventListener('pointerdown',e=>{if(!lgEl.contains(e.target))langShow(false)},true)}
 
 const T=zh?{up:['這面','朝上'],h:['往上推，插進去','點一下可以翻面'],n:'次',fail:['插反了','還是反了','剛剛那面是對的','再翻一次','不可能','你有認真翻嗎','它在看你'],ok:['插進去了，第三次','進去了，運氣好','進去了，它累了','側著插，進去了','…'],next:'下一條線',peek:['點插孔，可以往裡面看','你沒在看的時候，它會轉'],lv:['','這條比較難','點插孔，可以往裡面看','這條有四個方向','最後一條是 USB-C，正反都能插'],c:['進去了，一次就成功','此裝置不支援充電'],end:n=>`五條線，你插了 ${n} 次`,again:'再來',snd:'傳給朋友',txt:n=>`五條 USB，我插了 ${n} 次才全部插進去`,look:'它現在是這樣',moved:'你一移開，它就轉了'}
 
