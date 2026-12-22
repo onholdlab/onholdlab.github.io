@@ -32,7 +32,9 @@
 - 合併到 `main` 就由 `.github/workflows/deploy.yml` 自動部署到 Cloudflare Pages（專案 `onholdlab`）。不要再從本機資料夾手動 `wrangler pages deploy`，本機資料夾會夾帶 `.wrangler` 等私人檔案。
 - 只上線 git 追蹤、且通過 `scripts/package-site.mjs` 公開規則的檔案（`scripts/build-dist.mjs`）。`REQUIRED` 列的頁面少一個就不部署；新增網站區塊時要加進去。
 - `/lab-notes/` 不手動寫文章：部署時 `scripts/build-dist.mjs` 下載公開 repo onholdlab/lab-notes 的 main，由 `scripts/lab-notes.mjs` 產生列表、每篇中英文頁與 `site/` 互動頁（規格：`tests/lab-notes.test.mjs`）。部署之間新增的實驗資料夾，列表頁會在瀏覽器向 GitHub 查到後補上，連到 `/lab-notes/read/?n=<資料夾>` 即時閱讀。下載失敗只發警告、照常部署其他頁面。
-- 遊戲資料夾（`midterm-sim/`、`crossroad/` 等）是 2026-11-16 線上版本的快照，來源仍是各遊戲自己的 repo。哪款遊戲要改，在它的 repo 改完後，順便開 PR 把要上線的檔案同步到這裡的同名資料夾。
+- 已經上官網的作品，這個 repo 的資料夾就是唯一的線上版本，只在這裡改（2026-12-23 定案）。各遊戲自己的 repo 只留程式碼當紀錄；它們的 github.io 網址打開會轉到 onholdlab.com 的同一個路徑，`?` 和 `#` 照帶。工具雙胞胎例外：程式碼公開讓人看，改完要把同一份 `index.html` 也放回 onholdlab/tool-twins。
+- 還沒上官網的作品（果凍貓、垃圾圖鑑、黴菌裝潢）暫時只有 github.io 網址。要上官網時，資料夾搬進這裡，並在同一天讓舊網址轉過來。
+- 十字路口的成績只寫進 `ohl-api`（D1）；2026-11-16 到 12-23 之間寫進舊 Supabase 的成績，讀排行榜時合併進來（規格：`tests/one-address.test.mjs`）。
 
 - 存貨作品分階段發：做好的頁面先放在自己的網址上線，不列首頁、加 `noindex`；發佈那天才加進 `works.json` 並拿掉 `noindex`（規格：`tests/stock.test.mjs`）。
 
