@@ -128,3 +128,17 @@ test('畫一個印：可以調粗細，粗細會寫進網址，朋友打開一�
   expect(Math.abs(await read() - r)).toBeLessThan(.03);
   expect(errors).toEqual([]);
 });
+
+test('對方正在輸入：每一句刪掉的話都是一棟樓，拆掉就倒，他傳出來的字也跟著缺', async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = await open(page, '/typing/', phone);
+  await page.waitForFunction(() => phase === 'type', null, { timeout: 40000 });
+  const before = await page.evaluate(() => dots.map(d => [d.g, BL.includes(d.b)]));
+  expect(before).toEqual([[0, true], [1, true], [2, true]]);
+  await page.evaluate(() => { document.activeElement?.blur?.(); });
+  await page.keyboard.press(' '); await page.keyboard.press(' ');
+  await page.waitForFunction(() => !BL.some(q => q.g === 0 || q.g === 1), null, { timeout: 40000 });
+  await expect(page.locator('#say.on')).toBeVisible({ timeout: 40000 });
+  await expect(page.locator('#log')).toContainText('＿');
+  expect(errors).toEqual([]);
+});
