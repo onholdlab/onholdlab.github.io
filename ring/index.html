@@ -137,7 +137,7 @@ vec3 tone(vec3 x){x=vec3(x.r>=0.?min(x.r,99.):0.,x.g>=0.?min(x.g,99.):0.,x.b>=0.
 vec3 grain(vec3 c,vec2 f){float g=h2(f+.5)+h2(f+17.3)-1.;return c+g*(.010+.010*(1.-abs(2.*c.g-1.)));}
 </script>
 <script id="gnd" type="x-shader">
-uniform mat3 uM;uniform vec3 uO;uniform vec4 uGp;uniform float uAx,uRo,uArc,uWl;uniform sampler2D uC,uS,uF;
+uniform mat3 uM;uniform vec3 uO;uniform vec4 uGp;uniform float uAx,uRo,uArc,uWl;uniform sampler2D uC,uS,uF,uMk;uniform vec4 uMa;uniform vec2 uMb;
 // 桌面與牆，P 是觀看座標；gz 是桌面上朝觀看者的方向
 vec3 gz(){return vec3(0.,-uGp.z,uGp.y);}
 float tube(vec3 o,vec3 d,float R,float w){ // 光線被圓筒擋住多少：w 是邊緣的軟硬
@@ -165,6 +165,17 @@ vec3 bounce(vec3 P,vec3 N,vec2 uv,vec2 q,float w){
   if(uSun>0.)E+=SUNC*uSun*(9.*spots(uv,length(q)*.25)*fade(q));
   return E;
 }
+// 戒指朝你這一面的銀，把太陽反到牆上：直接讀敲過的高低，凹下去的地方把光聚成亮線，旁邊就暗一圈。uMa：亮度、戒指轉到哪、這一格轉了多少、翹起來多少；uMb：滾到哪一段、光斑多高
+float marks(vec2 w,float l){
+  if(uMa.x<.004)return 0.;float s=0.;
+  for(int f=0;f<2;f++){float g=f==0?1.:-1.,th=mod(uMa.y+(f==0?3.14159:0.),6.28318)-3.14159,c=cos(th);if(c<.10)continue;c=sqrt(c);
+    vec2 d=w-vec2(.12+1.05*th,uMb.y);d.x-=.20*d.y;d.y+=.13*d.x*d.x;float cb=cos(uMa.w),sb=sin(uMa.w);d=vec2(cb*d.x+sb*d.y,cb*d.y-sb*d.x);
+    float sm=min(abs(uMa.z),1.2);vec2 m=d/vec2(1.95*mix(.5,1.,c),1.90);if(abs(m.x)>.5+sm*.4||abs(m.y)>.80)continue;
+    float e=0.;int n=sm>.03?6:1;float j=h2(w*917.);for(int i=0;i<n;i++){float x=m.x+(n>1?((float(i)+j)/6.-.5)*sm*.6:0.),q=smoothstep(.5,.36,abs(x));if(q<=0.)continue;
+      vec2 t=vec2(g*x+.5,fract((uMb.x+(f==0?0.:2.5)+g*m.y)/5.+.5));float a=textureLod(uMk,t,5.6+l).a-.7*textureLod(uMk,t,2.9+l).a-.3*textureLod(uMk,t,3.9+l).a;e+=q*(.10+.16*clamp(.5+30.*a,0.,1.)+pow(clamp(a*42.,0.,1.7),1.35));}
+    s+=e/float(n)*c*smoothstep(.80,.28,abs(m.y));}
+  return uMa.x*s*(.80+.32*vn(w*2.3+3.));
+}
 vec3 table(vec3 P,float bl){
   vec2 q=vec2(P.x,dot(P,gz()));vec3 t=textureLod(uF,q*.21+vec2(.13,.31),bl).rgb;
   float cor=smoothstep(-.1,1.5,q.y+uWl); // 桌子和牆的夾角比較暗
@@ -174,7 +185,7 @@ vec3 wall(vec3 P,float bl){
   float h=dot(P,uGp.xyz)+uGp.w;vec2 q=vec2(P.x,h-CE);
   float n=vn(vec2(P.x,h)*1.3+7.)*.6+vn(vec2(P.x*3.,h*2.2)+2.)*.4;
   vec3 alb=vec3(.150,.262,.222)*(.86+.28*n);
-  return alb*bounce(P,gz(),atW(P),q,.022)*mix(.52,1.,smoothstep(-.1,1.7,h))*mix(1.12,.86,smoothstep(-2.,2.4,P.x));
+  return alb*(bounce(P,gz(),atW(P),q,.022)+(uMa.x>.004?SUNC*uSun*3.1*marks(vec2(P.x,h),min(bl*.4,2.)):vec3(0.)))*mix(.52,1.,smoothstep(-.1,1.7,h))*mix(1.12,.86,smoothstep(-2.,2.4,P.x));
 }
 </script>
 <script id="vs" type="x-shader">
@@ -512,7 +523,9 @@ const Ro=L/(2*Math.PI)+TH/2,WL=2.5; // 戒指外半徑、牆離戒指多遠
 /* 彎好以後戒指的姿勢：psi 繞桌面轉、beta 軸往上翹（0 立著、±90° 平躺）、phi 繞自己的軸、H 中心離桌面多高 */
 const pose={psi:0,beta:0,phi:0,H:0},cam={z:1,flash:0};
 const SUNV=(()=>{const v=[-.30,.56,.77],l=Math.hypot(...v);return v.map(x=>x/l)})(); // 桌面座標：右、上、朝觀看者
+let mkA=0; // 牆上那片光多亮
 function render(){frames_++;if(refit){refit=false;size();draw=false}
+  mkA=S.mode==='ring'?S.sun*Math.max(0,Math.cos(pose.beta))**3:0;
   if(S.t>0)lay(1e9);timed(()=>upload(S.t>0||man));
   const t=S.t,ring=S.mode==='ring',e=ss(.04,1,t),K=Math.max(1e-5,2*Math.PI*t/L),R=1/K,sc=x=>Math.abs(x)<1e-3?1:Math.sin(x)/x;
   const Z=(1-sc(Math.PI*t))/K,pit=(land?.50:.40)*e,yaw=(land?0:-.66)*e,cp=Math.cos(pit),sp=Math.sin(pit);
@@ -529,7 +542,7 @@ function render(){frames_++;if(refit){refit=false;size();draw=false}
     f('uK',K);f('uZ',Z);f('uB',.0021);f('uArc',Math.PI*t+.001);f('uSway',sw.x,sw.y);
     f('uHam',ham.v,ham.u,ham.r,ham.a);f('uHm2',ham.h,0,0,0);f('uN',N);f('uSz',sz);f('uLd',moving?2:1);
     const va=now()-vib.t0,A=vib.a*Math.exp(-va/ (S.t>.99?420:210));f('uVib',A,va*.001*6.2832*13,vib.z,0);
-    const i=(n,k)=>{if(u[n])gl.uniform1i(u[n],k)};i('uT',0);i('uX',1);i('uC',2);i('uS',3);i('uF',4)};
+    const i=(n,k)=>{if(u[n])gl.uniform1i(u[n],k)};i('uT',0);i('uX',1);i('uC',2);i('uS',3);i('uF',4);i('uMk',5);f('uMa',mkA,pose.psi%(2*Math.PI),(pose.w||0)*.03,pose.beta);f('uMb',pose.phi*L/(2*Math.PI),2.02-(1-cam.z)*1.4)};
   const tx=(k,x)=>{gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,x)};
   const key=[t,S.hits.length,land,N,...M,...O].join();
   if(g>0&&key!==sceneKey&&!(moving&&lv>2&&frames_&1)){sceneKey=key;tx(2,null);tx(3,null);tx(0,tex);gl.disable(gl.DEPTH_TEST);gl.clearColor(0,0,0,1);gl.bindVertexArray(nul);
@@ -538,7 +551,7 @@ function render(){frames_++;if(refit){refit=false;size();draw=false}
       if(t>.97){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.enable(gl.SCISSOR_TEST);set(PI);for(const r of[0,1]){gl.scissor(r*CN,0,CN,CN);gl.uniform1f(PI.u.uRv,r);gl.drawArrays(gl.TRIANGLES,0,128*10*6)}gl.disable(gl.SCISSOR_TEST);set(PC);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND)}
       gl.bindTexture(gl.TEXTURE_2D,cau);gl.generateMipmap(gl.TEXTURE_2D)}
     gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
-  tx(4,floor);tx(3,occ);tx(2,cau);tx(1,scr);tx(0,tex);
+  tx(5,tex);tx(4,floor);tx(3,occ);tx(2,cau);tx(1,scr);tx(0,tex);
   gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);gl.bindVertexArray(vao);
   set(PM);gl.drawElements(gl.TRIANGLES,nIdx,gl.UNSIGNED_SHORT,0);
   gl.depthFunc(gl.LEQUAL);set(PB);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthFunc(gl.LESS);
@@ -765,21 +778,6 @@ for(const i of['half','send'])$(i).onclick=()=>give($(i),link(),true);
 addEventListener('hashchange',start);addEventListener('resize',()=>{refit=draw=true});for(const n of['pageshow','focus'])addEventListener(n,()=>{draw=true});
 
 
-/* ---------- 戒指一轉，你畫的東西變成牆上的光，跟著轉速跳舞；戒指倒，牠們也倒 ---------- */
-const dc=document.createElement('canvas'),dx_=dc.getContext('2d');dc.setAttribute('aria-hidden','true');dc.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen';cv.after(dc);
-let dE=0,dF=0,dP=0,dL=0,dOn=false;
-function danceFit(){const k=Math.min(devicePixelRatio||1,2);dc.width=innerWidth*k;dc.height=innerHeight*k;dx_.setTransform(k,0,0,k,0,0)}addEventListener('resize',danceFit);danceFit();
-function dance(){requestAnimationFrame(dance);const t=performance.now(),dt=Math.min(.05,(t-dL)/1000);dL=t;
-  const w=Math.abs(P.w),live=S.mode==='ring'&&S.sun>.9&&P.st!=='held'&&P.st!=='rest'&&P.st!=='flat'&&w>1.6&&!land,down=Math.abs(P.beta)>.42;
-  dE+=((live?1:0)-dE)*(1-Math.exp(-dt*(live?7:3.2)));dF+=((live&&!down?0:1)-dF)*(1-Math.exp(-dt*(down?6:3)));
-  if(dE<.01){if(dOn){dx_.clearRect(0,0,innerWidth,innerHeight);dOn=false}return}dOn=true;
-  dP+=dt*(RM.matches?1.2:clamp(2.6+w*.62,3,11));const VW=innerWidth,VH=innerHeight,m=S.men,n=m.length;if(!n)return;
-  const c=n===1?3:n===2?4:Math.min(5,n),z=Math.min(VW*.96/c*.86,VH*.17),by=VH*.315,x=dx_;x.clearRect(0,0,VW,VH);x.lineCap=x.lineJoin='round';
-  for(let i=0;i<c;i++){const q=m[(n>5?n-5+i:i)%n],a=dP+i*(n===1?.55:1.1),h=Math.abs(Math.sin(a)),land_=Math.max(0,1-h*3.2),k=1-dF,dir=i&1?-1:1;
-    const X=VW/2+(i-(c-1)/2)*(VW*.94/c)+Math.sin(a*.5)*z*.10*k,sq=(land_*.24-h*.10)*k,rot=(Math.sin(a+.4)*.26*k+dF*1.45)*dir,Y=by-h*z*.42*k-z*.5*(1-dF*.72);
-    x.save();x.translate(X,Y);x.rotate(rot);x.transform(1,0,Math.sin(a*2)*.12*k,1,0,0);x.scale((1+sq)*z*(q.st.length&&i&1&&n===1?-1:1),(1-sq)*z);
-    for(const l of q.st){const lw=l.r>.09?l.r*1.8:.052;x.beginPath();x.moveTo(l[0][0],-l[0][1]*DS);if(l.length<2)x.lineTo(l[0][0]+.001,-l[0][1]*DS);for(let j=1;j<l.length-1;j++)x.quadraticCurveTo(l[j][0],-l[j][1]*DS,(l[j][0]+l[j+1][0])/2,-(l[j][1]+l[j+1][1])/2*DS);if(l.length>1)x.lineTo(l[l.length-1][0],-l[l.length-1][1]*DS);x.strokeStyle=`rgba(255,214,150,${.20*dE})`;x.lineWidth=lw+.148;x.stroke();x.strokeStyle=`rgba(255,226,176,${.34*dE})`;x.lineWidth=lw+.063;x.stroke();x.strokeStyle=`rgba(255,248,228,${.92*dE})`;x.lineWidth=lw;x.stroke()}x.restore()}}
-const DS=1;requestAnimationFrame(dance);
 /* ---------- 迴圈：沒事就不畫 ---------- */
 function step(t){
   if(S.mode==='ring')advance(t);
