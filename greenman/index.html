@@ -48,19 +48,81 @@ html,body{overflow:hidden;overscroll-behavior:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b0d0c;color:#fff;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#lg{position:fixed;z-index:8;left:14px;bottom:calc(2px + env(safe-area-inset-bottom));display:flex;gap:12px;font-size:13px;opacity:.62;transition:opacity .4s}#lg.off{opacity:0;pointer-events:none}#lg button{padding:7px 4px}
 button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#ffd34d}
-#cap{position:fixed;left:24px;right:24px;bottom:calc(30px + env(safe-area-inset-bottom));text-align:center;font-size:19px;min-height:60px;color:#e8f3ec;pointer-events:none}#cap small{display:block;font-size:13px;color:#7f8f86}
+#cap{position:fixed;left:24px;right:24px;bottom:calc(46px + env(safe-area-inset-bottom));text-align:center;font-size:19px;min-height:60px;color:#e8f3ec;pointer-events:none}#cap small{display:block;font-size:13px;color:#7f8f86}
 </style>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas><div id="cap" aria-live="polite"></div>
+<script id="lang-key">
+/* 語言鍵：所有網頁作品共用。正本 js/lang-key.js，頁面整段照抄（規格：tests/lang-key.*）。
+   用法：const LK = OhlLang(['zh','en',…]); LK.lang 是現在的語言；LK.onchange = () => 把畫面上的字換掉；LK.open 清單是不是開著。
+   短作品（一局大約一分鐘內）：開頭出現，沒點、去碰畫面就消失；一局結束、有分享的那個畫面再出現；重來而且沒點過，之後就不再出現。
+     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來，LK.again(true) 接著朋友的作品做（不算重來）。
+   長作品（像視覺小說）：OhlLang([…], { stay: true })，一直在左下角，不會自己消失。
+   頁面語言：網址 ?lang= → 親手選過的（ohl_lang；這頁沒有那個語言時看 ohl_lang_alt）→ 瀏覽器 → 英文。
+   圖示：Google Material Symbols「translate」（Apache 2.0）。 */
+function OhlLang(list, opt) {
+  var NAME = { zh: '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', de: 'Deutsch', fr: 'Français' };
+  function ok(v) { v = String(v || '').toLowerCase().slice(0, 2); return list.indexOf(v) < 0 ? '' : v; }
+  function first(a) { for (var i = 0; i < a.length; i++) if (ok(a[i])) return ok(a[i]); return ''; }
+  function read(k) { try { var v = localStorage.getItem(k); try { v = JSON.parse(v); } catch (e) {} v = String(v || '').toLowerCase().slice(0, 2); return NAME[v] ? v : ''; } catch (e) { return ''; } }
+  function write(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var asked = ok(new URLSearchParams(location.search).get('lang')), saved = first(['ohl_lang', 'ohl_lang_alt', 'ohl_play_lang'].map(read));
+  var api = { lang: asked || saved || first([].concat(navigator.languages || navigator.language || [])) || 'en', open: false, onchange: null, end: end, again: again };
+  if (list.length < 2) return api;
+
+  var css = document.createElement('style');
+  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:env(safe-area-inset-bottom);font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
+    + '#lg.off{opacity:0;pointer-events:none}'
+    + '#lg button{all:unset;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
+    + '#lg svg{width:20px;height:20px;fill:currentColor;opacity:.62}#lg button:focus-visible{color:#ffb84d}'
+    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
+    + '#lg .l button{flex:none;width:auto;height:48px;min-width:120px;justify-content:flex-start;color:#fff;filter:none}#lg .l button:first-child{margin-top:auto}#lg .l button[aria-current]{color:#ffb84d}#lg .l+.k{position:relative;color:#fff;filter:none}#lg .l+.k svg{opacity:1}'
+    + '@media(max-height:430px){#lg .l button{height:44px;min-width:0}#lg .l{flex-wrap:wrap;align-content:flex-start;gap:0 28px}#lg .l button:first-child{margin-top:0}}@media(prefers-reduced-motion:reduce){#lg{transition:none}}';
+  document.head.append(css);
+  var box = document.createElement('div'); box.id = 'lg';
+  var ICON = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m468.3-74.02 185.48-488.13h91.44L930.46-74.02h-74.09l-42.13-109.35H583.28L541.15-74.02H468.3ZM159.13-193.35l-47.98-47.98 200.05-199.8q-52.68-54.91-87.66-109.65-34.98-54.74-52.26-107.07h75.29q14.56 40.13 41.94 81.18 27.38 41.04 71.66 86.56 45.53-48 83.81-116.18 38.28-68.19 54.56-131.56H32.83v-68.37h290v-80h68.37v80h290v68.37H570.59q-17.24 77.05-62.1 158.43-44.86 81.38-100.82 139.05l93.4 95.15-27.11 72.33L358.7-392.15l-199.57 198.8Zm447.78-53.39h183.7l-91.85-243.22-91.85 243.22Z"/></svg>';
+  function button(cls, l, click) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; if (l) { b.textContent = NAME[l]; b.lang = l === 'zh' ? 'zh-Hant' : l; } b.onclick = click; return b; }
+  function draw(focus) {
+    box.textContent = '';
+    var two = list.length === 2, next = list[list[0] === api.lang ? 1 : 0];
+    var k = button('k', '', function () { if (two) set(next); else { tapped = true; api.open = !api.open; draw(true); } });
+    k.innerHTML = ICON; k.setAttribute('aria-label', 'Language: ' + (two ? NAME[next] : NAME[api.lang]));
+    if (!two) k.setAttribute('aria-expanded', String(api.open));
+    if (api.open) {
+      var l = document.createElement('div'); l.className = 'l';
+      list.forEach(function (v) { var b = button('', v, function () { set(v); }); if (v === api.lang) b.setAttribute('aria-current', 'true'); l.append(b); });
+      l.addEventListener('pointerup', function (e) { if (e.target === l) { api.open = false; draw(); } });
+      box.append(l);
+    }
+    box.append(k);
+    if (focus) k.focus({ preventScroll: true });
+  }
+  function html() { document.documentElement.lang = api.lang === 'zh' ? 'zh-Hant' : api.lang; }
+  function set(v) {
+    api.open = false; tapped = true; if (at !== 'end') at = 'start';
+    var all = read('ohl_lang');
+    if (all && !ok(all)) write('ohl_lang_alt', JSON.stringify(v)); // 他要的語言這頁沒有：另外記，不洗掉他在別頁的選擇
+    else { write('ohl_lang', JSON.stringify(v)); write('ohl_play_lang', v); } // ohl_play_lang：還沒換成這一段的作品在讀
+    var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); try { history.replaceState(null, '', u); } catch (e) {} }
+    var was = api.lang; api.lang = v; html(); if (v !== was && api.onchange) api.onchange(was); draw(); look();
+  }
+  // start 開頭 → 沒點、碰了畫面 → play 玩的時候 → 結束畫面 → end → 重來 → 點過就再輪一次，沒點過就 done
+  var at = 'start', over = false, tapped = false;
+  function look() { box.classList.toggle('off', !api.open && !(opt && opt.stay) && at !== 'start' && !(at === 'end' && over)); }
+  function end(v) { over = v !== false; if (over && (at === 'start' || at === 'play')) { at = 'end'; tapped = false; } look(); }
+  function again(on) { over = false; if (at === 'end') at = tapped || on ? 'play' : 'done'; look(); }
+  addEventListener('pointerdown', function (e) { if (at === 'start' && !box.contains(e.target)) { at = 'play'; look(); } }, true);
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  box.addEventListener('keydown', function (e) { if (e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Escape' && api.open) { api.open = false; draw(true); } });
+  html(); document.body.append(box); draw();
+  return api;
+}
+</script>
 <script>
-// 語言：網址 ?lang= 最優先，再來是自己選過的，最後跟瀏覽器走
-const LANGS=window.PAGE_LANGS||['zh','en'],LN={zh:'中文',en:'English',ja:'日本語',ko:'한국어',es:'Español',de:'Deutsch',fr:'Français'};
-const lang=(()=>{const ok=v=>{v=String(v||'').toLowerCase().slice(0,2);return LANGS.includes(v)?v:''};let s='';try{s=localStorage.getItem('ohl_play_lang')}catch(e){}for(const v of[new URLSearchParams(location.search).get('lang'),s,...(navigator.languages||[navigator.language])])if(ok(v))return ok(v);return'en'})();
-const zh=lang==='zh';document.documentElement.lang=zh?'zh-Hant':lang;const tr=(t,m)=>Object.assign(t,m[lang]||{});
+const LK=OhlLang(['zh','en'],{stay:true});let lang=LK.lang,zh=lang==='zh';
 const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
@@ -76,15 +138,13 @@ async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.
   if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
 let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
 
-// 語言切換：左下角一行小字，手一碰畫面就淡掉，不擋畫面、不多一個步驟；頁面需要時叫 langShow()
-const lgEl=document.createElement('div');lgEl.id='lg';const langShow=v=>lgEl.classList.toggle('off',v===false);
-{const b=(t,f)=>{const q=document.createElement('button');q.type='button';q.textContent=t;q.onclick=e=>{e.stopPropagation();f()};lgEl.append(q);return q};const set=l=>{try{localStorage.setItem('ohl_play_lang',l)}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u);location.reload()};
- const list=()=>{lgEl.innerHTML='';for(const l of LANGS)if(l!==lang)b(LN[l],()=>set(l))};if(LANGS.length===2)list();else b(LN[lang]+' ▾',list);document.body.append(lgEl);addEventListener('pointerdown',e=>{if(!lgEl.contains(e.target))langShow(false)},true)}
 
-const T=zh?{start:'點他',law:'交通部說，小綠人快跑的動畫要取消了',no:['規定說不能跑','真的不能跑','走快一點也不行','那我用滾的'],acts:{walk:'走路，合法',moon:'倒著走，規定沒寫',wheel:'翻過去，這不算跑',swim:'游過去',skate:'滑過去，腳沒有跑',phone:'滑手機',tea:'等我喝完',crawl:'爬過去',dance:'跳過去',bow:'謝謝用路人',umb:'飄過去',hop:'青蛙跳',push:'做伏地挺身，反正還有秒數',dog:'遛狗'},red:'紅燈。你沒碰他，他就會偷走',caught:['我沒動','真的沒動','我本來就站這','你看錯了'],away:'他走掉了',back:'他回來上班了',sec:'再給你 30 秒'}
-:{start:'Tap him',law:'Taiwan says the running animation on its walk signals will go',no:['Running is not allowed','Really not allowed','Not even fast walking','Fine, I will roll'],acts:{walk:'Walking. Legal',moon:'Backwards. Nobody banned that',wheel:'A cartwheel is not running',swim:'Swimming across',skate:'My feet are not running',phone:'On my phone',tea:'Let me finish this',crawl:'Crawling',dance:'Dancing across',bow:'Thank you, pedestrians',umb:'Floating',hop:'Frog jumps',push:'Push-ups, there is time',dog:'Walking the dog'},red:'Red. If you stop touching him he sneaks off',caught:['I did not move','Really','I was always here','You saw nothing'],away:'He left',back:'Back at work',sec:'30 more seconds'};
+const words=()=>zh?{start:'點他',law:'交通部說，小綠人快跑的動畫要取消了',no:['規定說不能跑','真的不能跑','走快一點也不行','那我用滾的'],acts:{walk:'走路，合法',moon:'倒著走，規定沒寫',wheel:'翻過去，這不算跑',swim:'游過去',skate:'滑過去，腳沒有跑',phone:'滑手機',tea:'等我喝完',crawl:'爬過去',dance:'跳過去',bow:'謝謝用路人',umb:'飄過去',hop:'青蛙跳',push:'做伏地挺身，反正還有秒數',dog:'遛狗'},red:'紅燈。你沒碰他，他就會偷走',caught:['我沒動','真的沒動','我本來就站這','你看錯了'],away:'他走掉了',back:'他回來上班了',sec:'再給你 30 秒'}
+:{start:'Tap him',law:'Taiwan says the running animation on its walk signals will go',no:['Running is not allowed','Really not allowed','Not even fast walking','Fine, I will roll'],acts:{walk:'Walking. Legal',moon:'Backwards. Nobody banned that',wheel:'A cartwheel is not running',swim:'Swimming across',skate:'My feet are not running',phone:'On my phone',tea:'Let me finish this',crawl:'Crawling',dance:'Dancing across',bow:'Thank you, pedestrians',umb:'Floating',hop:'Frog jumps',push:'Push-ups, there is time',dog:'Walking the dog'},red:'Red. If you stop touching him he sneaks off',caught:['I did not move','Really','I was always here','You saw nothing'],away:'He left',back:'Back at work',sec:'30 more seconds'};let T=words();
+// 複製連結的提示還在的時候，先記著，等它換回來
+const lab=(k,v)=>{const b=$(k);if(b.dataset.t)b.dataset.t=v;else b.textContent=v};
 const NX=30,NY=36;let px=new Float32Array(NX*NY),lit=new Float32Array(NX*NY),act='walk',at=0,sec=45,secT=0,mode='green',seen=[],noN=0,xo=0,sneak=0,hold=0,flash=0,calm=0,capT=0;
-const cap=(a,b)=>{$('#cap').innerHTML='';const d=document.createElement('div');d.textContent=a;$('#cap').append(d);if(b){const s=document.createElement('small');s.textContent=b;$('#cap').append(s)}capT=0};cap(T.start,T.law);
+let said;const cap=f=>{said=f;const[a,b]=f();$('#cap').innerHTML='';const d=document.createElement('div');d.textContent=a;$('#cap').append(d);if(b){const s=document.createElement('small');s.textContent=b;$('#cap').append(s)}capT=0};cap(()=>[T.start,T.law]);LK.onchange=()=>{lang=LK.lang;zh=lang==='zh';T=words();cap(said)};
 // 骨架畫進點陣：每個姿勢給關節角度
 const seg=(x0,y0,x1,y1,w)=>{const dx=x1-x0,dy=y1-y0,q=dx*dx+dy*dy;for(let j=Math.max(0,Math.floor(Math.min(y0,y1)-w-1));j<=Math.min(NY-1,Math.ceil(Math.max(y0,y1)+w+1));j++)for(let i=Math.max(0,Math.floor(Math.min(x0,x1)-w-1));i<=Math.min(NX-1,Math.ceil(Math.max(x0,x1)+w+1));i++){const t=q?clamp(((i-x0)*dx+(j-y0)*dy)/q,0,1):0,d=Math.hypot(i-x0-t*dx,j-y0-t*dy);if(d<w+.25)px[j*NX+i]=1}};
 function man(o){const{x=15,y=17,rot=0,lean=0,la=[0,0],ra=[0,0],ll=[0,0],rl=[0,0],s=1}=o,c=Math.cos(rot),n=Math.sin(rot);const P=(a,b)=>[x+(a*c-b*n)*s,y+(a*n+b*c)*s];
@@ -112,18 +172,18 @@ const A={walk:t=>man(walkP(t*6)),
  sneak:t=>man({...walkP(t*3.2,.95),x:15+sneak,lean:.28,la:[1.0,2.2],ra:[.7,2.0],s:1}),
  flip:t=>man({y:17-Math.sin(Math.min(1,t/.7)*Math.PI)*8,rot:-Math.min(1,t/.7)*TAU,la:[.5,1],ra:[-.5,-1],ll:[.8,-.4],rl:[.4,-.8]})};
 const POOL=Object.keys(T.acts);let ret=null;
-function go(a,then){act=a;at=0;ret=then||null;if(T.acts[a])cap(T.acts[a])}
+function go(a,then){act=a;at=0;ret=then||null;if(T.acts[a])cap(()=>[T.acts[a]])}
 function nextAct(){if(seen.length>=POOL.length)seen=[];const r=POOL.filter(a=>!seen.includes(a)&&a!==act);const a=pick(r.length?r:POOL);seen.push(a);go(a);hiss(2600,3,.12,.03);buzz(8)}
-function noRun(){go('run');hold=0;cap(' ');setTimeout(()=>{if(act!=='run')return;hiss(1800,.8,.35,.22);buzz([20,30,20]);if(noN>=3&&noN%4===3){go('wheel');cap(T.no[3])}else{go('brake',['walk',1.1]);cap(T.no[noN%4])}noN++},620)}
+function noRun(){go('run');hold=0;cap(()=>[' ']);setTimeout(()=>{if(act!=='run')return;hiss(1800,.8,.35,.22);buzz([20,30,20]);if(noN>=3&&noN%4===3){go('wheel');cap(()=>[T.no[3]])}else{go('brake',['walk',1.1]);const i=noN%4;cap(()=>[T.no[i]])}noN++},620)}
 let dn=null,touching=false;
-cv.addEventListener('pointerdown',e=>{audio();dn={x:e.clientX,y:e.clientY,t:performance.now(),held:false};touching=true;if(mode==='red'){if(act==='sneak'||Math.abs(sneak)>1){sneak=clamp(sneak,-11,30);go('stand');cap(pick(T.caught));thump(120,.4,.1);buzz(25)}if(dn.y<H*.3){}}});
-const up=e=>{touching=false;if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y,h=dn.held;dn=null;if(mode!=='green'||h)return;if(Math.hypot(dx,dy)<14){if(e.clientY<H*.27){sec=Math.min(99,sec+30);cap(T.sec);hiss(3000,4,.2,.03);return}nextAct()}else if(Math.abs(dy)>Math.abs(dx)&&dy<0)go('flip',['walk',.75]);else go(dx<0?'moon':'skate')};
+cv.addEventListener('pointerdown',e=>{audio();dn={x:e.clientX,y:e.clientY,t:performance.now(),held:false};touching=true;if(mode==='red'){if(act==='sneak'||Math.abs(sneak)>1){sneak=clamp(sneak,-11,30);go('stand');{const i=Math.random()*T.caught.length|0;cap(()=>[T.caught[i]])}thump(120,.4,.1);buzz(25)}if(dn.y<H*.3){}}});
+const up=e=>{touching=false;if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y,h=dn.held;dn=null;if(mode!=='green'||h)return;if(Math.hypot(dx,dy)<14){if(e.clientY<H*.27){sec=Math.min(99,sec+30);cap(()=>[T.sec]);hiss(3000,4,.2,.03);return}nextAct()}else if(Math.abs(dy)>Math.abs(dx)&&dy<0)go('flip',['walk',.75]);else go(dx<0?'moon':'skate')};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{dn=null;touching=false});
 const DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001001001','111101111101111','111101111001111'];
 run((dt,t)=>{at+=dt;if(dn&&!dn.held&&mode==='green'&&performance.now()-dn.t>380){dn.held=true;noRun()}
  if(ret&&at>ret[1]){const r=ret[0];ret=null;act=r;at=0}
- secT+=dt;if(secT>=1){secT-=1;if(mode==='green'){sec--;if(sec<=5&&sec>0)hiss(2400,6,.1,.03);if(sec<=0){mode='red';sec=0;go('stand');sneak=0;cap(T.red);calm=0;thump(90,.5,.2)}}else if(mode==='gone'){if(--sec<=0){mode='green';sec=45;sneak=0;go('bow',['walk',3]);cap(T.back)}}}
- if(mode==='red'){calm=touching?0:calm+dt;if(act==='stand'&&calm>1.5){go('sneak');cap(T.red)}if(act==='sneak'){if(touching){go('stand')}else sneak+=dt*(3.2+calm*.8)}if(sneak>26){mode='gone';sec=6;cap(T.away)}}
+ secT+=dt;if(secT>=1){secT-=1;if(mode==='green'){sec--;if(sec<=5&&sec>0)hiss(2400,6,.1,.03);if(sec<=0){mode='red';sec=0;go('stand');sneak=0;cap(()=>[T.red]);calm=0;thump(90,.5,.2)}}else if(mode==='gone'){if(--sec<=0){mode='green';sec=45;sneak=0;go('bow',['walk',3]);cap(()=>[T.back])}}}
+ if(mode==='red'){calm=touching?0:calm+dt;if(act==='stand'&&calm>1.5){go('sneak');cap(()=>[T.red])}if(act==='sneak'){if(touching){go('stand')}else sneak+=dt*(3.2+calm*.8)}if(sneak>26){mode='gone';sec=6;cap(()=>[T.away])}}
  px.fill(0);if(mode!=='gone'){if(act==='stand')man({x:15+sneak,la:[-.18,-.05],ra:[.18,.05],ll:[.1,.05],rl:[-.1,-.05]});else A[act](at)}
  // 燈箱
  g.fillStyle='#0b0d0c';g.fillRect(0,0,W,H);const u=Math.min((W-56)/NX,(H*.56)/NY),ox=(W-u*NX)/2,oy=H*.27,R=[255,60,42],G=[70,255,150],col=mode==='green'?G:R;
