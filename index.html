@@ -93,6 +93,12 @@ button{font:inherit;color:inherit}
 .ad .bar{background:var(--ad-bar);display:flex;justify-content:flex-end;align-items:center;padding:0 6px;gap:5px}
 .ad .bar i{width:9px;height:9px;border-radius:50%;background:var(--ad-bg);display:block}
 .ad b{display:block;padding:8px 12px;font:900 18px/1.25 var(--f-disp);text-wrap:balance;overflow-wrap:anywhere}
+.ad img{display:block;width:100%;height:84px;object-fit:cover}
+.ad .own{display:block}
+.hint a{color:var(--accent);font-weight:700}
+.ad .own b{padding:7px 10px 0}
+.ad .own small{display:block;padding:2px 10px 8px;font:500 12px/1.4 var(--f-body);overflow-wrap:anywhere}
+.ad.hit img{visibility:hidden}
 .ad.tgt{outline:3px dashed var(--hit);outline-offset:4px}
 .ad.pop{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
@@ -522,6 +528,10 @@ $('bell').onclick=()=>{
  called++;store.set('ohl_num',called);$('num').textContent=String(called).padStart(4,'0');
  const W2=$('win');W2.classList.remove('blink');void W2.offsetWidth;W2.classList.add('blink');W2.classList.add('open');b.setAttribute('aria-expanded','true');$('latest').tabIndex=0;
  clearTimeout(winT);winT=setTimeout(()=>{if(document.activeElement===$('latest'))return;$('win').classList.remove('open');b.setAttribute('aria-expanded','false');$('latest').tabIndex=-1},6000)};
+/* 你點掉的是自家作品的廣告：舞台上方那行字換成那件作品的連結，8 秒後換回來 */
+let offerT=0;
+function offer(P){const h=$('hint');h.innerHTML=`<a href="${esc(P.url)}" target="_blank" rel="noopener">去玩「${esc(P.b)}」→</a>`;
+ clearTimeout(offerT);offerT=setTimeout(()=>{h.textContent=t('hint')},8000)}
 /* 點叫號數字:告訴你今天有沒有新作(看作品清單裡最新一件的建立日期) */
 let sayT=0;
 $('num').onclick=()=>{const lab=document.querySelector('.win .lab'),w=$('win');
@@ -549,6 +559,14 @@ $('qform').addEventListener('submit',e=>{e.preventDefault();
 });
 /* ---------- 打廣告 ---------- */
 const stage=$('stage'),adsEl=$('ads'),cat=$('cat'),fx=$('fx');
+const STAY=9000,EVERY=2800;
+const AD_POOL=[
+ {k:'ring',img:'ring',url:'https://onholdlab.com/ring/',b:'敲',s:'自己畫圖案，敲進銀條，彎成戒指'},
+ {k:'firework',img:'firework',url:'https://onholdlab.com/firework/',b:'畫什麼，炸什麼',s:'畫一條魚，天上就炸出一條魚'},
+ {k:'slot',b:'這裡是廣告區',s:'一張待 9 秒左右，沒人點，貓也會來打掉。同一張大約每 20 秒出現一次'},
+ {k:'typing',img:'typing',b:'對方正在輸入',s:'他打了又刪掉的話，你看得到。還沒上線'},
+ {k:'bro',b:'Bro 你認真的嗎居然還沒玩我的遊戲',s:''},
+ {k:'waiting',b:'限時:免費等待',s:''}];
 let ads=[],queue=[],adSeq=0,count=0;
 let cx=40,cy=0,tx=40,ty=0,mode='idle',busy=null,flip=1,wanderT=0;
 const catSize=()=>({w:cat.offsetWidth,h:cat.offsetHeight});
@@ -569,11 +587,11 @@ function layoutAds(){const sl=slots(),used=new Set();ads.forEach(a=>{
 function spawn(){if(ads.length>=(matchMedia('(max-width:760px)').matches?3:4))return;
  const used=new Set(ads.map(a=>a.slot)),sl=slots(),free=sl.map((_,i)=>i).filter(i=>!used.has(i));if(!free.length)return;
  const si=free[(Math.random()*free.length)|0],el=document.createElement('button');
- el.type='button';el.className='ad pop';const ai=adSeq++%T.zh.ads.length,txt=t('ads')[ai];
- el.innerHTML=`<span class="bar" aria-hidden="true"><i></i><i></i></span><b>${esc(txt)}</b>`;el.setAttribute('aria-label',t('adAria')+txt);
+ el.type='button';el.className='ad pop';const ai=adSeq++%AD_POOL.length,P=AD_POOL[ai],txt=P.b+(P.s?'，'+P.s:'');
+ el.innerHTML=`<span class="bar" aria-hidden="true"><i></i><i></i></span><span class="own">${P.img?'<img alt="">':''}<b>${esc(P.b)}</b>${P.s?`<small>${esc(P.s)}</small>`:'<small></small>'}</span>`;el.setAttribute('aria-label',t('adAria')+txt);if(P.img)el.querySelector('img').src='assets/ads/'+P.img+'.jpg';
  adsEl.appendChild(el);
  const a={el,slot:si,born:performance.now(),txt,ai};ads.push(a);layoutAds();
- el.addEventListener('click',()=>target(a));}
+ el.addEventListener('click',()=>{a.by=true;target(a)});}
 function target(a){if(a.dead||queue.includes(a)||busy===a)return;a.el.classList.add('tgt');queue.push(a)}
 function impact(a){a.dead=true;const r=a.el.getBoundingClientRect(),s=stage.getBoundingClientRect();
  const x=r.left-s.left+r.width/2,y=r.top-s.top+r.height/2;
@@ -584,6 +602,7 @@ function impact(a){a.dead=true;const r=a.el.getBoundingClientRect(),s=stage.getB
   stage.animate([{transform:'translate(0,0)'},{transform:'translate(0,5px)'},{transform:'translate(0,-2px)'},{transform:'none'}],{duration:340})}
  a.el.classList.add('hit');a.el.classList.remove('tgt');
  count++;$('cnt').textContent=count;
+ if(a.by&&AD_POOL[a.ai].url)offer(AD_POOL[a.ai]);
  setTimeout(()=>toLines(a),RM?0:380)}
 /* 廣告只剩線條：從被打掉的廣告位置沿拋物線飛到右下展示區，落在預設位置（展示區沒有框，所以整段軌跡都要看得到） */
 function toLines(a){
@@ -622,13 +641,13 @@ function addArt(o,fresh){const art=$('art');let node=artGroup(o);
   node.animate([{transform:'translateY(-10px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:300,easing:'ease-out'})}
  art.appendChild(node);$('artn').textContent=art.childNodes.length;$('empty').hidden=true}
 store.get('ohl_art',[]).forEach(o=>addArt(o,false));
-applyLangHooks.push(()=>{ads.forEach(a=>{if(a.dead)return;a.txt=t('ads')[a.ai];a.el.querySelector('b').textContent=a.txt;a.el.setAttribute('aria-label',t('adAria')+a.txt)});layoutAds()});
+applyLangHooks.push(()=>layoutAds());
 $('clear').onclick=()=>{$('art').innerHTML='';$('artn').textContent=0;$('empty').hidden=false;store.set('ohl_art',[])};
 
 function tick(now){
  const fy=floorY(),W=stage.clientWidth;
  if(!busy){
-  ads.forEach(a=>{if(!a.dead&&!queue.includes(a)&&now-a.born>9000)queue.push(a)});
+  ads.forEach(a=>{if(!a.dead&&!queue.includes(a)&&now-a.born>STAY)queue.push(a)});
   while(queue.length&&queue[0].dead)queue.shift();
   if(queue.length){busy=queue.shift();mode='go'}
  }
@@ -645,7 +664,7 @@ function tick(now){
  requestAnimationFrame(tick)}
 layoutCat();cx=30;cy=floorY();
 spawn();spawn();setTimeout(spawn,300);
-setInterval(()=>{if(!document.hidden)spawn()},2800);
+setInterval(()=>{if(!document.hidden)spawn()},EVERY);
 addEventListener('resize',layoutAds);
 if(document.fonts)document.fonts.ready.then(layoutAds);
 applyLang();
