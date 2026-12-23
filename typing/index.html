@@ -393,8 +393,9 @@ function line(s,c,from){const p=document.createElement('p'),q=document.createEle
 function wipe(){out=null;G_.k=G_.to=0;for(const f of fly)f.a&&f.a.end&&f.hit&&f.a.end(f);fly=[];P_=[];X_={wind:0,tilt:0,drop:0,q:null};BC.remove('film','hush','solo','slam','full','off');blk=0;clr();endD();me=null;ckR=null;const h=$('#hop');h&&h.remove()}
 function start(){run_++;wipe();round=0;cx_=0;got=[];dots=[];undone=0;idle=0;cau=0;said=[];ct_=rx=null;wt=0;tgt={rain:0,glitch:0,home:1};glR=0;book=null;BL=[];hush();off('rain');LG.innerHTML='';LG.classList.remove('bye');G_.k=G_.to=0;pad();sy=0;free_(false);$('#fin').classList.remove('on');$('#say').className='';lb();hint('');phase='idle';ck(S.R[0].c);st(S.off);load('room').then(()=>NEED[1].forEach(load));
  // 開頭兩句是你打的：先看見你自己在打字
- later(()=>mine_(S.R[0].me[0]),350);later(()=>mine_(S.R[0].me[1]),1500);later(typing,3400)}
-const mine_=s=>{choose([s],(s,q,i,b)=>line(s,'m',b));begin($('#say button'),s,0,0)};
+ // 一句打完才接下一句：手機剛開頁面卡頓時，也不會漏掉第二句
+ later(()=>mine_(S.R[0].me[0],()=>later(()=>mine_(S.R[0].me[1],()=>later(typing,1000)),720)),350)}
+const mine_=(s,cb)=>{choose([s],(s,q,i,b)=>{line(s,'m',b);cb()});begin($('#say button'),s,0,0)};
 const GAP=[.9,1.3,1.0,2.4,.9,1.5];let gap=0,cuts=0,idle=0,undone=0,quick=0,cau=0,said=[],ct_=null,rx=null,wt=0;
 function typing(){const r=S.R[round],o=(r.o&&r.o[cx_])||r.d.map((_,i)=>i);phase='type';tt=0;gap=2.7;cuts=quick=wt=0;ct_=rx=null;if(round){roll(S.R[round-1].c,r.c);line(r.c,'t')}else ck(r.c);st(S.on);const base=S.R.slice(0,round).reduce((a,q)=>a+q.d.length,0);dots=o.map((j,i)=>({s:r.d[j],i,g:base+j,b:{g:base+j}}));BL=dots.map(d=>d.b);NEED[Math.min(3,round+1)].forEach(load)}
 // 空白鍵連按會搶在他打完之前切掉，傳出來的話就缺字

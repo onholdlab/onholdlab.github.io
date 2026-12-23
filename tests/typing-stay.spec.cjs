@@ -157,3 +157,15 @@ test('每一句都搶先回一次：畫面提早收，字和聊天畫面都恢�
   });
   expect(bad).toEqual([]); expect(errors).toEqual([]);
 });
+
+test('剛開頁面很卡（一秒四格）：開頭自己打的兩句都要傳出去，他才開始打字', async ({ page }) => {
+  await page.addInitScript(() => {
+    let now = 1000, raf = [], q = [], id = 1; performance.now = () => now;
+    window.setTimeout = (f, ms = 0) => { q.push([now + ms, f, id]); return id++; }; window.clearTimeout = i => { q = q.filter(e => e[2] !== i); };
+    window.requestAnimationFrame = f => { raf.push(f); return 1; };
+    window.__slow = n => { for (let i = 0; i < n; i++) { now += 250; const d = q.filter(e => e[0] <= now); q = q.filter(e => e[0] > now); for (const e of d) e[1](); const r = raf; raf = []; for (const f of r) f(now); } };
+  });
+  const errors = await open(page);
+  expect(await page.evaluate(() => { for (let i = 0; i < 200 && phase !== 'type'; i++) __slow(1); return [phase, document.querySelector('#log').innerText.trim().split(/\s+/)]; })).toEqual(['type', ['在嗎', '我明天要搬走了']]);
+  expect(errors).toEqual([]);
+});
