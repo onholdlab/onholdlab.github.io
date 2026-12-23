@@ -34,6 +34,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #w.lit::before{opacity:1}
 #w.ring::before{opacity:.85;inset:-84px 0 0;background:linear-gradient(#26323400,#263234a8 48%,#263234b8)}
 #w.ring{touch-action:none}
+#more{--lang-ink:#f4f8fb;--lang-lift:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
 #w.ring #hint{position:absolute;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));margin:0;text-align:center;text-indent:.22em;font-size:21px}
 :is(:lang(en),:lang(es),:lang(de),:lang(fr)) #w.ring #hint{text-indent:0}
 :is(:lang(en),:lang(es),:lang(de),:lang(fr)) #w{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.01em;font-size:19px}
@@ -513,7 +514,11 @@ function miss(u,v,r){let b=9,m=null;for(const k of marks){const d=Math.hypot(k.u
 const GROW=.16,PULL=.15; // 半徑最多撐到多大、落點最多移多遠（0.15 約 56 像素）
 const grow=(u,v,r)=>{const[d]=miss(u,v,r);return d>0?Math.min(r+d/.30,Math.max(r,GROW)):r};
 /* 手指點在鏡面正中間時，落點往最近的舊痕靠一點，讓每一下都接得上 */
-function settle(u,v,w){return{u,v};const r=grow(u,v,rOf(w)),[d,m]=miss(u,v,r);if(d<=0||!m)return{u,v};const D=Math.hypot(m.u-u,m.v-v),k=Math.min(d,PULL)/D;return{u:u+(m.u-u)*k,v:v+(m.v-v)*k}}
+function settle(u,v){ // 落點往旁邊空的地方讓一點，圖案才不會互相蓋掉；空位不夠就照點的位置敲
+  const z=szOf(myW),lim=Math.min(.24,z*.55),C=[];if(!marks.length)return{u,v};
+  for(const m of marks)for(let k=0;k<RN;k++){const x=lap(m.u+k*L/RN),y=k&1?-m.v:m.v;if(Math.min(Math.abs(x-u),L-Math.abs(x-u))<z+m.r+lim)C.push([x,y,m.r])}
+  const cost=(a,b)=>{let c=0;for(const[x,y,q]of C){const d=Math.abs(x-a),o=1-Math.hypot(Math.min(d,L-d),y-b)/((z/2+q)*.92);if(o>0)c+=o*o}return c},c0=cost(u,v);if(c0<.004)return{u,v};
+  const top=Math.max(Math.abs(v),.5-z*.40);let best=c0,U=u,V=v;for(let i=1;i<=6;i++)for(let j=0;j<20;j++){const R=lim*i/6,a=j/20*6.2832,x=u+R*Math.cos(a),y=v+R*Math.sin(a);if(Math.abs(y)>top)continue;const c=cost(x,y)+.10*(R/lim)**2;if(c<best-.002){best=c;U=x;V=y}}return{u:U,v:V}}
 /* 一下：錘面切進銀面。體積固定，往下找深度；取較低者，所以舊痕會被切斷而不是相加 */
 function dent(s,seed,free){
   const R=i=>rnd(seed*13+i);let r0=rOf(s.w)*(.92+.16*R(1));if(!free)r0=grow(s.u,s.v,r0);
@@ -805,7 +810,7 @@ function keyRing(k){if(!P.played){P.played=true;show('send','again')}if(k==='Arr
   else if(k==='ArrowDown'){if(!RM.matches&&Math.abs(P.beta)<EDGE){P.beta=EDGE+.06;P.last=0;topple();draw=true}}else poke(1)}
 
 function start(){
-  cv.setAttribute('aria-label',T.aria);grab=null;P.st='rest';cam.z=1;cam.flash=0;
+  cv.setAttribute('aria-label',T.aria);grab=null;zoomJ=null;P.st='rest';cam.z=1;cam.flash=0;
   jobs.clear();S.hits=[];S.men=[];S.cuts=[];S.mine=0;S.bent=false;S.t=0;S.sun=0;S.need=0;press=null;idleJ=flex=null;ham.a=0;vib.a=0;S.mode='intro';show();
   land=innerWidth>innerHeight;blank();bi=0;const d=dec(location.hash);S.from=d?d.hits.length:0;size();cells=[];
   if(d){S.men=d.men;S.mode='replay';wait(RM.matches?300:600,()=>replay(d))}else sketch()}
@@ -818,7 +823,11 @@ const setW=k=>{k=clamp(k,0,1);pw=1+k*k*6;const c=wd.querySelector('circle');c.se
 const wide=v=>{wd.style.opacity=v?1:0;wd.style.pointerEvents=v?'auto':'none'},wm=e=>{const r=wd.getBoundingClientRect();setW(wk=clamp((e.clientX-r.left-14)/208,0,1))};
 wd.addEventListener('pointerdown',e=>{e.preventDefault();audio();try{wd.setPointerCapture(e.pointerId)}catch(_){}wm(e);wd._=1});wd.addEventListener('pointermove',e=>{if(wd._)wm(e)});for(const n of['pointerup','pointercancel'])wd.addEventListener(n,()=>{wd._=0});
 wd.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();setW(wk=clamp(wk+(e.key==='ArrowRight'?.1:-.1),0,1))}});
-function sketch(){LK.again();S.mode='draw';pen=[];line=null;show();wide(true);wait(500,()=>{if(S.mode==='draw'&&!pen.length&&!line)say(S.men.length?T.turnDraw:T.draw)})}
+/* 開場：先看到整條銀條，再推近到可以畫的地方。手一碰就直接到位 */
+let zoomJ=null;const near=()=>{if(zoomJ){jobs.delete(zoomJ);zoomJ=null;cam.z=1;draw=true;wide(true)}};
+function sketch(){LK.again();S.mode='draw';pen=[];line=null;show();const ask=()=>wait(500,()=>{if(S.mode==='draw'&&!pen.length&&!line)say(S.men.length?T.turnDraw:T.draw)});
+  if(S.men.length||RM.matches){wide(true);ask();return}
+  const far=Math.max(1,L/2*1.16/(land?tsx:tsy)/D0);cam.z=far;zoomJ=job(1700,k=>{cam.z=Math.exp(Math.log(far)*(1-ss(.32,1,k)))},()=>{zoomJ=null;cam.z=1;wide(true);ask()})}
 function redraw(){blank();for(const h of S.hits)punch(h,S.men[h.k].F);draw=true}
 $('redo').onclick=()=>{redraw();sketch();cv.focus()};
 const thin=p=>{const o=[p[0]];for(let i=1;i<p.length-1;i++){const a=o[o.length-1];if(Math.hypot(p[i][0]-a[0],p[i][1]-a[1])>.019)o.push(p[i])}if(p.length>1)o.push(p[p.length-1]);if(o.length>62){const k=o.length/62;return Array.from({length:62},(_,i)=>o[Math.min(o.length-1,Math.round(i*k))])}return o};
@@ -839,7 +848,7 @@ const wt=ms=>clamp((ms-30)/620,0,1);
 cv.addEventListener('pointerdown',e=>{if(e.button>0||press||grab)return;audio();e.preventDefault();cv.focus({preventScroll:true});
   if(S.mode==='replay'){S.skip=true;return}
   if(S.mode==='ring'){take(e);return}
-  if(S.mode==='draw'){try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=at(e.clientX,e.clientY);line={id:e.pointerId,p:[[clamp(p.v,-.46,.46),p.u]]};line.p.m=pw;scratch(line.p[0],line.p[0],pw);show();draw=true;return}
+  if(S.mode==='draw'){near();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=at(e.clientX,e.clientY);line={id:e.pointerId,p:[[clamp(p.v,-.46,.46),p.u]]};line.p.m=pw;scratch(line.p[0],line.p[0],pw);show();draw=true;return}
   if(S.mode==='intro'){jobs.clear();ham.a=0;impact(DEMO,0,true);grid();S.mode='flat'} // 等不及的人：示範直接完成，馬上可以敲
   if(S.mode!=='flat')return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   const p=at(e.clientX,e.clientY);press={id:e.pointerId,x:e.clientX,y:e.clientY,t:now(),p,push:false};hover(p);idle();if(!RM.matches){sw.tx=p.v*.05;sw.ty=p.u*.022}});
