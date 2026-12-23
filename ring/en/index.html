@@ -17,8 +17,9 @@
 <meta name="twitter:title" content="Make your mark">
 <meta name="twitter:description" content="Draw a mark, hammer it into silver, pass it on.">
 <meta name="twitter:image" content="https://onholdlab.com/ring/en/og.jpg">
-<script>/* English share card for posts; people go straight to the English version. */
-const q=new URLSearchParams(location.search);q.set('lang','en');location.replace('/ring/?'+q+location.hash)</script>
+<script>/* English share card for posts; people go straight to the English version, unless they already picked another language here. */
+let s;try{s=/^"?(zh|ja|ko|es|de|fr)/.exec(localStorage.getItem('ohl_lang'))}catch(e){}
+const q=new URLSearchParams(location.search);q.set('lang',s?s[1]:'en');location.replace('/ring/?'+q+location.hash)</script>
 </head>
 <body><a href="/ring/?lang=en">Make your mark</a></body>
 </html>
