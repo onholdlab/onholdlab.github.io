@@ -93,22 +93,26 @@ button{font:inherit;color:inherit}
 .ad .bar{background:var(--ad-bar);display:flex;justify-content:flex-end;align-items:center;padding:0 6px;gap:5px}
 .ad .bar i{width:9px;height:9px;border-radius:50%;background:var(--ad-bg);display:block}
 .ad b{display:block;padding:8px 12px;font:900 18px/1.25 var(--f-disp);text-wrap:balance;overflow-wrap:anywhere}
-.ad small{display:block;padding:0 12px 10px;font:500 12px/1.4 var(--f-body);overflow-wrap:anywhere}
-/* 每張廣告用自己的形式：海報（字在圖裡）、短片、純圖片、會動的對話、文字視窗 */
-.ad .art,.ad .art img,.ad .art video{display:block;width:100%;height:100%;object-fit:cover}
-.ad.bare{grid-template-rows:1fr;background:#000;min-height:0;overflow:hidden}
-.ad.poster{width:190px;height:190px}.ad.film{width:285px;height:190px}.ad.pic{width:240px;height:160px}.ad.chat{width:230px;height:170px}
-.ad.poster .art{position:relative}
-.ad.poster b{position:absolute;left:10px;top:4px;padding:0;color:#fff;font:900 76px/1 var(--f-disp);text-shadow:0 2px 14px rgba(10,40,34,.55)}
-.ad.poster em{position:absolute;right:10px;bottom:9px;color:#fff;font:700 14px/1.2 var(--f-body);font-style:normal;text-shadow:0 1px 6px rgba(0,0,0,.8)}
-.ad.chat .art{height:100%;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;background:#0b0b0c;color:#f2f2f2;font:500 16px/1.4 var(--f-body)}
-.ad.chat .art>span{display:block}.ad.chat .me{align-self:flex-end;color:#9ad1ff}.ad.chat .him{min-height:22px}.ad.chat .st{color:#8d9592;font-size:12px}
-.ad.hit .art{visibility:hidden}
+/* 每張廣告分兩塊：上面是畫面（點了貓會來打掉），下面一條說明這是什麼作品、點哪裡去玩 */
+.ad{grid-template-rows:22px 1fr auto;overflow:hidden}
+.ad .face{all:unset;box-sizing:border-box;display:block;cursor:pointer;width:100%;height:100%;overflow:hidden}
+.ad .face video{display:block;width:100%;height:100%;object-fit:cover}
+.ad .face small{display:block;padding:0 12px 10px;font:500 12px/1.45 var(--f-body);overflow-wrap:anywhere}
+.ad .foot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;padding:0 0 0 11px;background:#fff;color:#1a1a1a;border-top:2px solid var(--ad-ink);cursor:default}
+.ad .who{min-width:0;font:700 14px/1.25 var(--f-body);overflow-wrap:anywhere}.ad .who i{display:block;font:500 11px/1.35 var(--f-body);color:#56605d}
+.ad .cta{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 12px;background:var(--ad-bar);color:#fff;font:700 14px/1 var(--f-body);white-space:nowrap}
+.ad a.cta:hover,.ad a.cta:focus-visible{background:#12302a;color:#fff}
+.ad .soon{flex:none;padding-right:12px;font:700 13px/1 var(--f-body);color:#56605d;white-space:nowrap}
+.ad.film .bar,.ad.chat .bar{display:none}.ad.film,.ad.chat{grid-template-rows:1fr auto}
+.ad.film{width:270px;height:228px}.ad.film.sq{width:200px;height:240px}.ad.chat{width:236px;height:216px}
+.ad.chat .face{padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:#0b0b0c;color:#f2f2f2;font:500 16px/1.4 var(--f-body)}
+.ad.chat .face>span{display:block}.ad.chat .me{align-self:flex-end;color:#9ad1ff}.ad.chat .him{min-height:22px}.ad.chat .st{min-height:17px;color:#8d9592;font-size:12px}
+.ad.hit>*{visibility:hidden}.ad.hit>.bar{visibility:visible}
 .hint a{color:var(--accent);font-weight:700}
 .ad.tgt{outline:3px dashed var(--hit);outline-offset:4px}
 .ad.pop{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
-.ad.hit,.ad.bare.hit{background:transparent;box-shadow:none;color:transparent}
+.ad.hit{background:transparent;box-shadow:none;color:transparent}
 .ad.hit .bar{background:transparent;border-bottom:2px solid var(--ad-ink)}
 .ad.hit .bar i{background:transparent;border:2px solid var(--ad-ink)}
 .cat{position:absolute;left:0;top:0;width:96px;height:106px;z-index:4;pointer-events:none;will-change:transform}
@@ -207,11 +211,11 @@ button{font:inherit;color:inherit}
   .winbox{grid-column:1/-1;justify-self:center}
   .stage{height:330px}
   .low{grid-template-columns:1fr;grid-template-areas:"news" "ask" "show";gap:26px}
-  .ad,.ad.poster,.ad.film,.ad.pic,.ad.chat{width:calc(50% - 20px)}
-  .ad.poster,.ad.chat{height:156px}.ad.film,.ad.pic{height:120px}.ad.poster b{font-size:58px}.ad.chat .art{font-size:14px;padding:10px}
-  .ad.bare{grid-template-rows:1fr}
-  .ad:not(.bare){min-height:92px;grid-template-rows:18px 1fr}
-  .ad b{font-size:15px;padding:5px 10px 2px}.ad small{padding:0 10px 8px}
+  .ad,.ad.film,.ad.film.sq,.ad.chat{width:calc(50% - 16px)}
+  .ad.film,.ad.film.sq,.ad.chat{height:178px}.ad.chat .face{font-size:14px;padding:9px 10px;gap:6px}
+  .ad .foot{min-height:44px;padding-left:8px;gap:4px}.ad .who{font-size:12.5px}.ad .who i{font-size:10.5px}.ad .cta{padding:0 9px;font-size:13px}.ad .soon{font-size:11.5px;padding-right:8px}
+  .ad.card{min-height:92px;grid-template-rows:18px 1fr auto}
+  .ad b{font-size:15px;padding:5px 10px 2px}.ad .face small{padding:0 10px 8px}
   .hud{font-size:22px}
   .cat,.cat svg{width:76px;height:84px}
   .news-h{font-size:22px}
@@ -539,7 +543,7 @@ $('bell').onclick=()=>{
  clearTimeout(winT);winT=setTimeout(()=>{if(document.activeElement===$('latest'))return;$('win').classList.remove('open');b.setAttribute('aria-expanded','false');$('latest').tabIndex=-1},6000)};
 /* 你點掉的是自家作品的廣告：舞台上方那行字換成那件作品的連結，8 秒後換回來 */
 let offerT=0;
-function offer(P){const h=$('hint');h.innerHTML=`<a href="${esc(P.url)}" target="_blank" rel="noopener">去玩「${esc(P.b)}」→</a>`;
+function offer(P){const h=$('hint');h.innerHTML=`<a href="${esc(P.url)}" target="_blank" rel="noopener">去玩「${esc(P.n)}」→</a>`;
  clearTimeout(offerT);offerT=setTimeout(()=>{h.textContent=t('hint')},8000)}
 /* 點叫號數字:告訴你今天有沒有新作(看作品清單裡最新一件的建立日期) */
 let sayT=0;
@@ -569,26 +573,24 @@ $('qform').addEventListener('submit',e=>{e.preventDefault();
 /* ---------- 打廣告 ---------- */
 const stage=$('stage'),adsEl=$('ads'),cat=$('cat'),fx=$('fx');
 const STAY=9000,EVERY=2800;
-/* k：形式。b、s 是作品名和一句話；畫面上沒有字的形式，也用它們當朗讀文字 */
+/* k：形式。n、ty 是下面那條的名稱和類別；go 是按鈕（沒有就寫 soon）；b、s 是文字視窗裡的字；say 給朗讀用 */
 const AD_POOL=[
- {k:'poster',img:'ring',url:'https://onholdlab.com/ring/',b:'敲',s:'自己畫，自己敲'},
- {k:'film',mov:'firework',url:'https://onholdlab.com/firework/',b:'畫什麼，炸什麼',s:'一條魚形的煙火在天上炸開'},
- {k:'card',c:'white',b:'這裡是廣告區',s:'一張待 9 秒左右，沒人點，貓也會來打掉。同一張大約每 20 秒出現一次'},
- {k:'chat',b:'對方正在輸入',s:'還沒上線'},
- {k:'pic',img:'wish-lamp',url:'https://onholdlab.com/wish-lamp/',b:'許願神燈',s:''},
- {k:'card',c:'orange',b:'Bro 你認真的嗎居然還沒玩我的遊戲',s:''}];
-const adBody={
+ {k:'film sq',mov:'ring',url:'https://onholdlab.com/ring/',n:'敲',ty:'網頁小遊戲',go:'玩 →',say:'畫一顆星星，敲進銀條，彎成戒指'},
+ {k:'film',mov:'firework',url:'https://onholdlab.com/firework/',n:'畫什麼，炸什麼',ty:'網頁小遊戲',go:'玩 →',say:'用手指畫一條魚，天上就炸出那條魚'},
+ {k:'card',c:'white',b:'這裡是廣告區',s:'一張待 9 秒左右，沒人點，貓也會來打掉。同一張每隔十幾秒再出現一次',n:'你的廣告',ty:'放在這裡',go:'問問看 ↓',url:'#q'},
+ {k:'chat',n:'對方正在輸入',ty:'文字遊戲',soon:'即將推出',say:'他打了又刪掉的話，你看得到'},
+ {k:'card',c:'orange',b:'Bro 你認真的嗎居然還沒玩我的遊戲',n:'onholdlab',ty:'全部作品',go:'看 ↓',url:'#works'}];
+const face={
  card:P=>`<b>${esc(P.b)}</b>${P.s?`<small>${esc(P.s)}</small>`:''}`,
- poster:P=>`<span class="art"><img alt=""><b>${esc(P.b)}</b><em>${esc(P.s)}</em></span>`,
- pic:()=>'<span class="art"><img alt=""></span>',
- film:()=>'<span class="art"><video muted loop playsinline></video></span>',
- chat:()=>'<span class="art"><span class="me">你最近好嗎</span><span class="him"></span><span class="st">他正在輸入</span></span>'};
-/* 對話那張：打一句、刪掉、傳另一句，最後才出現作品名（台詞取自作品本身） */
+ film:()=>'<video muted loop playsinline></video>',
+ chat:()=>'<span class="me">你最近好嗎</span><span class="him"></span><span class="st">他正在輸入</span>'};
+const foot=P=>`<span class="foot"><span class="who">${esc(P.n)}<i>${esc(P.ty)}</i></span>${P.go?`<a class="cta" href="${esc(P.url)}"${P.url[0]==='#'?'':' target="_blank" rel="noopener"'} aria-label="${esc(P.n+'：'+P.go.replace(/ .$/,''))}">${esc(P.go)}</a>`:`<span class="soon">${esc(P.soon)}</span>`}</span>`;
+/* 對話那張：打一句、刪掉、傳另一句，台詞取自作品本身 */
 function playChat(el,P){const h=el.querySelector('.him'),st=el.querySelector('.st'),a='我也有東西沒還你',b='還好，老樣子';
- const end=()=>{h.textContent=b;st.textContent=P.b+'｜'+P.s};if(RM){end();return}
+ const end=()=>{h.textContent=b;st.textContent='他還在線上'};if(RM){end();return}
  let n=0;const q=[...a].map((_,i)=>[a.slice(0,i+1),130]).concat([[a,900]],[...a].map((_,i)=>[a.slice(0,a.length-1-i),70]),[['',500]]);
  const go=()=>{if(!el.isConnected)return;if(n>=q.length){end();return}h.textContent=q[n][0];setTimeout(go,q[n++][1])};setTimeout(go,500)}
-let ads=[],queue=[],adSeq=0,count=0;
+let ads=[],queue=[],adSeq=0,count=0,stageW=0,stageH=0;
 let cx=40,cy=0,tx=40,ty=0,mode='idle',busy=null,flip=1,wanderT=0;
 const catSize=()=>({w:cat.offsetWidth,h:cat.offsetHeight});
 function floorY(){return stage.clientHeight-catSize().h-6}
@@ -597,7 +599,7 @@ function slots(){const W=stage.clientWidth,mobile=matchMedia('(max-width:760px)'
  const elements=[...adsEl.children];
  const ah=Math.max(mobile?92:118,...elements.map(e=>e.offsetHeight)),top=mobile?66:74,cols=mobile?2:3,out=[];
  // 廣告依翻譯文字自然長高，兩排保持間距，底部留給貓走動。
- stage.style.height=Math.max(mobile?330:420,top+ah*2+26+catSize().h*.5+12)+'px';
+ if(stageW!==W){stageW=W;stageH=0}stageH=Math.max(stageH,mobile?499:618,top+ah*2+26+catSize().h*.5+12);stage.style.height=stageH+'px'; // 廣告換來換去，舞台只長高不縮回去，下面的內容才不會跳
  const bottom=stage.clientHeight-ah-catSize().h*.5-12;
  for(let r=0;r<2;r++)for(let c=0;c<cols;c++)out.push([c/(cols-1),r?bottom:top]);
  return out}
@@ -607,16 +609,16 @@ function layoutAds(){const sl=slots(),used=new Set();ads.forEach(a=>{
  const floor=floorY();cy=Math.max(0,Math.min(cy,floor));ty=mode==='idle'?floor:Math.max(0,Math.min(ty,floor))}
 function spawn(){if(ads.length>=(matchMedia('(max-width:760px)').matches?3:4))return;
  const used=new Set(ads.map(a=>a.slot)),sl=slots(),free=sl.map((_,i)=>i).filter(i=>!used.has(i));if(!free.length)return;
- const si=free[(Math.random()*free.length)|0],el=document.createElement('button');
- const ai=adSeq++%AD_POOL.length,P=AD_POOL[ai],txt=P.b+(P.s?'，'+P.s:''),bare=P.k!=='card';
- el.type='button';el.className='ad pop '+P.k+(bare?' bare':' '+P.c);
- el.innerHTML=(bare?'':'<span class="bar" aria-hidden="true"><i></i><i></i></span>')+adBody[P.k](P);el.setAttribute('aria-label',t('adAria')+txt);
- if(P.img)el.querySelector('img').src='assets/ads/'+P.img+'.jpg';
- if(P.mov){const v=el.querySelector('video');v.muted=true;v.src='assets/ads/'+P.mov+'.mp4';if(RM)v.currentTime=1.2;else v.play().catch(()=>{})}
+ const si=free[(Math.random()*free.length)|0],el=document.createElement('div');
+ const ai=adSeq++%AD_POOL.length,P=AD_POOL[ai],txt=P.n+'，'+(P.say||P.b);
+ el.className='ad pop '+P.k+(P.c?' '+P.c:'');const kind=P.k.split(' ')[0];
+ el.innerHTML='<span class="bar" aria-hidden="true"><i></i><i></i></span><button type="button" class="face">'+face[kind](P)+'</button>'+foot(P);el.querySelector('.face').setAttribute('aria-label',t('adAria')+txt);
+ if(P.mov){const v=el.querySelector('video');v.muted=true;v.src='assets/ads/'+P.mov+'.mp4';if(RM)v.currentTime=99;else v.play().catch(()=>{})}
  if(P.k==='chat')playChat(el,P);
+ const go=el.querySelector('.cta');if(go&&P.url==='#q')go.addEventListener('click',e=>{e.preventDefault();$('q').focus()});
  adsEl.appendChild(el);
  const a={el,slot:si,born:performance.now(),txt,ai};ads.push(a);layoutAds();
- el.addEventListener('click',()=>{a.by=true;target(a)});}
+ el.querySelector('.face').addEventListener('click',()=>{a.by=true;target(a)});}
 function target(a){if(a.dead||queue.includes(a)||busy===a)return;a.el.classList.add('tgt');queue.push(a)}
 function impact(a){a.dead=true;const r=a.el.getBoundingClientRect(),s=stage.getBoundingClientRect();
  const x=r.left-s.left+r.width/2,y=r.top-s.top+r.height/2;
@@ -627,7 +629,7 @@ function impact(a){a.dead=true;const r=a.el.getBoundingClientRect(),s=stage.getB
   stage.animate([{transform:'translate(0,0)'},{transform:'translate(0,5px)'},{transform:'translate(0,-2px)'},{transform:'none'}],{duration:340})}
  a.el.classList.add('hit');a.el.classList.remove('tgt');
  count++;$('cnt').textContent=count;
- if(a.by&&AD_POOL[a.ai].url)offer(AD_POOL[a.ai]);
+ if(a.by&&AD_POOL[a.ai].mov)offer(AD_POOL[a.ai]);
  setTimeout(()=>toLines(a),RM?0:380)}
 /* 廣告只剩線條：從被打掉的廣告位置沿拋物線飛到右下展示區，落在預設位置（展示區沒有框，所以整段軌跡都要看得到） */
 function toLines(a){
