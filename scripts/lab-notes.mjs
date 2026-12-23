@@ -46,6 +46,10 @@ ${alt}
 <meta property="og:title" content="${esc(title)}｜ONHOLDLAB LAB NOTES">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="https://onholdlab.com${canonical}">
+<meta property="og:image" content="https://onholdlab.com/assets/site/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="/weekly/news.css?v=20261117b">
 <link rel="stylesheet" href="/weekly/editorial.css?v=20261117b">

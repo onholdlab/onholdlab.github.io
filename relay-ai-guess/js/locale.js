@@ -8,7 +8,8 @@
   function valid(code) { return typeof code === 'string' && /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(code); }
   function selected() {
     var saved;
-    try { saved = localStorage.getItem('lang'); } catch (_) {}
+    try { var asked = new URLSearchParams(location.search).get('lang'); if (valid(asked)) return normalize(asked); } catch (_) {}
+    try { saved = localStorage.getItem('lang') || String(localStorage.getItem('ohl_lang') || '').replace(/"/g, ''); } catch (_) {}
     if (valid(saved)) return normalize(saved);
     var browser = String(navigator.language || '').toLowerCase();
     if (/^zh/.test(browser)) return 'zh-Hant';

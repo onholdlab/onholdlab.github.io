@@ -4,18 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>許願神燈：願望失控</title>
-<meta name="description" content="擦一擦神燈，許三個願望。神燈會照字面意思實現——然後出事。">
+<!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="許願神燈：願望失控">
-<meta property="og:description" content="擦一擦神燈，許三個願望。神燈會照字面意思實現——然後出事。">
+<meta property="og:site_name" content="onholdlab">
 <meta property="og:url" content="https://onholdlab.com/wish-lamp/">
-<link rel="canonical" href="https://onholdlab.com/wish-lamp/">
-<meta property="og:image" content="https://onholdlab.com/wish-lamp/og.png">
+<meta property="og:title" content="許願神燈：願望失控">
+<meta property="og:description" content="擦一擦神燈，許三個願望。神燈會照字面意思實現，然後出事。">
+<meta property="og:image" content="https://onholdlab.com/wish-lamp/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="zh_TW">
+<meta property="og:image:alt" content="發光的神燈">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://onholdlab.com/wish-lamp/og.png">
+<meta name="twitter:title" content="許願神燈：願望失控">
+<meta name="twitter:description" content="擦一擦神燈，許三個願望。神燈會照字面意思實現，然後出事。">
+<meta name="twitter:image" content="https://onholdlab.com/wish-lamp/og.jpg">
+<link rel="icon" type="image/png" href="https://onholdlab.com/wish-lamp/icon.png">
+<link rel="apple-touch-icon" href="https://onholdlab.com/wish-lamp/icon.png">
+<!-- /share -->
+<meta name="description" content="擦一擦神燈，許三個願望。神燈會照字面意思實現——然後出事。">
+<link rel="canonical" href="https://onholdlab.com/wish-lamp/">
 <script id="own-domain">if(location.hostname==="onholdlab.github.io"){location.replace("https://onholdlab.com/wish-lamp/"+location.search+location.hash)}</script>
 <style id="inapp-lock">
 /* Threads / IG / FB 內建瀏覽器:不讓整頁跟著手指晃 */
@@ -97,6 +104,27 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <div id="cap"></div>
 <div id="flash"></div>
 <div id="end"><h2 id="eh">你現在住在燈裡。</h2><p id="sum"></p><div id="sh"><a id="shx" target="_blank" rel="noopener">分享到 X</a><a id="sht" target="_blank" rel="noopener">分享到 Threads</a><button id="cp">複製連結</button></div><div id="ac"><button id="re">再許一次</button><button id="gv">🧞 當朋友的燈神（開發中，點擊以許願開啟）</button></div><p id="gvmsg"></p></div>
+<script id="more-key">
+/* 「看別的作品」：玩完之後的去處，所有網頁作品共用。正本 js/more-key.js，頁面整段照抄（規格：tests/covers.*）。
+   用法：OhlMore(LK) 跟語言鍵同一個時機，LK.end() 出現、LK.again() 收起；沒有語言鍵的頁面用 const M = OhlMore(); M.show(true／false)。
+   放右下角（語言鍵在左下角）；被嵌在別人網站裡時不出現，那些平台不准放外連。 */
+function OhlMore(LK) {
+  var WORD = { zh: '看別的作品', en: 'More like this', ja: 'ほかの作品', ko: '다른 작품', es: 'Más así', de: 'Mehr davon', fr: 'D’autres' };
+  var a = document.createElement('a'), css = document.createElement('style'), api = { show: show };
+  if (window.top !== window) return api;
+  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
+    + '#more.off{opacity:0;pointer-events:none;visibility:hidden}#more:focus-visible{outline:none;color:#ffb84d;opacity:1}@media(prefers-reduced-motion:reduce){#more{transition:none}}';
+  document.head.append(css);
+  a.id = 'more'; a.className = 'off';
+  function word() { var l = document.documentElement.lang.slice(0, 2); if (!WORD[l]) l = 'en'; a.textContent = WORD[l]; a.href = 'https://onholdlab.com/?lang=' + l + '#works'; }
+  function show(v) { a.classList.toggle('off', v === false); }
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { a.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  new MutationObserver(word).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  word(); document.body.append(a);
+  if (LK) { var end = LK.end, again = LK.again; LK.end = function (v) { end(v); show(v !== false); }; LK.again = function (on) { again(on); show(false); }; }
+  return api;
+}
+</script>
 <script>
 const EN={
 '金幣如雨落下。你很滿意。':'Gold coins rain from the sky. You are delighted.',
@@ -241,7 +269,7 @@ const EN={
 '🧞 當朋友的燈神（開發中，點擊以許願開啟）':'🧞 Be a friend\'s genie (in development, tap to make a wish)',
 };
 
-let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q=='en'||q=='zh')return q;const v=localStorage.getItem('wl_lang');if(v=='en'||v=='zh')return v}catch(e){}return(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en'})();
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q=='en'||q=='zh')return q;const v=localStorage.getItem('wl_lang')||(localStorage.getItem('ohl_lang')||'').replace(/"/g,'').slice(0,2);if(v=='en'||v=='zh')return v}catch(e){}return(navigator.language||'').toLowerCase().startsWith('zh')?'zh':'en'})();
 const LT=s=>LANG==='en'&&EN[s]!=null?EN[s]:s;
 const API='https://ohl-api.onholdlab.workers.dev';/* 填入 Worker 網址（例如 https://ohl-api.onholdlab.workers.dev）；空字串＝跳過所有計數功能 */
 const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a);
@@ -572,7 +600,7 @@ function final(){state='final';const peakP=Math.round(Math.min(1,peak)*100),scor
  $('gvmsg').textContent='';/* 玩完：每台裝置只算一次，和許願同單位，比例才有意義 */(()=>{let f=0;try{f=localStorage.getItem('wl_finished')}catch(e){}if(!f)evPost('finish').then(()=>{try{localStorage.setItem('wl_finished','1')}catch(e){}}).catch(()=>{})})();$('end').classList.add('on')}
 function restart(){darkT=0;dark=0;P=[];rings=[];picks=[];round=0;chaos=0;hue=0;rub=0;inv=false;frozen=false;ts=1;fil();state='rub';$('end').classList.remove('on');$('genie').className='';
  pops=0;peak=0;rubSec=0;rub0=0;hud();say('按住神燈，來回擦拭。')}
-$('re').onclick=restart;
+$('re').onclick=restart;document.documentElement.style.setProperty('--lang-ink','#fff');const MORE=OhlMore();new MutationObserver(()=>MORE.show($('end').classList.contains('on'))).observe($('end'),{attributes:true,attributeFilter:['class']});
 $('snd').textContent=mute?'🔇':'🔊';$('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊';try{localStorage.setItem('gl_mute',mute?'1':'0')}catch(e){}if(!mute)SFX.pop()};
 const SHARE=document.querySelector('link[rel="canonical"]').href;
 let SHARE_MSG='';

@@ -4,16 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>講到哪，指到哪 · Point while you talk</title>
-<meta name="claude:search" content="A slide rehearsal tool that links each sentence of your script to a spot on the slide, moves the light there as you speak, adds a distracting audience, and marks where you got stuck. Everything stays in the browser.">
-<meta name="robots" content="noindex">
-<meta name="description" content="上台前練簡報：每一句話要看投影片的哪裡，它會帶著你走。 Rehearse a talk: every sentence points at its spot on the slide.">
-<meta name="theme-color" content="#f6f3ec">
+<!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="onholdlab">
 <meta property="og:url" content="https://onholdlab.com/rehearse/">
 <meta property="og:title" content="講到哪，指到哪 · Point while you talk">
 <meta property="og:description" content="上台前練簡報：每一句話要看投影片的哪裡，它會帶著你走。 Rehearse a talk: every sentence points at its spot on the slide.">
 <meta property="og:image" content="https://onholdlab.com/rehearse/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="聚光燈照在正要推杯子的貓手上">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="講到哪，指到哪 · Point while you talk">
+<meta name="twitter:description" content="上台前練簡報：每一句話要看投影片的哪裡，它會帶著你走。 Rehearse a talk: every sentence points at its spot on the slide.">
+<meta name="twitter:image" content="https://onholdlab.com/rehearse/og.jpg">
+<link rel="icon" type="image/png" href="https://onholdlab.com/rehearse/icon.png">
+<link rel="apple-touch-icon" href="https://onholdlab.com/rehearse/icon.png">
+<!-- /share -->
+<meta name="claude:search" content="A slide rehearsal tool that links each sentence of your script to a spot on the slide, moves the light there as you speak, adds a distracting audience, and marks where you got stuck. Everything stays in the browser.">
+<meta name="robots" content="noindex">
+<meta name="description" content="上台前練簡報：每一句話要看投影片的哪裡，它會帶著你走。 Rehearse a talk: every sentence points at its spot on the slide.">
+<meta name="theme-color" content="#f6f3ec">
 <style id="inapp-lock">
 /* Threads / IG / FB 內建瀏覽器:不讓整頁跟著手指晃 */
 html,body{overflow:hidden;overscroll-behavior:none}
@@ -129,8 +140,29 @@ function OhlLang(list, opt) {
   return api;
 }
 </script>
+<script id="more-key">
+/* 「看別的作品」：玩完之後的去處，所有網頁作品共用。正本 js/more-key.js，頁面整段照抄（規格：tests/covers.*）。
+   用法：OhlMore(LK) 跟語言鍵同一個時機，LK.end() 出現、LK.again() 收起；沒有語言鍵的頁面用 const M = OhlMore(); M.show(true／false)。
+   放右下角（語言鍵在左下角）；被嵌在別人網站裡時不出現，那些平台不准放外連。 */
+function OhlMore(LK) {
+  var WORD = { zh: '看別的作品', en: 'More like this', ja: 'ほかの作品', ko: '다른 작품', es: 'Más así', de: 'Mehr davon', fr: 'D’autres' };
+  var a = document.createElement('a'), css = document.createElement('style'), api = { show: show };
+  if (window.top !== window) return api;
+  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
+    + '#more.off{opacity:0;pointer-events:none;visibility:hidden}#more:focus-visible{outline:none;color:#ffb84d;opacity:1}@media(prefers-reduced-motion:reduce){#more{transition:none}}';
+  document.head.append(css);
+  a.id = 'more'; a.className = 'off';
+  function word() { var l = document.documentElement.lang.slice(0, 2); if (!WORD[l]) l = 'en'; a.textContent = WORD[l]; a.href = 'https://onholdlab.com/?lang=' + l + '#works'; }
+  function show(v) { a.classList.toggle('off', v === false); }
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { a.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  new MutationObserver(word).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  word(); document.body.append(a);
+  if (LK) { var end = LK.end, again = LK.again; LK.end = function (v) { end(v); show(v !== false); }; LK.again = function (on) { again(on); show(false); }; }
+  return api;
+}
+</script>
 <script>
-const LK=OhlLang(['zh','en'],{stay:true});let lang=LK.lang,zh=lang==='zh';
+const LK=OhlLang(['zh','en'],{stay:true});OhlMore(LK);let lang=LK.lang,zh=lang==='zh';
 const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
@@ -183,13 +215,13 @@ $('#fi').onchange=async e=>{const fs=[...e.target.files].sort((a,b)=>a.name.loca
 // 練習
 let prac=null,aud=false,rec=null,heard='';const fmt=ms=>{const s=Math.round(ms/1000);return(s/60|0)+':'+String(s%60).padStart(2,'0')};
 function light(){const q=prac&&prac.L[prac.k],l=$('#lt');if(!q||!q.q.p){l.classList.remove('on');return}[l.style.left,l.style.top]=pos(q.q.p);l.classList.add('on')}
-function start(){if(!$('#tx').hidden)edit();const L=[];deck.forEach((d,a)=>d.s.forEach(q=>{q.d=0;L.push({a,q})}));if(!L.length)return;audio();prac={L,k:Math.max(0,L.findIndex(x=>x.a===i)),t0:performance.now(),t:performance.now(),ev:performance.now()+5000};prac.k=0;$('#re').hidden=true;$('#ls').hidden=false;pins();$('#hold').append($('#im'));$('#pr').classList.add('on');cue();au(()=>T.tap)}
+function start(){if(!$('#tx').hidden)edit();const L=[];deck.forEach((d,a)=>d.s.forEach(q=>{q.d=0;L.push({a,q})}));if(!L.length)return;audio();prac={L,k:Math.max(0,L.findIndex(x=>x.a===i)),t0:performance.now(),t:performance.now(),ev:performance.now()+5000};prac.k=0;LK.again();$('#re').hidden=true;$('#ls').hidden=false;pins();$('#hold').append($('#im'));$('#pr').classList.add('on');cue();au(()=>T.tap)}
 function cue(){const x=prac.L[prac.k];if($('#im img').getAttribute('src')!==deck[x.a].img)$('#im img').src=deck[x.a].img;$('#now').textContent=x.q.t;const n=prac.L[prac.k+1];$('#nx').textContent=n?n.q.t:'';heard='';light();prac.t=performance.now()}
 function step(k){const n=performance.now();prac.L[prac.k].q.d+=n-prac.t;prac.k+=k;if(prac.k<0)prac.k=0;if(prac.k>=prac.L.length)return fin();cue()}
 function stopMic(){if(rec){const r=rec;rec=null;try{r.stop()}catch(e){}}$('#mic').textContent=T.mic[0]}
-function fin(){const p=prac;if(!p)return;const tot=performance.now()-p.t0;stopMic();prac=null;const D=p.L.filter(x=>x.q.d>300).map(x=>({x,r:x.q.d/Math.max(4,x.q.t.length)})),md=D.map(d=>d.r).sort((a,b)=>a-b)[D.length>>1]||0,S=D.filter(d=>d.r>md*1.15).sort((a,b)=>b.r-a.r).slice(0,3);res={L:p.L,S,tot,was:lastT};lastT=tot;$('#pr').classList.remove('on');$('#lt').classList.remove('on');$('#sl').prepend($('#im'));$('#ls').hidden=true;$('#re').hidden=false;$('#st').textContent=T.again;report();i=S.length?S[0].x.a:0;draw();heat();scrollTo(0,0)}
+function fin(){const p=prac;if(!p)return;const tot=performance.now()-p.t0;stopMic();prac=null;const D=p.L.filter(x=>x.q.d>300).map(x=>({x,r:x.q.d/Math.max(4,x.q.t.length)})),md=D.map(d=>d.r).sort((a,b)=>a-b)[D.length>>1]||0,S=D.filter(d=>d.r>md*1.15).sort((a,b)=>b.r-a.r).slice(0,3);res={L:p.L,S,tot,was:lastT};lastT=tot;$('#pr').classList.remove('on');$('#lt').classList.remove('on');$('#sl').prepend($('#im'));$('#ls').hidden=true;$('#re').hidden=false;LK.end();$('#st').textContent=T.again;report();i=S.length?S[0].x.a:0;draw();heat();scrollTo(0,0)}
 let res=null;function report(){const p=res,r=$('#re');r.innerHTML='';const add=(t,s,sp)=>{const e=document.createElement(t);if(sp){const b=document.createElement('span');b.textContent=sp;e.append(b)}e.append(s);r.append(e);return e};add('h2',T.res);add('p',T.tot(fmt(p.tot),p.was?fmt(p.was):''));
- const S=p.S;add('h2',T.slow);if(!S.length)add('p',T.skip);S.forEach(d=>{const e=add('p',d.x.q.t,(d.x.q.d/1000).toFixed(1)+(zh?' 秒':' s'));e.style.cursor='pointer';e.onclick=()=>{i=d.x.a;draw();heat();scrollTo(0,0)}});add('p',T.dots).className='sm';const b=document.createElement('button');b.type='button';b.textContent=T.back;b.onclick=()=>{r.hidden=true;$('#ls').hidden=false;$('#st').textContent=T.st;draw()};r.append(b)}
+ const S=p.S;add('h2',T.slow);if(!S.length)add('p',T.skip);S.forEach(d=>{const e=add('p',d.x.q.t,(d.x.q.d/1000).toFixed(1)+(zh?' 秒':' s'));e.style.cursor='pointer';e.onclick=()=>{i=d.x.a;draw();heat();scrollTo(0,0)}});add('p',T.dots).className='sm';const b=document.createElement('button');b.type='button';b.textContent=T.back;b.onclick=()=>{LK.again();r.hidden=true;$('#ls').hidden=false;$('#st').textContent=T.st;draw()};r.append(b)}
 function heat(){document.querySelectorAll('#im .pin,#im .ht').forEach(e=>e.remove());const all=deck.flatMap(d=>d.s).map(q=>q.d),m=Math.max(1,...all);deck[i].s.forEach(q=>{if(!q.p||!q.d)return;const e=document.createElement('div');e.className='ht';[e.style.left,e.style.top]=pos(q.p);const s=4+24*Math.sqrt(q.d/m);e.style.width=s+'%';e.style.aspectRatio='1';e.style.opacity=.35+.55*q.d/m;$('#im').append(e)})}
 $('#st').onclick=start;$('#qt').onclick=e=>{e.stopPropagation();prac.L[prac.k].q.d+=performance.now()-prac.t;fin()};
 $('#pr').addEventListener('click',e=>{if(e.target.closest('button')||!prac)return;step(e.clientX<innerWidth*.25?-1:1)});
