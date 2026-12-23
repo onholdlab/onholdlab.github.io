@@ -1,10 +1,9 @@
-// 規格（2026-12-23）：網頁作品的語言鍵。
-// 1. 開場不多一個畫面；鍵在右上角，手指按得到（至少 44px）。
-// 2. 手一碰畫面就讓開；手停下來，鍵就回來。第一下點在中間的人也換得到語言。
-// 3. 換語言不重新載入，做到一半的東西留著，畫面上已經出現的字一起換。
-// 4. 網址、瀏覽器、時區對不起來的時候，鍵旁邊直接寫出另一個語言，點一下就換。
-// 5. 親手選過的語言全站通用，也比貼文連結的語言優先。
-// 6. 作品自己在演的時候（煙火在炸、全螢幕的一幕），鍵不出現。
+// 規格（2026-12-23，使用者看過第一版後定的）：網頁作品的語言鍵。
+// 1. 開場不多一個畫面；鍵在左下角，只有一個圖示，手指按得到（至少 44px）。
+// 2. 短作品（戒指、煙火）：開頭出現一下，沒點、去碰畫面就消失，玩的時候不再冒出來。
+// 3. 短作品一局結束、有分享的那個畫面，鍵再出現，而且在那個畫面上不閃。重來又沒點過，之後就不再出現；點過就再輪一次。
+// 4. 換語言不重新載入，做到一半的東西留著，畫面上已經出現的字一起換。
+// 5. 親手選過的語言全站通用，也比貼文連結的語言優先；這頁沒有那個語言時，不洗掉原本的選擇。
 const { test, expect } = require('@playwright/test');
 const phone = { width: 390, height: 844 };
 test.use({ viewport: phone, hasTouch: true, isMobile: true });
@@ -17,124 +16,135 @@ async function open(page, path) {
   await page.evaluate(() => { window.__same = 1; });
   return errors;
 }
-const key = page => page.locator('#lg button').first();
-const shown = (page, timeout = 6000) => expect(page.locator('#lg')).not.toHaveClass(/off/, { timeout });
-const url = p => p === 'ring' ? '/ring/?dpr=.5&' : `/${p}/?`;
-// 等到作品可以玩、第一句說明出現；不能算圖的機器回傳 false
-async function ready(page, p) {
-  if (p === 'ring') {
-    await page.waitForFunction(() => window.__ring, null, { timeout: 40000 });
-    if (!await page.evaluate(() => window.__ring.ok)) return false;
-    await page.waitForFunction(() => window.__ring.S.mode === 'draw' && document.querySelector('#hint.on'), null, { timeout: 60000 });
-  }
-  if (p === 'typing') await page.waitForFunction(() => phase === 'type' && dots.length, null, { timeout: 40000 });
-  await shown(page);
+const key = page => page.locator('#lg button.k');
+const shown = (page, timeout = 8000) => expect(page.locator('#lg')).not.toHaveClass(/off/, { timeout });
+const gone = page => expect(page.locator('#lg')).toHaveClass('off');
+// 記下鍵出現、消失幾次
+const watch = page => page.evaluate(() => { window.__flips = 0; let was = document.querySelector('#lg').className; new MutationObserver(() => { const c = document.querySelector('#lg').className; if (c !== was) { was = c; window.__flips++; } }).observe(document.querySelector('#lg'), { attributes: true, attributeFilter: ['class'] }); });
+const draw = async page => { await page.mouse.move(120, 300); await page.mouse.down(); await page.mouse.move(260, 420, { steps: 8 }); await page.mouse.up(); };
+// 等到戒指可以畫；不能算圖的機器回傳 false
+async function ring(page) {
+  await page.waitForFunction(() => window.__ring, null, { timeout: 40000 });
+  if (!await page.evaluate(() => window.__ring.ok)) return false;
+  await page.waitForFunction(() => window.__ring.S.mode === 'draw' && document.querySelector('#hint.on'), null, { timeout: 60000 });
   return true;
 }
+const bend = page => page.evaluate(() => { for (let i = 0; i < 7; i++) __ring.hit(-.2 + i * .09, (i % 3 - 1) * .3, .6); __ring.finish(); });
 
-for (const p of ['ring', 'firework', 'typing']) {
-  test(`${p}：第一下點在中間，手停下來之後語言鍵還在、按得到`, async ({ page }) => {
-    test.setTimeout(120000);
-    const errors = await open(page, url(p) + 'lang=en');
-    test.skip(!await ready(page, p), '這台機器不能算圖');
-    await page.mouse.move(195, 422); await page.mouse.down();
-    await expect(page.locator('#lg')).toHaveClass('off');
-    await page.mouse.up();
-    await shown(page);
-    const b = await key(page).boundingBox();
-    expect(b.width).toBeGreaterThanOrEqual(44); expect(b.height).toBeGreaterThanOrEqual(44);
-    expect(b.x + b.width).toBeLessThanOrEqual(phone.width); expect(b.y).toBeGreaterThanOrEqual(0);
-    expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#lg'), [b.x + b.width / 2, b.y + b.height / 2])).toBe(true);
-    expect(errors).toEqual([]);
-  });
-}
-
-test('畫什麼，炸什麼：畫到一半換語言，畫還在，字換了，沒有重新載入', async ({ page }) => {
-  const errors = await open(page, '/firework/?lang=en');
-  await page.mouse.move(120, 300); await page.mouse.down(); await page.mouse.move(260, 420, { steps: 8 }); await page.mouse.up();
-  await expect(page.locator('#go')).toHaveText('Launch');
+test('開頭：鍵在左下角、按得到、只有圖示，沒有多寫別的語言', async ({ page }) => {
+  await open(page, '/firework/en/');
+  await expect(page.locator('#m')).toContainText('Draw');
   await shown(page);
-  await key(page).click(); await page.click('#lg button:has-text("日本語")');
-  await expect(page.locator('#go')).toHaveText('打ち上げ');
-  await expect(page.locator('#re')).toHaveText('描き直す');
-  expect(await page.evaluate(() => [window.__same, cur.length, document.documentElement.lang, location.search])).toEqual([1, 1, 'ja', '']);
+  await expect(page.locator('#lg button')).toHaveCount(1);
+  await expect(page.locator('#lg')).toHaveText('');
+  const b = await key(page).boundingBox();
+  expect(b.width).toBeGreaterThanOrEqual(44); expect(b.height).toBeGreaterThanOrEqual(44);
+  expect(b.x).toBeLessThan(30); expect(phone.height - b.y - b.height).toBeLessThan(30);
+  expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('#lg'), [b.x + b.width / 2, b.y + b.height / 2])).toBe(true);
+});
+
+test('畫什麼，炸什麼：開頭一次、結束一次，重來沒點過就不再出現', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = await open(page, '/firework/?lang=en');
+  await watch(page);
+  await draw(page); await gone(page);
+  await page.waitForTimeout(2500); await gone(page);
+  await page.click('#go');
+  await page.waitForTimeout(2000); await gone(page);
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 8000 });
+  await shown(page);
+  await page.click('#re'); await gone(page);
+  await draw(page); await page.click('#go');
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 8000 });
+  await page.waitForTimeout(1000); await gone(page);
+  expect(await page.evaluate(() => window.__flips)).toBe(3);
   expect(errors).toEqual([]);
 });
 
-test('畫什麼，炸什麼：煙火在炸、畫面上沒有字的時候，語言鍵不出現', async ({ page }) => {
+test('畫什麼，炸什麼：結束畫面點過語言，下一局結束還會再出現一次', async ({ page }) => {
+  test.setTimeout(120000);
   await open(page, '/firework/?lang=en');
-  await page.mouse.move(120, 300); await page.mouse.down(); await page.mouse.move(260, 420, { steps: 8 }); await page.mouse.up();
-  await page.click('#go');
-  await page.waitForTimeout(2300);
-  await expect(page.locator('#lg')).toHaveClass('off');
-  await expect(page.locator('#u.on')).toBeVisible({ timeout: 6000 });
+  await draw(page); await page.click('#go');
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 8000 });
+  await key(page).click(); await page.click('#lg button:has-text("日本語")');
+  await expect(page.locator('#re')).toHaveText('もう一発');
+  await shown(page);
+  await page.click('#re'); await gone(page);
+  await draw(page); await page.click('#go');
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 8000 });
   await shown(page);
 });
 
-test('敲：敲到一半換語言，敲痕還在，說明換了', async ({ page }) => {
+test('畫什麼，炸什麼：朋友傳來的煙火看完，還沒碰畫面，鍵一直都在', async ({ page }) => {
+  await open(page, '/firework/?lang=en');
+  await draw(page); await page.click('#go');
+  await expect.poll(() => page.evaluate(() => location.hash.length)).toBeGreaterThan(5);
+  const hash = await page.evaluate(() => location.hash);
+  await page.goto('about:blank'); await page.goto('/firework/?lang=en' + hash);
+  await watch(page);
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 12000 });
+  await shown(page);
+  expect(await page.evaluate(() => window.__flips)).toBe(0);
+});
+
+test('畫什麼，炸什麼：看完朋友的，畫自己的時候讓開，自己那局結束再出現', async ({ page }) => {
+  test.setTimeout(60000);
+  await open(page, '/firework/?lang=en#0099_9900');
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 12000 });
+  await draw(page); await gone(page);
+  await page.click('#go');
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 8000 });
+  await shown(page);
+});
+
+test('敲：敲的時候不冒出來，彎成戒指後出現，轉戒指時不閃，重來就不再出現', async ({ page }) => {
+  test.setTimeout(150000);
+  const errors = await open(page, '/ring/?dpr=.5&lang=en');
+  test.skip(!await ring(page), '這台機器不能算圖');
+  await shown(page);
+  await draw(page); await gone(page);
+  await page.click('#use');
+  await expect(page.locator('#hint.on')).toHaveText('Tap to stamp it', { timeout: 20000 });
+  await gone(page);
+  await bend(page);
+  await expect(page.locator('#again.on')).toBeVisible({ timeout: 60000 });
+  await shown(page);
+  await watch(page);
+  for (let i = 0; i < 2; i++) { await page.mouse.move(120, 400); await page.mouse.down(); await page.mouse.move(260, 400, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(900); }
+  await shown(page);
+  expect(await page.evaluate(() => window.__flips)).toBe(0);
+  await page.click('#again'); await gone(page);
+  await draw(page); await page.click('#use'); await page.waitForFunction(() => __ring.S.mode === 'flat', null, { timeout: 20000 });
+  await bend(page);
+  await expect(page.locator('#again.on')).toBeVisible({ timeout: 60000 });
+  await gone(page);
+  expect(errors).toEqual([]);
+});
+
+test('敲：結束畫面換語言，戒指還在，字換了，沒有重新載入', async ({ page }) => {
   test.setTimeout(120000);
   const errors = await open(page, '/ring/?dpr=.5&lang=en');
-  test.skip(!await ready(page, 'ring'), '這台機器不能算圖');
-  await page.mouse.move(195, 300); await page.mouse.down(); await page.mouse.move(210, 340, { steps: 4 }); await page.mouse.up();
-  await page.click('#use');
-  await expect(page.locator('#hint')).toHaveText('Tap to stamp it', { timeout: 20000 });
-  const before = await page.evaluate(() => [__ring.S.mine, __ring.sum()]);
-  await shown(page);
+  test.skip(!await ring(page), '這台機器不能算圖');
+  await draw(page); await page.click('#use'); await page.waitForFunction(() => __ring.S.mode === 'flat', null, { timeout: 20000 });
+  await bend(page);
+  await expect(page.locator('#send.on')).toHaveText('Send it', { timeout: 60000 });
+  const before = await page.evaluate(() => [__ring.S.mine, __ring.S.mode, __ring.sum()]);
   await key(page).click(); await page.click('#lg button:has-text("Français")');
-  await expect(page.locator('#hint')).toHaveText('Touche pour frapper');
-  expect(await page.evaluate(() => [__ring.S.mine, __ring.sum()])).toEqual(before);
-  expect(await page.evaluate(() => [window.__same, document.title])).toEqual([1, 'Ta marque']);
+  await expect(page.locator('#send')).toHaveText('Envoyer');
+  await expect(page.locator('#hint')).toHaveText('Fais-la tourner');
+  expect(await page.evaluate(() => [__ring.S.mine, __ring.S.mode, __ring.sum()])).toEqual(before);
+  expect(await page.evaluate(() => [window.__same, document.title, document.documentElement.lang])).toEqual([1, 'Ta marque', 'fr']);
   expect(errors).toEqual([]);
 });
 
-test('對方正在輸入：故事走到一半換語言，看過的句子還算數，畫面上的對話一起換', async ({ page }) => {
-  test.setTimeout(120000);
-  const errors = await open(page, '/typing/?lang=en');
-  await ready(page, 'typing');
-  await page.evaluate(() => { document.activeElement?.blur?.(); });
-  await page.keyboard.press(' ');
-  await page.waitForFunction(() => got.length === 1 && !fly.length, null, { timeout: 40000 });
-  await page.evaluate(() => { tt = 99; });
-  await expect(page.locator('#say.on button').first()).toBeVisible({ timeout: 20000 });
-  const was = await page.evaluate(() => ({ round, got: got.map(q => q.g), log: document.querySelector('#log').innerText }));
-  expect(was.log).toContain('im moving away tomorrow'); expect(was.log).toContain('_');
+test('開頭點了語言：說明換了，鍵留到碰畫面為止', async ({ page }) => {
+  await open(page, '/firework/?lang=en');
+  await key(page).click(); await page.click('#lg button:has-text("日本語")');
+  await expect(page.locator('#m')).toContainText('指で');
+  expect(await page.evaluate(() => [window.__same, document.documentElement.lang, location.search])).toEqual([1, 'ja', '']);
   await shown(page);
-  await key(page).click();
-  const now = await page.evaluate(() => ({ round, got: got.map(q => q.g), log: document.querySelector('#log').innerText, say: document.querySelector('#say').innerText }));
-  expect([now.round, now.got]).toEqual([was.round, was.got]);
-  expect(now.log).toContain('我明天要搬走了'); expect(now.log).toContain('＿');
-  expect(now.log + now.say).not.toMatch(/[a-z]{3}/);
-  await page.locator('#say button').first().click();
-  await expect(page.locator('#log')).toContainText('對，早上的車');
-  expect(await page.evaluate(() => window.__same)).toBe(1);
-  expect(errors).toEqual([]);
-});
-
-test.describe('瀏覽器是日文', () => {
-  test.use({ locale: 'ja-JP' });
-  test('點英文貼文的連結進來：頁面照貼文是英文，鍵旁邊寫著日本語，點一下就換', async ({ page }) => {
-    await open(page, '/firework/en/');
-    await expect(page.locator('#m')).toContainText('Draw');
-    await page.click('#lg button:has-text("日本語")');
-    await expect(page.locator('#m')).toContainText('指で');
-    await expect(page.locator('#lg button')).toHaveCount(1);
-  });
-  test('語言本來就對：只有圖示，沒有多的字', async ({ page }) => {
-    await open(page, '/firework/');
-    await expect(page.locator('#m')).toContainText('指で');
-    await expect(page.locator('#lg button')).toHaveCount(1);
-    await expect(page.locator('#lg')).toHaveText('');
-  });
-});
-
-test.describe('手機是英文、人在台灣', () => {
-  test.use({ locale: 'en-US', timezoneId: 'Asia/Taipei' });
-  test('頁面照手機開英文，鍵旁邊寫著中文，點一下就換', async ({ page }) => {
-    await open(page, '/firework/');
-    await expect(page.locator('#m')).toContainText('Draw');
-    await page.click('#lg button:has-text("中文")');
-    await expect(page.locator('#m')).toContainText('用手指畫');
-  });
+  await draw(page); await gone(page);
+  await expect(page.locator('#go')).toHaveText('打ち上げ');
 });
 
 test('選過一次全站通用：首頁選的，作品照用；作品選的，比貼文連結優先', async ({ page }) => {
@@ -148,95 +158,56 @@ test('選過一次全站通用：首頁選的，作品照用；作品選的，�
   await expect(page.locator('#m')).toContainText('Finger');
 });
 
-test('清單打開時點旁邊會關掉，那一下不會畫到畫面上', async ({ page }) => {
-  await open(page, '/firework/?lang=en');
-  await key(page).click();
-  await expect(page.locator('#lg button:has-text("Español")')).toBeVisible();
-  await page.mouse.click(120, 600);
-  await expect(page.locator('#lg button:has-text("Español")')).toHaveCount(0);
-  expect(await page.evaluate(() => cur.length)).toBe(0);
-});
-
-// 鍵和旁邊的字不能疊在一起：每種語言、最窄的手機、鍵旁邊還多寫一個語言的時候最擠
-for (const [p, langs] of [['firework', ['zh', 'en', 'ja', 'ko', 'es', 'de', 'fr']], ['typing', ['zh', 'en']]])
-  test(`${p}：鍵不會壓到說明文字`, async ({ page }) => {
-    test.setTimeout(120000);
-    for (const width of [320, 390]) for (const lang of langs) {
-      await page.setViewportSize({ width, height: 640 });
-      await page.goto(`/${p}/?lang=${lang}`);
-      await ready(page, p);
-      const hit = await page.evaluate(() => {
-        const box = [...document.querySelectorAll('#lg button')].map(b => b.getBoundingClientRect()), out = [];
-        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        while (walk.nextNode()) {
-          const n = walk.currentNode; if (!n.data.trim() || n.parentElement.closest('#lg,script,style')) continue;
-          const r = document.createRange(); r.selectNodeContents(n);
-          for (const a of r.getClientRects()) if (a.width && box.some(b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)) out.push(n.data);
-        }
-        return out;
-      });
-      expect(hit, `${lang} @${width}px`).toEqual([]);
-    }
-  });
-
-test('敲：照提示敲了一下就停手，語言鍵會回來', async ({ page }) => {
-  test.setTimeout(120000);
-  await open(page, '/ring/?dpr=.5&lang=en');
-  test.skip(!await ready(page, 'ring'), '這台機器不能算圖');
-  await page.mouse.move(195, 300); await page.mouse.down(); await page.mouse.move(210, 340, { steps: 4 }); await page.mouse.up();
-  await page.click('#use');
-  await expect(page.locator('#hint.on')).toHaveText('Tap to stamp it', { timeout: 20000 });
-  await page.mouse.click(195, 520);
-  await page.waitForFunction(() => __ring.S.mine === 2, null, { timeout: 10000 });
-  await shown(page);
-});
-
-test('對方正在輸入：訊息還在一句一句出來的時候就換語言，後面的也是新語言', async ({ page }) => {
-  await open(page, '/typing/?lang=en');
-  await expect(page.locator('#log .m')).toHaveCount(1, { timeout: 10000 });
-  await key(page).click();
-  await expect(page.locator('#log .m')).toHaveCount(2, { timeout: 10000 });
-  await expect(page.locator('#log')).toHaveText(/在嗎\s*我明天要搬走了/);
-});
-
-test('這頁沒有他選過的語言：在這頁換語言，不會洗掉他在別頁的選擇', async ({ page }) => {
-  await open(page, '/firework/?lang=en');
-  await key(page).click(); await page.click('#lg button:has-text("日本語")');
-  await page.goto('/typing/');
-  const was = await page.evaluate(() => document.documentElement.lang);
-  await key(page).click();
-  await expect(page.locator('html')).not.toHaveAttribute('lang', was);
-  const now = await page.evaluate(() => document.documentElement.lang);
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('lang', now);
-  await page.goto('/firework/');
-  await expect(page.locator('#m')).toContainText('指で');
-});
-
 test('從貼文連結看十字路口，不算親手選過語言', async ({ page }) => {
   await open(page, '/crossroad/?lang=en');
   expect(await page.evaluate(() => localStorage.getItem('ohl_lang'))).toBe(null);
 });
 
-test('用手指點旁邊關掉清單，不會按到底下的按鈕', async ({ page }) => {
+test('清單打開時點旁邊會關掉，那一下不會畫到畫面上、也不會按到底下的按鈕', async ({ page }) => {
+  test.setTimeout(60000);
   await open(page, '/firework/?lang=en');
-  await page.mouse.move(120, 300); await page.mouse.down(); await page.mouse.move(260, 420, { steps: 8 }); await page.mouse.up();
+  await key(page).click();
+  await expect(page.locator('#lg button:has-text("Español")')).toBeVisible();
+  await page.touchscreen.tap(300, 200);
+  await expect(page.locator('#lg .l')).toHaveCount(0);
+  expect(await page.evaluate(() => cur.length)).toBe(0);
+  await draw(page); await page.click('#go');
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 8000 });
   const b = await page.locator('#re').boundingBox();
-  await shown(page); await key(page).click();
+  await key(page).click();
   await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
   await expect(page.locator('#lg .l')).toHaveCount(0);
   await page.waitForTimeout(400);
-  expect(await page.evaluate(() => cur.length)).toBe(1);
+  expect(await page.evaluate(() => mode)).toBe('idle');
 });
 
-test.describe('瀏覽器設了兩種語言', () => {
-  test('第二個語言是他看得懂的，寫在鍵旁邊；大家都有的英文不算', async ({ page }) => {
-    const set = l => page.addInitScript(l => Object.defineProperty(navigator, 'languages', { configurable: true, get: () => l }), l);
-    await set(['ja-JP', 'zh-TW']);
-    await open(page, '/firework/');
-    await expect(page.locator('#lg button:has-text("中文")')).toBeVisible();
-    await set(['zh-TW', 'zh', 'en-US', 'en']);
-    await page.goto('/firework/');
-    await expect(page.locator('#lg button')).toHaveCount(1);
+// 結束畫面的按鈕一排，鍵在左下角：每種語言、窄手機都不能疊到
+test('鍵不會壓到說明文字和按鈕', async ({ page }) => {
+  test.setTimeout(180000);
+  const hit = () => page.evaluate(() => {
+    const k = document.querySelector('#lg svg').getBoundingClientRect(), out = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const n = walk.currentNode, e = n.parentElement; if (!n.data.trim() || e.closest('#lg,script,style') || !e.checkVisibility()) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const a of r.getClientRects()) if (a.width && a.left < k.right && a.right > k.left && a.top < k.bottom && a.bottom > k.top) out.push(n.data);
+    }
+    return out;
   });
+  for (const width of [320, 390]) for (const lang of ['zh', 'en', 'ja', 'ko', 'es', 'de', 'fr']) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto('about:blank'); await page.goto(`/firework/?lang=${lang}`);
+    expect(await hit(), `煙火開頭 ${lang} @${width}`).toEqual([]);
+    await page.evaluate(() => { $('#re').textContent = T.more; ui('re', 'snd', 'all'); });
+    expect(await hit(), `煙火結束 ${lang} @${width}`).toEqual([]);
+  }
+  await page.goto('/ring/?dpr=.5&lang=en');
+  if (!await ring(page)) return;
+  for (const width of [320, 390]) for (const lang of ['中文', 'English', '日本語', '한국어', 'Español', 'Deutsch', 'Français']) {
+    await page.setViewportSize({ width, height: 640 });
+    await key(page).click(); await page.click(`#lg button:has-text("${lang}")`);
+    expect(await hit(), `戒指開頭 ${lang} @${width}`).toEqual([]);
+    await page.evaluate(() => { const w = document.querySelector('#w'); for (const e of w.children) e.classList.toggle('on', ['send', 'again'].includes(e.id)); });
+    expect(await hit(), `戒指結束 ${lang} @${width}`).toEqual([]);
+  }
 });
