@@ -56,7 +56,7 @@
         '<div class="field" id="namesField" hidden><span class="label">' + tr('玩家名字(選填,取了名字就會在這台裝置記戰績)', 'Player names (optional; named players get a record on this device)') + '</span><div class="names" id="names"></div></div>' +
         '<p class="small" id="ctrlHint"></p>' +
         '<button class="btn" id="bStartBtn" type="button">' + tr('開始', 'Start') + '</button>' +
-        '<section class="board" id="boardMenuWrap"><div class="label">' + tr('單人排行榜', 'Solo leaderboard') + '</div><ol id="boardMenu"></ol></section>' +
+        '<section class="board" id="boardMenuWrap"><div class="label">' + tr('單人排行榜', 'Solo leaderboard') + '</div><ol id="boardMenu"></ol><a class="priv" href="https://onholdlab.com/privacy/" target="_blank" rel="noopener">' + tr('排行榜會公開暱稱與分數 · 隱私權政策', 'Nicknames and scores are public · Privacy policy') + '</a></section>' +
       '</div></div>' +
       '<div class="overlay" id="bOver" hidden><div class="panel">' +
         '<h1>' + tr('時間到', 'Time\'s up') + '</h1>' +
@@ -65,12 +65,13 @@
           '<section class="board" id="friendsWrap"><div class="label">' + tr('這台裝置的戰績', 'Record on this device') + '</div><ol class="friends" id="friends"></ol></section>' +
           '<p class="small" id="friendsHint"></p></div>' +
         '<div class="btns"><button class="btn" id="bAgain" type="button">' + tr('再來一次', 'Play again') + '</button><button class="btn ghost" id="bMenu" type="button">' + tr('回選單', 'Menu') + '</button></div>' +
+        '<a class="priv" href="https://onholdlab.com/?lang=' + tr('zh', 'en') + '#works">' + tr('看別的作品', 'More like this') + '</a>' +
         '<section class="board" id="boardOverWrap"><div class="label">' + tr('單人排行榜', 'Solo leaderboard') + '</div><ol id="boardOver"></ol><a class="priv" href="https://onholdlab.com/privacy/" target="_blank" rel="noopener">' + tr('排行榜會公開暱稱與分數 · 隱私權政策', 'Nicknames and scores are public · Privacy policy') + '</a></section>' +
       '</div></div>'
   };
 
   var curNames = [], curTeams = [];
-  var timeLeft = ROUND, cdLeft = COUNTDOWN, lastCd = -1, lastT = -1, overAt = 0;
+  var timeLeft = ROUND, countdownEnd = 0, lastCd = -1, lastT = -1, overAt = 0;
   var nSel = 1;
   try { nSel = CR.clamp(parseInt(localStorage.getItem('bump-n'), 10) || 1, 1, 4); } catch (e) {}
 
@@ -119,7 +120,7 @@
   }
   function saveRec(r) { try { localStorage.setItem('bump-friends', JSON.stringify(r)); } catch (e) {} }
 
-  /* ───────── 排行榜(Supabase,js/board.js) ───────── */
+  /* ───────── 排行榜(Cloudflare ohl-api,js/board.js) ───────── */
   var boardRes = null;
   function renderBoards() {
     if (!BOARD_ENABLED) return;
@@ -230,12 +231,13 @@
       var c = colOf(i);
       CR.makePlayer(pos[i][0], pos[i][1], { i: i, css: c.css, num: c.num, glow: 0.5, label: nSel > 1 ? curNames[i].tag : null });
     }
-    timeLeft = ROUND; cdLeft = COUNTDOWN; lastCd = -1; lastT = -1;
+    timeLeft = ROUND; lastCd = -1; lastT = -1;
     CR.resetRound(0.5);
     M.overShown = false;
     for (var k = 0; k < 14; k++) CR.spawnPed(true);
     buildScoreCards();
     CR.buildSticks(PCOL.map(function (c, i) { return colOf(i).css; }), PCOL.map(function (c, i) { return curNames[i] ? curNames[i].tag : c.name; }));
+    countdownEnd = performance.now() + COUNTDOWN * 1000;
     CR.state = 'countdown';
     el('bStart').hidden = true;
     el('bOver').hidden = true;
@@ -378,13 +380,12 @@
     return CR.state === 'menu' ? 0.9 : 0.55 / (1 + 0.35 * (Math.max(1, CR.players.length) - 1));
   };
 
-  M.pre = function (dt) {
+  M.pre = function () {
     if (CR.state !== 'countdown') return;
     var cdEl = el('cd');
-    cdLeft -= dt;
-    var c = Math.ceil(cdLeft);
+    var c = Math.ceil((countdownEnd - performance.now()) / 1000);
     if (c > 0 && c !== lastCd) { lastCd = c; cdEl.hidden = false; cdEl.textContent = String(c); CR.tone(660, 0.1, 'sine', 0.07); }
-    if (cdLeft <= 0) {
+    if (c <= 0) {
       CR.state = 'play';
       cdEl.hidden = false; cdEl.textContent = 'GO!';
       CR.tone(990, 0.3, 'sine', 0.09);

@@ -1,7 +1,7 @@
 // CI 的 test-guard：不分 Claude、Codex 或人，PR 只要改寫／刪除既有測試，或改了 harness 本身，
 // 就必須由使用者加上 harness-reviewed 標籤才會通過。新增測試檔、在測試檔裡只新增內容都直接通過。
 // 來源：onholdlab/rules 的 templates/harness（2026-11-14）。設定讀 .claude/hooks/config.json。
-// 這支腳本和它讀的設定都來自 main（workflow 用 pull_request_target，只 checkout main、不執行 PR 的程式），
+// 這支腳本和它讀的設定都來自 main（workflow 用 workflow_run，只 checkout main、不執行 PR 的程式；2026-12-22 前是 pull_request_target），
 // 所以 PR 裡改這支腳本或設定，改不到這次的檢查。
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';

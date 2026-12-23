@@ -1,21 +1,16 @@
-/* 十字路口共用排行榜:成績存在 onholdlab 的 Supabase(scores 表 + leaderboard 檢視)。
-   每台裝置一個隨機 id,排行榜每台裝置只取最好的一筆。
-   key 是 publishable 公開金鑰,只能新增成績、讀排行榜,放在網頁裡沒有問題。 */
+/* 十字路口共用排行榜:成績存在 onholdlab 的 Cloudflare Worker「ohl-api」+ D1(程式在 onholdlab/ohl-api)。
+   每台裝置一個隨機 id,排行榜每台裝置只取最好的一筆;同一台裝置 5 秒內只能送一筆。 */
 (function () {
   'use strict';
   var CR = window.CR;
-  var CFG = {
-    url: 'https://zfghylavaxulytlbbxqi.supabase.co',
-    key: 'sb_publishable_13fkPXai231g3G0JU4mWhA_G_hctIxL'
-  };
+  /* 只要填這一行:ohl-api 部署後的網址,例如 https://ohl-api.xxxx.workers.dev */
+  var CFG = { api: 'https://ohl-api.onholdlab.workers.dev' };
+  /* 2026-11-16～12-23 官網還在寫舊的 Supabase，那段時間的成績留在那裡。只讀不寫，跟 D1 合在一起排。
+     key 是 publishable 公開金鑰，放在網頁裡沒有問題。 */
+  var OLD = { url: 'https://zfghylavaxulytlbbxqi.supabase.co', key: 'sb_publishable_13fkPXai231g3G0JU4mWhA_G_hctIxL' };
   var SPOTS = 11;
 
-  function headers(extra) {
-    var h = { 'apikey': CFG.key, 'Content-Type': 'application/json' };
-    if (CFG.key.indexOf('sb_') !== 0) h.Authorization = 'Bearer ' + CFG.key;
-    for (var k in extra) h[k] = extra[k];
-    return h;
-  }
+  function base() { return CFG.api.replace(/\/+$/, ''); }
   function timeout(ms) {
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
@@ -25,14 +20,21 @@
   var device = null;
   function deviceId() {
     if (device) return device;
-    try { device = localStorage.getItem('ohl-device'); } catch (e) {}
+    /* 這組代碼會跟著成績公開,所以只給排行榜用(cr-device),不能跟 8 棒接力認人的代碼共用。
+       以前上過榜的人沿用舊的 ohl-device,舊成績才認得出是自己。 */
+    try {
+      device = localStorage.getItem('cr-device');
+      if (!device && (localStorage.getItem('scramble-best') || localStorage.getItem('bump-best')) &&
+          localStorage.getItem('ohl-device') !== localStorage.getItem('relay-device')) device = localStorage.getItem('ohl-device');
+    } catch (e) {}
     if (!device || device.length < 8) {
       device = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
         : 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
-      try { localStorage.setItem('ohl-device', device); } catch (e) {}
     }
+    try { localStorage.setItem('cr-device', device); } catch (e) {}
     return device;
   }
+  deviceId(); /* 開頁就定下來:等玩完才定,會把這一局的紀錄誤認成「以前上過榜」 */
 
   /* 暱稱:求生與撞人賽共用 */
   function getNick() {
@@ -43,26 +45,45 @@
   function setNick(n) { try { localStorage.setItem('cr-nick', String(n).trim()); } catch (e) {} }
   function cleanNick(n) { return (String(n || '').trim() || tr('玩家', 'Player')).slice(0, 12); }
 
-  function load(game) {
+  function get(url, headers) {
     var to = timeout(8000);
-    var q = CFG.url + '/rest/v1/leaderboard?select=name,score,device&game=eq.' + game +
-      '&order=score.desc,created_at.asc&limit=' + SPOTS;
-    return fetch(q, { headers: headers({}), signal: to.signal }).then(function (r) {
+    return fetch(url, { signal: to.signal, headers: headers || {} }).then(function (r) {
       to.done();
       if (!r.ok) throw new Error('http_' + r.status);
       return r.json();
-    }).then(function (rows) {
-      return { ok: true, rows: rows.map(function (x) { return { name: x.name, score: Number(x.score) || 0, me: x.device === deviceId() }; }) };
-    }, function () { to.done(); return { ok: false, rows: [] }; });
+    }).then(function (rows) { return Array.isArray(rows) ? rows : null; }, function () { to.done(); return null; });
+  }
+
+  /* 兩邊合併：每台裝置只留最好的一筆。一邊連不上就用另一邊，兩邊都連不上才算連不上 */
+  function merge(a, b) {
+    var best = Object.create(null);
+    (a || []).concat(b || []).forEach(function (x) {
+      var score = Number(x.score) || 0, had = best[x.device];
+      if (!had || score > had.score) best[x.device] = { name: x.name, score: score, device: x.device };
+    });
+    return Object.keys(best).map(function (k) { return best[k]; })
+      .sort(function (x, y) { return y.score - x.score; }).slice(0, SPOTS);
+  }
+
+  function load(game) {
+    var g = encodeURIComponent(game);
+    return Promise.all([
+      get(base() + '/leaderboard?game=' + g + '&limit=' + SPOTS),
+      get(OLD.url + '/rest/v1/leaderboard?select=name,score,device&game=eq.' + g + '&order=score.desc,created_at.asc&limit=' + SPOTS, { apikey: OLD.key })
+    ]).then(function (res) {
+      if (!res[0] && !res[1]) return { ok: false, rows: [] };
+      return { ok: true, rows: merge(res[0], res[1]).map(function (x) { return { name: x.name, score: x.score, me: x.device === deviceId() }; }) };
+    });
   }
 
   function submit(game, name, score) {
+    if (!CFG.api) return Promise.resolve({ ok: false });
     var to = timeout(8000);
-    return fetch(CFG.url + '/rest/v1/scores', {
+    return fetch(base() + '/scores', {
       method: 'POST', signal: to.signal,
-      headers: headers({ 'Prefer': 'return=minimal' }),
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ game: game, name: cleanNick(name), score: score, device: deviceId() })
-    }).then(function (r) { to.done(); return { ok: r.status === 201 || r.status === 204 }; },
+    }).then(function (r) { to.done(); return { ok: r.status === 201 || r.status === 200 }; },
       function () { to.done(); return { ok: false }; });
   }
 

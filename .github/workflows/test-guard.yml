@@ -1,46 +1,53 @@
 # 測試只能新增、harness 不能由 AI 自己改。檢查程式來自 main，PR 改不到它。
 # 來源：onholdlab/rules 的 templates/harness（2026-11-14）。
+# 2026-12-22 改：原本用 pull_request_target，GitHub 自 2026-12-02 起在公開 repo 預設封鎖這個事件（12-19 起每次 startup_failure）。
+# 改成在 guard-trigger（pull_request）跑完後由 workflow_run 啟動：workflow_run 一律用 main 上的這個檔案，
+# 只 checkout main、只把 PR 的 commit 拿來比對，不執行 PR 的任何程式。標籤每次即時向 API 查。
 name: test-guard
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  workflow_run:
+    workflows: [guard-trigger]
+    types: [completed]
 concurrency:
-  group: test-guard-${{ github.event.pull_request.number }}
+  group: test-guard-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: true
 permissions:
   contents: read
   statuses: write
+  pull-requests: read
 jobs:
   validate:
+    if: ${{ github.event.workflow_run.event == 'pull_request' }}
     runs-on: ubuntu-latest
     env:
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
       STATUS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      GH_TOKEN: ${{ github.token }}
     steps:
-      # The pull_request_target job runs on main, so report a separate status on the PR head.
+      # 狀態寫在 PR 的 head commit 上，PR 頁面看得到 test-guard 的勾或叉。
       - name: Mark PR guard pending
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
             -f context=test-guard -f state=pending -f target_url="$STATUS_URL" --silent
+      # 從 API 找這個 commit 對應、送往 main 的 PR，拿 base 與「現在」的標籤（不信任觸發器傳來的任何資料）。
+      - name: Find PR
+        run: |
+          N=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/pulls" \
+            --jq '[.[] | select(.state=="open" and .base.ref=="main" and .head.sha==env.HEAD_SHA)][0].number // empty')
+          if [ -z "$N" ]; then echo "找不到 head 為 $HEAD_SHA 的開啟中 PR"; exit 1; fi
+          echo "PR_NUMBER=$N" >> "$GITHUB_ENV"
+          echo "BASE_SHA=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$N" --jq .base.sha)" >> "$GITHUB_ENV"
+          echo "PR_LABELS=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$N" --jq '[.labels[].name] | tojson')" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: main
           fetch-depth: 0
       # 只取 PR 的 commit 來比對差異，不執行 PR 裡的任何程式
-      - run: git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+      - run: git fetch --no-tags origin "refs/pull/$PR_NUMBER/head" "$BASE_SHA"
       - run: node .github/scripts/test-guard.mjs
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
       - name: Report PR guard result
         if: ${{ !cancelled() }}
         env:
-          GH_TOKEN: ${{ github.token }}
           RESULT: ${{ job.status }}
         run: |
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \

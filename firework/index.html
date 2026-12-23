@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>畫什麼，炸什麼 · Draw it, blow it up</title>
+<!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="onholdlab">
+<meta property="og:url" content="https://onholdlab.com/firework/">
+<meta property="og:title" content="畫什麼，炸什麼 · Draw it, blow it up">
+<meta property="og:description" content="用仙女棒畫一個東西，它會在天上炸開。 Draw with a sparkler. It explodes in the sky.">
+<meta property="og:image" content="https://onholdlab.com/firework/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="夜空裡炸開一條隨手畫的魚">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="畫什麼，炸什麼 · Draw it, blow it up">
+<meta name="twitter:description" content="用仙女棒畫一個東西，它會在天上炸開。 Draw with a sparkler. It explodes in the sky.">
+<meta name="twitter:image" content="https://onholdlab.com/firework/og.jpg">
+<link rel="icon" type="image/png" href="https://onholdlab.com/firework/icon.png">
+<link rel="apple-touch-icon" href="https://onholdlab.com/firework/icon.png">
+<!-- /share -->
+<meta name="claude:search" content="Draw anything with a sparkler and launch it as a firework that bursts into your drawing over dark water. Send the link and a friend sees your show, then adds their own.">
+
+<meta name="description" content="用仙女棒畫一個東西，它會在天上炸開。 Draw with a sparkler. It explodes in the sky.">
+<meta name="theme-color" content="#05060d">
+<style id="inapp-lock">
+/* Threads / IG / FB 內建瀏覽器:不讓整頁跟著手指晃 */
+html,body{overflow:hidden;overscroll-behavior:none}
+</style>
+<script id="inapp-lock-js">
+(function(){
+  var SKIP='button,input,textarea,select,a,label,[contenteditable]';
+  function scrollable(el){
+    for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+      var y=getComputedStyle(el).overflowY;
+      if((y==='auto'||y==='scroll')&&el.scrollHeight>el.clientHeight)return true;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(t&&!t.closest(SKIP)&&!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchmove',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('gesturestart',function(e){e.preventDefault();});
+  /* inapp-keep1 */
+  function keep(){if(window.scrollY<1)window.scrollTo(0,1);}
+  keep();addEventListener('load',keep);addEventListener('resize',keep);addEventListener('scroll',keep,{passive:true});
+  document.addEventListener('touchstart',keep,{passive:true,capture:true});
+})();
+</script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#05060d;color:#fff;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#ffd34d}
+#m{position:fixed;left:24px;right:24px;top:calc(26px + env(safe-area-inset-top));font-size:21px;font-weight:700;pointer-events:none;transition:opacity .4s}#m small{display:block;font-weight:500;font-size:14px;color:#97a0b8}#u{position:fixed;left:0;right:0;bottom:calc(44px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px;opacity:0;pointer-events:none;transition:opacity .3s}#u.on{opacity:1;pointer-events:auto}#u button{font-size:20px;font-weight:700;padding:12px 8px;color:#ffe2a0}#u button[hidden]{display:none}
+</style>
+<script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="m" aria-live="polite"></div><div id="u"><button type="button" id="go"></button><button type="button" id="re"></button><button type="button" id="all"></button><button type="button" id="snd"></button></div>
+<script id="lang-key">
+/* 語言鍵：所有網頁作品共用。正本 js/lang-key.js，頁面整段照抄（規格：tests/lang-key.*）。
+   用法：const LK = OhlLang(['zh','en',…]); LK.lang 是現在的語言；LK.onchange = () => 把畫面上的字換掉；LK.open 清單是不是開著。
+   短作品（一局大約一分鐘內）：開頭出現，沒點、去碰畫面就消失；一局結束、有分享的那個畫面再出現；重來而且沒點過，之後就不再出現。
+     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來，LK.again(true) 接著朋友的作品做（不算重來）。
+   長作品（像視覺小說）：OhlLang([…], { stay: true })，一直在左下角，不會自己消失。
+   頁面語言：網址 ?lang= → 親手選過的（ohl_lang；這頁沒有那個語言時看 ohl_lang_alt）→ 瀏覽器 → 英文。
+   圖示：Google Material Symbols「translate」（Apache 2.0）。 */
+function OhlLang(list, opt) {
+  var NAME = { zh: '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', de: 'Deutsch', fr: 'Français' };
+  function ok(v) { v = String(v || '').toLowerCase().slice(0, 2); return list.indexOf(v) < 0 ? '' : v; }
+  function first(a) { for (var i = 0; i < a.length; i++) if (ok(a[i])) return ok(a[i]); return ''; }
+  function read(k) { try { var v = localStorage.getItem(k); try { v = JSON.parse(v); } catch (e) {} v = String(v || '').toLowerCase().slice(0, 2); return NAME[v] ? v : ''; } catch (e) { return ''; } }
+  function write(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var asked = ok(new URLSearchParams(location.search).get('lang')), saved = first(['ohl_lang', 'ohl_lang_alt', 'ohl_play_lang'].map(read));
+  var api = { lang: asked || saved || first([].concat(navigator.languages || navigator.language || [])) || 'en', open: false, onchange: null, end: end, again: again };
+  if (list.length < 2) return api;
+
+  var css = document.createElement('style');
+  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:env(safe-area-inset-bottom);font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
+    + '#lg.off{opacity:0;pointer-events:none}'
+    + '#lg button{all:unset;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
+    + '#lg svg{width:20px;height:20px;fill:currentColor;opacity:.62}#lg button:focus-visible{color:#ffb84d}'
+    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
+    + '#lg .l button{flex:none;width:auto;height:48px;min-width:120px;justify-content:flex-start;color:#fff;filter:none}#lg .l button:first-child{margin-top:auto}#lg .l button[aria-current]{color:#ffb84d}#lg .l+.k{position:relative;color:#fff;filter:none}#lg .l+.k svg{opacity:1}'
+    + '@media(max-height:430px){#lg .l button{height:44px;min-width:0}#lg .l{flex-wrap:wrap;align-content:flex-start;gap:0 28px}#lg .l button:first-child{margin-top:0}}@media(prefers-reduced-motion:reduce){#lg{transition:none}}';
+  document.head.append(css);
+  var box = document.createElement('div'); box.id = 'lg';
+  var ICON = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m468.3-74.02 185.48-488.13h91.44L930.46-74.02h-74.09l-42.13-109.35H583.28L541.15-74.02H468.3ZM159.13-193.35l-47.98-47.98 200.05-199.8q-52.68-54.91-87.66-109.65-34.98-54.74-52.26-107.07h75.29q14.56 40.13 41.94 81.18 27.38 41.04 71.66 86.56 45.53-48 83.81-116.18 38.28-68.19 54.56-131.56H32.83v-68.37h290v-80h68.37v80h290v68.37H570.59q-17.24 77.05-62.1 158.43-44.86 81.38-100.82 139.05l93.4 95.15-27.11 72.33L358.7-392.15l-199.57 198.8Zm447.78-53.39h183.7l-91.85-243.22-91.85 243.22Z"/></svg>';
+  function button(cls, l, click) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; if (l) { b.textContent = NAME[l]; b.lang = l === 'zh' ? 'zh-Hant' : l; } b.onclick = click; return b; }
+  function draw(focus) {
+    box.textContent = '';
+    var two = list.length === 2, next = list[list[0] === api.lang ? 1 : 0];
+    var k = button('k', '', function () { if (two) set(next); else { tapped = true; api.open = !api.open; draw(true); } });
+    k.innerHTML = ICON; k.setAttribute('aria-label', 'Language: ' + (two ? NAME[next] : NAME[api.lang]));
+    if (!two) k.setAttribute('aria-expanded', String(api.open));
+    if (api.open) {
+      var l = document.createElement('div'); l.className = 'l';
+      list.forEach(function (v) { var b = button('', v, function () { set(v); }); if (v === api.lang) b.setAttribute('aria-current', 'true'); l.append(b); });
+      l.addEventListener('pointerup', function (e) { if (e.target === l) { api.open = false; draw(); } });
+      box.append(l);
+    }
+    box.append(k);
+    if (focus) k.focus({ preventScroll: true });
+  }
+  function html() { document.documentElement.lang = api.lang === 'zh' ? 'zh-Hant' : api.lang; }
+  function set(v) {
+    api.open = false; tapped = true; if (at !== 'end') at = 'start';
+    var all = read('ohl_lang');
+    if (all && !ok(all)) write('ohl_lang_alt', JSON.stringify(v)); // 他要的語言這頁沒有：另外記，不洗掉他在別頁的選擇
+    else { write('ohl_lang', JSON.stringify(v)); write('ohl_play_lang', v); } // ohl_play_lang：還沒換成這一段的作品在讀
+    var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); try { history.replaceState(null, '', u); } catch (e) {} }
+    var was = api.lang; api.lang = v; html(); if (v !== was && api.onchange) api.onchange(was); draw(); look();
+  }
+  // start 開頭 → 沒點、碰了畫面 → play 玩的時候 → 結束畫面 → end → 重來 → 點過就再輪一次，沒點過就 done
+  var at = 'start', over = false, tapped = false;
+  function look() { box.classList.toggle('off', !api.open && !(opt && opt.stay) && at !== 'start' && !(at === 'end' && over)); }
+  function end(v) { over = v !== false; if (over && (at === 'start' || at === 'play')) { at = 'end'; tapped = false; } look(); }
+  function again(on) { over = false; if (at === 'end') at = tapped || on ? 'play' : 'done'; look(); }
+  addEventListener('pointerdown', function (e) { if (at === 'start' && !box.contains(e.target)) { at = 'play'; look(); } }, true);
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  box.addEventListener('keydown', function (e) { if (e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Escape' && api.open) { api.open = false; draw(true); } });
+  html(); document.body.append(box); draw();
+  return api;
+}
+</script>
+<script id="more-key">
+/* 「看別的作品」：玩完之後的去處，所有網頁作品共用。正本 js/more-key.js，頁面整段照抄（規格：tests/covers.*）。
+   用法：OhlMore(LK) 跟語言鍵同一個時機，LK.end() 出現、LK.again() 收起；沒有語言鍵的頁面用 const M = OhlMore(); M.show(true／false)。
+   放右下角（語言鍵在左下角）；被嵌在別人網站裡時不出現，那些平台不准放外連。 */
+function OhlMore(LK) {
+  var WORD = { zh: '看別的作品', en: 'More like this', ja: 'ほかの作品', ko: '다른 작품', es: 'Más así', de: 'Mehr davon', fr: 'D’autres' };
+  var a = document.createElement('a'), css = document.createElement('style'), api = { show: show };
+  if (window.top !== window) return api;
+  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
+    + '#more.off{opacity:0;pointer-events:none;visibility:hidden}#more:focus-visible{outline:none;color:#ffb84d;opacity:1}@media(prefers-reduced-motion:reduce){#more{transition:none}}';
+  document.head.append(css);
+  a.id = 'more'; a.className = 'off';
+  function word() { var l = document.documentElement.lang.slice(0, 2); if (!WORD[l]) l = 'en'; a.textContent = WORD[l]; a.href = 'https://onholdlab.com/?lang=' + l + '#works'; }
+  function show(v) { a.classList.toggle('off', v === false); }
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { a.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  new MutationObserver(word).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  word(); document.body.append(a);
+  if (LK) { var end = LK.end, again = LK.again; LK.end = function (v) { end(v); show(v !== false); }; LK.again = function (on) { again(on); show(false); }; }
+  return api;
+}
+</script>
+<script>
+const LK=OhlLang(['zh','en','ja','ko','es','de','fr']);OhlMore(LK);let lang=LK.lang,zh=lang==='zh';
+const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
+function fit(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);window.onfit&&onfit()}
+addEventListener('resize',fit);
+// 聲音：只用雜訊和低頻敲擊，不放有音高的電子音
+let ac=null,nb=null;function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function hiss(f=2000,q=1,v=.2,t=.08,type='bandpass'){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain(),n=ac.currentTime;s.buffer=nb;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);s.connect(b).connect(a).connect(ac.destination);s.start(n,Math.random()*.6,t+.02)}
+function thump(f=150,v=.4,t=.12){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.35,n+t);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t+.02)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.test(navigator.userAgent)){await navigator.share({url,text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+  if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
+let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+const words=()=>Object.assign(zh?{d:['用手指畫，畫什麼都行','畫好就發射'],go:'發射',re:'重畫',more:'再畫一發',all:'全部一起放',snd:'傳給朋友',got:n=>`有人放了 ${n} 發煙火給你`,your:['換你畫一發，接在後面',''],txt:'我放了煙火給你'}
+:{d:['Draw anything with your finger','Then launch it'],go:'Launch',re:'Redraw',more:'One more',all:'All at once',snd:'Send to a friend',got:n=>`Someone sent you ${n} firework${n>1?'s':''}`,your:['Your turn. Add one',''],txt:'I sent you fireworks'},({ja:{d:['指で好きな絵を描く','描けたら打ち上げ'],go:'打ち上げ',re:'描き直す',more:'もう一発',all:'全部まとめて',snd:'友だちに送る',got:n=>`花火が ${n} 発届きました`,your:['次はあなたの番。一発つなげて',''],txt:'花火を送ったよ'},
+ko:{d:['손가락으로 아무거나 그려요','다 그리면 발사'],go:'발사',re:'다시 그리기',more:'한 발 더',all:'한꺼번에',snd:'친구에게 보내기',got:n=>`불꽃놀이 ${n}발이 도착했어요`,your:['이제 당신 차례. 한 발 이어 그려요',''],txt:'불꽃놀이를 보냈어'},
+es:{d:['Dibuja lo que quieras con el dedo','Y luego lánzalo'],go:'Lanzar',re:'Borrar',more:'Otro más',all:'Todos a la vez',snd:'Enviar a alguien',got:n=>`Te han enviado ${n} fuego${n>1?'s':''} artificial${n>1?'es':''}`,your:['Te toca. Añade uno',''],txt:'Te mando fuegos artificiales'},
+de:{d:['Mal etwas mit dem Finger','Dann ab in den Himmel'],go:'Zünden',re:'Neu malen',more:'Noch eins',all:'Alle zusammen',snd:'Weiterschicken',got:n=>`Jemand schickt dir ${n} Feuerwerk${n>1?'e':''}`,your:['Du bist dran. Häng eins an',''],txt:'Ein Feuerwerk für dich'},
+fr:{d:['Dessine ce que tu veux avec le doigt','Puis lance-le'],go:'Lancer',re:'Redessiner',more:'Encore un',all:'Tous ensemble',snd:'Envoyer',got:n=>`On t’envoie ${n} feu${n>1?'x':''} d’artifice`,your:['À toi. Ajoutes-en un',''],txt:'Un feu d’artifice pour toi'}})[lang]||{});let T=words();
+const COL=[[255,196,92],[255,84,96],[92,190,255],[120,255,150],[214,130,255],[255,255,240]],AB='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const fx=document.createElement('canvas'),f=fx.getContext('2d');let HZ=0,shells=[],cur=[],line=null,P=[],R=[],mode='draw',sparks=[],flash=0,flashC=[255,255,255],seq=0,given=0;
+let said=()=>[];const say=f=>{said=f||(()=>[]);const[a,b]=said(),m=$('#m');m.textContent=a||'';if(b){const s=document.createElement('small');s.textContent=b;m.append(s)}};
+const ui=(...on)=>{for(const k of['go','re','all','snd'])$('#'+k).hidden=!on.includes(k);$('#u').classList.toggle('on',!!on.length);LK.end(on.includes('snd'))};
+let reK='re';const names=()=>{for(const[k,v]of[['go',T.go],['re',T[reK]],['all',T.all],['snd',T.snd]]){const b=$('#'+k);if(b.dataset.t)b.dataset.t=v;else b.textContent=v}};names();
+LK.onchange=()=>{lang=LK.lang;zh=lang==='zh';T=words();names();say(said)};
+window.onfit=()=>{HZ=Math.round(H*.78);fx.width=W*D;fx.height=HZ*D;f.setTransform(D,0,0,D,0,0);f.fillStyle='#05060d';f.fillRect(0,0,W,HZ)};
+// 編碼：每點兩個字元（0–61），筆畫用 _，每一發用 .
+const enc=()=>shells.map(s=>s.map(l=>l.map(p=>AB[p[0]]+AB[p[1]]).join('')).join('_')).join('.');
+const dec=h=>h.split('.').slice(0,12).map(s=>s.split('_').slice(0,12).map(l=>{const o=[];for(let i=0;i+1<l.length&&i<400;i+=2){const a=AB.indexOf(l[i]),b=AB.indexOf(l[i+1]);if(a>=0&&b>=0)o.push([a,b])}return o}).filter(l=>l.length)).filter(s=>s.length);
+function norm(ls){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const l of ls)for(const p of l){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}const s=Math.max(c-a,d-b,30),ox=(a+c)/2,oy=(b+d)/2;return ls.map(l=>{const o=[];for(const p of l){const q=[Math.round(clamp((p[0]-ox)/s+.5,0,1)*61),Math.round(clamp((p[1]-oy)/s+.5,0,1)*61)],e=o[o.length-1];if(!e||Math.hypot(q[0]-e[0],q[1]-e[1])>=2.2)o.push(q)}return o}).slice(0,12).map(l=>l.length>110?l.filter((_,i)=>i%Math.ceil(l.length/110)===0):l)}
+function sample(s){const o=[];let tot=0;const L=s.map(l=>{let q=0;for(let i=1;i<l.length;i++)q+=Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]);tot+=Math.max(q,3);return q});const st=Math.max(.42,tot/420);s.forEach((l,k)=>{if(l.length<2){for(let i=0;i<14;i++)o.push([l[0][0]+rand(1,-1),l[0][1]+rand(1,-1),k]);return}let c=0;for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]);while(c<d){const t=c/d;o.push([mix(a[0],b[0],t),mix(a[1],b[1],t),k]);c+=st}c-=d}});return o}
+function launch(s,x=W/2,y=HZ*.42,z=1,k=0){R.push({s,x0:x+rand(30,-30),x,y,z,t:0,d:rand(1.25,1.05),k});hiss(500,.8,.14,.9)}
+function boom(r){const pts=sample(r.s),Z=Math.min(W*.8,HZ*.62)*r.z/61,c0=COL[r.k%5];flash=1;flashC=c0;thump(58,.8,.5);hiss(300,.6,.7,.6,'lowpass');setTimeout(()=>{for(let i=0;i<9;i++)setTimeout(()=>hiss(rand(5200,2600),4,.13,.03),i*rand(90,50))},500);buzz([40,30,20]);
+ for(const p of pts){const c=COL[(p[2]+r.k)%6];for(let q=0;q<(r.z<.7?1:2);q++)P.push({x:r.x,y:r.y,tx:r.x+(p[0]-30.5)*Z+rand(1.6,-1.6),ty:r.y+(p[1]-30.5)*Z+rand(1.6,-1.6),t:0,l:rand(3.2,2.3),c,s:rand(2.1,1.1)*(r.z<.7?.8:1),tw:rand(9),g:rand(1.25,.75)})}
+ for(let i=0;i<70*r.z;i++){const a=rand(TAU),v=rand(1.25,.7)*Z*36;P.push({x:r.x,y:r.y,tx:r.x+Math.cos(a)*v,ty:r.y+Math.sin(a)*v,t:0,l:rand(1.3,.6),c:[255,220,160],s:1,tw:rand(9),g:1})}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function show(){const id=++seq;mode='show';ui();for(let i=0;i<shells.length;i++){if(id!==seq)return;launch(shells[i],W*(shells.length>1?.5+(i%2?.06:-.06):.5),HZ*.42,1,i);await wait(shells.length>3?2300:3300)}if(id===seq&&shells.length>1)await barrage(id);}
+async function barrage(id=++seq){mode='show';ui();const n=Math.max(shells.length,3);for(let r=0;r<2;r++)for(let i=0;i<n;i++){if(id!==seq)return;const s=shells[i%shells.length];launch(s,W*rand(.8,.2),HZ*rand(.62,.24),rand(.55,.38),i+r);await wait(230)}await wait(900);if(id!==seq)return;for(let i=0;i<shells.length&&i<3;i++)launch(shells[shells.length-1-i],W/2,HZ*.42,1-i*.22,i);await wait(3400)}
+function after(){say(given?()=>[T.your[0]]:null);ui('re','snd',...(shells.length>1?['all']:[]));reK='more';names();mode='idle'}
+function toDraw(){LK.again(!!given);seq++;mode='draw';cur=[];say(()=>T.d);ui()}
+$('#go').onclick=async()=>{audio();if(!cur.length)return;const s=norm(cur);shells.push(s);if(shells.length>10)shells.shift();cur=[];mode='show';say();ui();try{history.replaceState(null,'','#'+enc())}catch(e){}const id=++seq;launch(s,W/2,HZ*.42,1,shells.length-1);await wait(3600);if(id===seq){given=0;after()}};
+$('#re').onclick=()=>{audio();toDraw()};$('#all').onclick=async()=>{audio();say();const id=++seq;await barrage(id);if(id===seq)after()};$('#snd').onclick=()=>share('https://onholdlab.com/firework/#'+enc(),T.txt,$('#snd'));
+cv.addEventListener('pointerdown',e=>{audio();if(mode==='idle'){toDraw()}if(mode!=='draw'||cur.length>=12)return;line={id:e.pointerId,p:[[e.clientX,e.clientY]]};cur.push(line.p);say();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!line||line.id!==e.pointerId)return;const l=line.p[line.p.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>3){line.p.push([e.clientX,e.clientY]);if(Math.random()<.3)hiss(rand(7000,4000),2,.05,.04)}});
+const up=()=>{if(!line)return;line=null;reK='re';names();ui('go','re')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+let started=0;run((dt,t)=>{if(!started){started=1;const h=location.hash.slice(1);if(/^[0-9A-Za-z_.]+$/.test(h))shells=dec(h);if(shells.length){given=1;say(()=>[T.got(shells.length)]);setTimeout(async()=>{const id=seq+1;await show();if(seq===id)after()},900)}else toDraw()}
+ f.globalCompositeOperation='source-over';f.fillStyle=`rgba(5,6,13,${1-Math.exp(-dt*(mode==='draw'?9:4.2))})`;f.fillRect(0,0,W,HZ);
+ f.globalCompositeOperation='lighter';
+ for(const r of R){r.t+=dt;const k=clamp(r.t/r.d,0,1),e=1-(1-k)**2,x=mix(r.x0,r.x,e)+Math.sin(r.t*30)*1.2,y=mix(HZ,r.y,e);f.fillStyle='rgba(255,226,170,.95)';f.fillRect(x-1.5,y-1.5,3,3);for(let i=0;i<2;i++)sparks.push({x,y,vx:rand(14,-14),vy:rand(50,10),l:.5,t:0,c:'255,190,110'});if(k>=1){r.dead=1;boom(r)}}R=R.filter(r=>!r.dead);
+ if(mode==='draw')f.globalCompositeOperation='lighten';if(mode==='draw')for(let k=0;k<cur.length;k++){const l=cur[k],c=COL[(k+shells.length)%6];for(let i=0;i<l.length;i++){const a=.55+.45*Math.sin(t*20+i*1.7);f.fillStyle=`rgba(${c},${.4+a*.6})`;f.fillRect(l[i][0]-1.4,l[i][1]-1.4,2.8,2.8);if(i){f.strokeStyle=`rgba(${c},.8)`;f.lineWidth=2.6;f.beginPath();f.moveTo(...l[i-1]);f.lineTo(...l[i]);f.stroke()}if(Math.random()<.012)sparks.push({x:l[i][0],y:l[i][1],vx:rand(50,-50),vy:rand(30,-60),l:.45,t:0,c:c+''})}}
+ f.globalCompositeOperation='lighter';
+ if(line){const p=line.p[line.p.length-1];for(let i=0;i<7;i++){const a=rand(TAU),v=rand(210,60);sparks.push({x:p[0],y:p[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rand(.32,.12),t:0,c:'255,236,190'})}const q=f.createRadialGradient(p[0],p[1],0,p[0],p[1],34);q.addColorStop(0,'rgba(255,240,200,.22)');q.addColorStop(1,'rgba(255,190,90,0)');f.fillStyle=q;f.fillRect(p[0]-34,p[1]-34,68,68)}
+ for(const s of sparks){s.t+=dt;const a=1-s.t/s.l;if(a<=0){s.dead=1;continue}const x=s.x,y=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=160*dt;f.strokeStyle=`rgba(${s.c},${a})`;f.lineWidth=1.3;f.beginPath();f.moveTo(x,y);f.lineTo(s.x,s.y);f.stroke()}if(sparks.length)sparks=sparks.filter(s=>!s.dead);
+ f.globalCompositeOperation='lighten';for(const p of P){p.t+=dt;const k=p.t/p.l;if(k>=1){p.dead=1;continue}const e=1-Math.exp(-p.t*6.5),fall=Math.max(0,p.t-.9);p.x=mix(p.x,p.tx,1-Math.exp(-dt*7));const y=p.ty+fall*fall*24*p.g;p.y=mix(p.y,y,1-Math.exp(-dt*7));let a=k<.55?1:1-(k-.55)/.45;if(k>.45)a*=.45+.55*Math.sin(t*26+p.tw*7);if(a<=.02)continue;const w=(1-e)*.8,c=p.c;f.fillStyle=`rgba(${Math.round(mix(c[0],255,w))},${Math.round(mix(c[1],255,w))},${Math.round(mix(c[2],240,w))},${Math.min(1,a*.95)})`;const s=p.s*(1+w);f.fillRect(p.x-s/2,p.y-s/2,s,s)}if(P.length)P=P.filter(p=>!p.dead);
+ g.drawImage(fx,0,0,W,HZ);// 光暈
+ g.globalCompositeOperation='lighter';g.globalAlpha=.55;if('filter'in g){g.filter='blur(7px)';g.drawImage(fx,0,0,W,HZ);g.filter='none'}g.globalAlpha=1;if(flash>.02){const q=g.createRadialGradient(W/2,HZ*.42,0,W/2,HZ*.42,H*.62);q.addColorStop(0,`rgba(${flashC},${flash*.42})`);q.addColorStop(1,`rgba(${flashC},0)`);g.fillStyle=q;g.fillRect(0,0,W,HZ);flash*=Math.exp(-dt*6)}g.globalCompositeOperation='source-over';
+ const wh=H-HZ;g.fillStyle='#04050b';g.fillRect(0,HZ,W,wh);const n=Math.ceil(wh/4);for(let i=0;i<n;i++){const k=i/n,sy=(HZ-(k*.92+.004)*HZ-8)*D,off=Math.sin(i*.9+t*2.2)*(1+k*9)+Math.sin(i*2.3-t*3.1)*(k*5);g.globalAlpha=.62*(1-k*.6);g.drawImage(fx,0,Math.max(0,sy),W*D,8*D,off,HZ+i*4,W,4.5)}g.globalAlpha=1;g.fillStyle='rgba(120,130,170,.16)';g.fillRect(0,HZ,W,1);
+});
+</script>
+</body>
+</html>

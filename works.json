@@ -2,6 +2,70 @@
  "updated": "2026-10-31T13:02:27.368Z",
  "works": [
   {
+   "title": "畫什麼，炸什麼",
+   "blurb": "用仙女棒畫，在天上炸開，傳給朋友接著畫",
+   "title_en": "Draw it, blow it up",
+   "blurb_en": "Draw with a sparkler. It explodes in the sky.",
+   "type": "作品",
+   "url": "https://onholdlab.com/firework/",
+   "repo": "firework-page",
+   "created": "2026-12-22T16:30:00Z",
+   "translations": {
+    "ja": {
+     "title": "描いたら花火",
+     "blurb": "描いた絵が空で開く。友だちに送ってつなげる。"
+    },
+    "ko": {
+     "title": "그리면 터져요",
+     "blurb": "그린 그림이 하늘에서 터져요."
+    },
+    "es": {
+     "title": "Dibuja y explota",
+     "blurb": "Lo que dibujas estalla en el cielo."
+    },
+    "de": {
+     "title": "Mal es, zünd es",
+     "blurb": "Was du malst, explodiert am Himmel."
+    },
+    "fr": {
+     "title": "Dessine, ça explose",
+     "blurb": "Ton dessin éclate dans le ciel."
+    }
+   }
+  },
+  {
+   "title": "敲",
+   "blurb": "自己畫圖案，敲進銀條，彎成戒指",
+   "title_en": "Make your mark",
+   "blurb_en": "Draw a mark, hammer it into silver, spin the ring.",
+   "type": "作品",
+   "url": "https://onholdlab.com/ring/",
+   "repo": "ring-page",
+   "created": "2026-12-22T16:30:00Z",
+   "translations": {
+    "ja": {
+     "title": "しるしを描く",
+     "blurb": "銀に打ち込んで、指輪を回すと踊り出す。"
+    },
+    "ko": {
+     "title": "나만의 표시",
+     "blurb": "은에 새기고 반지를 돌리면 춤을 춰요."
+    },
+    "es": {
+     "title": "Deja tu marca",
+     "blurb": "Grábala en plata y haz girar el anillo."
+    },
+    "de": {
+     "title": "Dein Zeichen",
+     "blurb": "Präg es in Silber und dreh den Ring."
+    },
+    "fr": {
+     "title": "Ta marque",
+     "blurb": "Frappe-la dans l’argent et fais tourner la bague."
+    }
+   }
+  },
+  {
    "title": "許願神燈",
    "blurb": "三個願望，字面意思也算",
    "title_en": "Wish Lamp",

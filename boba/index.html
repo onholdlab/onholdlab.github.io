@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>剩下的珍珠 · The last pearls</title>
+<!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="onholdlab">
+<meta property="og:url" content="https://onholdlab.com/boba/">
+<meta property="og:title" content="剩下的珍珠 · The last pearls">
+<meta property="og:description" content="茶跟珍珠，你能一起喝完嗎？ Can you finish the tea and the pearls together?">
+<meta property="og:image" content="https://onholdlab.com/boba/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="快喝完的珍珠奶茶，杯底還有一堆珍珠">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="剩下的珍珠 · The last pearls">
+<meta name="twitter:description" content="茶跟珍珠，你能一起喝完嗎？ Can you finish the tea and the pearls together?">
+<meta name="twitter:image" content="https://onholdlab.com/boba/og.jpg">
+<link rel="icon" type="image/png" href="https://onholdlab.com/boba/icon.png">
+<link rel="apple-touch-icon" href="https://onholdlab.com/boba/icon.png">
+<!-- /share -->
+<meta name="claude:search" content="A bubble tea game. Hold to drink, steer the straw to catch the pearls, and try to finish the tea and the pearls at the same time. If the tea runs out first, flip the cup and tap the bottom.">
+<meta name="robots" content="noindex">
+<meta name="description" content="茶跟珍珠，你能一起喝完嗎？ Can you finish the tea and the pearls together?">
+<meta name="theme-color" content="#e8dccb">
+<style id="inapp-lock">
+/* Threads / IG / FB 內建瀏覽器:不讓整頁跟著手指晃 */
+html,body{overflow:hidden;overscroll-behavior:none}
+</style>
+<script id="inapp-lock-js">
+(function(){
+  var SKIP='button,input,textarea,select,a,label,[contenteditable]';
+  function scrollable(el){
+    for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){
+      var y=getComputedStyle(el).overflowY;
+      if((y==='auto'||y==='scroll')&&el.scrollHeight>el.clientHeight)return true;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(t&&!t.closest(SKIP)&&!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchmove',function(e){
+    var t=e.target;if(t.nodeType!==1)t=t.parentElement;
+    if(!scrollable(t))e.preventDefault();
+  },{passive:false});
+  document.addEventListener('gesturestart',function(e){e.preventDefault();});
+  /* inapp-keep1 */
+  function keep(){if(window.scrollY<1)window.scrollTo(0,1);}
+  keep();addEventListener('load',keep);addEventListener('resize',keep);addEventListener('scroll',keep,{passive:true});
+  document.addEventListener('touchstart',keep,{passive:true,capture:true});
+})();
+</script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#e8dccb;color:#33231a;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#a5481e}
+#m{position:fixed;left:24px;right:24px;top:calc(22px + env(safe-area-inset-top));font-size:23px;line-height:1.4;font-weight:800;pointer-events:none}#m small{display:block;font-weight:500;font-size:15px;color:#7d6757}#u{position:fixed;left:0;right:0;bottom:calc(44px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px;opacity:0;pointer-events:none}#u.on{opacity:1;pointer-events:auto}#u button{font-size:19px;font-weight:700;padding:12px 8px;color:#a5481e}#u button[hidden]{display:none}@media(max-width:350px){#u{gap:0 10px}#u button{font-size:17px}}
+</style>
+<script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="m" aria-live="polite"></div><div id="u"><button type="button" id="flip"></button><button type="button" id="again"></button><button type="button" id="snd"></button></div>
+<script id="lang-key">
+/* 語言鍵：所有網頁作品共用。正本 js/lang-key.js，頁面整段照抄（規格：tests/lang-key.*）。
+   用法：const LK = OhlLang(['zh','en',…]); LK.lang 是現在的語言；LK.onchange = () => 把畫面上的字換掉；LK.open 清單是不是開著。
+   短作品（一局大約一分鐘內）：開頭出現，沒點、去碰畫面就消失；一局結束、有分享的那個畫面再出現；重來而且沒點過，之後就不再出現。
+     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來，LK.again(true) 接著朋友的作品做（不算重來）。
+   長作品（像視覺小說）：OhlLang([…], { stay: true })，一直在左下角，不會自己消失。
+   頁面語言：網址 ?lang= → 親手選過的（ohl_lang；這頁沒有那個語言時看 ohl_lang_alt）→ 瀏覽器 → 英文。
+   圖示：Google Material Symbols「translate」（Apache 2.0）。 */
+function OhlLang(list, opt) {
+  var NAME = { zh: '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', de: 'Deutsch', fr: 'Français' };
+  function ok(v) { v = String(v || '').toLowerCase().slice(0, 2); return list.indexOf(v) < 0 ? '' : v; }
+  function first(a) { for (var i = 0; i < a.length; i++) if (ok(a[i])) return ok(a[i]); return ''; }
+  function read(k) { try { var v = localStorage.getItem(k); try { v = JSON.parse(v); } catch (e) {} v = String(v || '').toLowerCase().slice(0, 2); return NAME[v] ? v : ''; } catch (e) { return ''; } }
+  function write(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var asked = ok(new URLSearchParams(location.search).get('lang')), saved = first(['ohl_lang', 'ohl_lang_alt', 'ohl_play_lang'].map(read));
+  var api = { lang: asked || saved || first([].concat(navigator.languages || navigator.language || [])) || 'en', open: false, onchange: null, end: end, again: again };
+  if (list.length < 2) return api;
+
+  var css = document.createElement('style');
+  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:env(safe-area-inset-bottom);font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
+    + '#lg.off{opacity:0;pointer-events:none}'
+    + '#lg button{all:unset;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
+    + '#lg svg{width:20px;height:20px;fill:currentColor;opacity:.62}#lg button:focus-visible{color:#ffb84d}'
+    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
+    + '#lg .l button{flex:none;width:auto;height:48px;min-width:120px;justify-content:flex-start;color:#fff;filter:none}#lg .l button:first-child{margin-top:auto}#lg .l button[aria-current]{color:#ffb84d}#lg .l+.k{position:relative;color:#fff;filter:none}#lg .l+.k svg{opacity:1}'
+    + '@media(max-height:430px){#lg .l button{height:44px;min-width:0}#lg .l{flex-wrap:wrap;align-content:flex-start;gap:0 28px}#lg .l button:first-child{margin-top:0}}@media(prefers-reduced-motion:reduce){#lg{transition:none}}';
+  document.head.append(css);
+  var box = document.createElement('div'); box.id = 'lg';
+  var ICON = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m468.3-74.02 185.48-488.13h91.44L930.46-74.02h-74.09l-42.13-109.35H583.28L541.15-74.02H468.3ZM159.13-193.35l-47.98-47.98 200.05-199.8q-52.68-54.91-87.66-109.65-34.98-54.74-52.26-107.07h75.29q14.56 40.13 41.94 81.18 27.38 41.04 71.66 86.56 45.53-48 83.81-116.18 38.28-68.19 54.56-131.56H32.83v-68.37h290v-80h68.37v80h290v68.37H570.59q-17.24 77.05-62.1 158.43-44.86 81.38-100.82 139.05l93.4 95.15-27.11 72.33L358.7-392.15l-199.57 198.8Zm447.78-53.39h183.7l-91.85-243.22-91.85 243.22Z"/></svg>';
+  function button(cls, l, click) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; if (l) { b.textContent = NAME[l]; b.lang = l === 'zh' ? 'zh-Hant' : l; } b.onclick = click; return b; }
+  function draw(focus) {
+    box.textContent = '';
+    var two = list.length === 2, next = list[list[0] === api.lang ? 1 : 0];
+    var k = button('k', '', function () { if (two) set(next); else { tapped = true; api.open = !api.open; draw(true); } });
+    k.innerHTML = ICON; k.setAttribute('aria-label', 'Language: ' + (two ? NAME[next] : NAME[api.lang]));
+    if (!two) k.setAttribute('aria-expanded', String(api.open));
+    if (api.open) {
+      var l = document.createElement('div'); l.className = 'l';
+      list.forEach(function (v) { var b = button('', v, function () { set(v); }); if (v === api.lang) b.setAttribute('aria-current', 'true'); l.append(b); });
+      l.addEventListener('pointerup', function (e) { if (e.target === l) { api.open = false; draw(); } });
+      box.append(l);
+    }
+    box.append(k);
+    if (focus) k.focus({ preventScroll: true });
+  }
+  function html() { document.documentElement.lang = api.lang === 'zh' ? 'zh-Hant' : api.lang; }
+  function set(v) {
+    api.open = false; tapped = true; if (at !== 'end') at = 'start';
+    var all = read('ohl_lang');
+    if (all && !ok(all)) write('ohl_lang_alt', JSON.stringify(v)); // 他要的語言這頁沒有：另外記，不洗掉他在別頁的選擇
+    else { write('ohl_lang', JSON.stringify(v)); write('ohl_play_lang', v); } // ohl_play_lang：還沒換成這一段的作品在讀
+    var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); try { history.replaceState(null, '', u); } catch (e) {} }
+    var was = api.lang; api.lang = v; html(); if (v !== was && api.onchange) api.onchange(was); draw(); look();
+  }
+  // start 開頭 → 沒點、碰了畫面 → play 玩的時候 → 結束畫面 → end → 重來 → 點過就再輪一次，沒點過就 done
+  var at = 'start', over = false, tapped = false;
+  function look() { box.classList.toggle('off', !api.open && !(opt && opt.stay) && at !== 'start' && !(at === 'end' && over)); }
+  function end(v) { over = v !== false; if (over && (at === 'start' || at === 'play')) { at = 'end'; tapped = false; } look(); }
+  function again(on) { over = false; if (at === 'end') at = tapped || on ? 'play' : 'done'; look(); }
+  addEventListener('pointerdown', function (e) { if (at === 'start' && !box.contains(e.target)) { at = 'play'; look(); } }, true);
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  box.addEventListener('keydown', function (e) { if (e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Escape' && api.open) { api.open = false; draw(true); } });
+  html(); document.body.append(box); draw();
+  return api;
+}
+</script>
+<script id="more-key">
+/* 「看別的作品」：玩完之後的去處，所有網頁作品共用。正本 js/more-key.js，頁面整段照抄（規格：tests/covers.*）。
+   用法：OhlMore(LK) 跟語言鍵同一個時機，LK.end() 出現、LK.again() 收起；沒有語言鍵的頁面用 const M = OhlMore(); M.show(true／false)。
+   放右下角（語言鍵在左下角）；被嵌在別人網站裡時不出現，那些平台不准放外連。 */
+function OhlMore(LK) {
+  var WORD = { zh: '看別的作品', en: 'More like this', ja: 'ほかの作品', ko: '다른 작품', es: 'Más así', de: 'Mehr davon', fr: 'D’autres' };
+  var a = document.createElement('a'), css = document.createElement('style'), api = { show: show };
+  if (window.top !== window) return api;
+  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
+    + '#more.off{opacity:0;pointer-events:none;visibility:hidden}#more:focus-visible{outline:none;color:#ffb84d;opacity:1}@media(prefers-reduced-motion:reduce){#more{transition:none}}';
+  document.head.append(css);
+  a.id = 'more'; a.className = 'off';
+  function word() { var l = document.documentElement.lang.slice(0, 2); if (!WORD[l]) l = 'en'; a.textContent = WORD[l]; a.href = 'https://onholdlab.com/?lang=' + l + '#works'; }
+  function show(v) { a.classList.toggle('off', v === false); }
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { a.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  new MutationObserver(word).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  word(); document.body.append(a);
+  if (LK) { var end = LK.end, again = LK.again; LK.end = function (v) { end(v); show(v !== false); }; LK.again = function (on) { again(on); show(false); }; }
+  return api;
+}
+</script>
+<script>
+const LK=OhlLang(['zh','en']);OhlMore(LK);let lang=LK.lang,zh=lang==='zh';
+const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
+function fit(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0);window.onfit&&onfit()}
+addEventListener('resize',fit);
+// 聲音：只用雜訊和低頻敲擊，不放有音高的電子音
+let ac=null,nb=null;function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}}if(ac&&ac.state==='suspended')ac.resume()}
+function hiss(f=2000,q=1,v=.2,t=.08,type='bandpass'){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain(),n=ac.currentTime;s.buffer=nb;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);s.connect(b).connect(a).connect(ac.destination);s.start(n,Math.random()*.6,t+.02)}
+function thump(f=150,v=.4,t=.12){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain(),n=ac.currentTime;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.35,n+t);a.gain.setValueAtTime(v,n);a.gain.exponentialRampToValueAtTime(.0005,n+t);o.connect(a).connect(ac.destination);o.start(n);o.stop(n+t+.02)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.test(navigator.userAgent)){await navigator.share({url,text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  let ok=false;try{await navigator.clipboard.writeText(url);ok=true}catch(e){const a=document.createElement('textarea');a.value=url;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+  if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
+let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
+
+
+const words=()=>zh?{s:['按住就喝，移動吸管找珍珠','茶和珍珠要一起喝完'],dry:n=>[`茶喝完了，還有 ${n} 顆`,'大家都會遇到'],flip:'倒過來拍',again:'再一杯',snd:'傳給朋友',pat:['拍杯底','點杯子'],left:n=>`還有 ${n} 顆`,one:['最後一顆','它不下來'],one2:['它黏住了','用力拍'],one3:['店員在看你','繼續拍'],out:k=>['喝完了，一顆不剩',`拍了 ${k} 下`],perf:['茶和珍珠一起喝完','這杯沒有遺憾'],tea:p=>['珍珠先吃完了',`剩下 ${p}% 是普通奶茶`],txt:s=>`珍奶挑戰：${s}`}
+:{s:['Hold to drink. Steer the straw','Finish tea and pearls together'],dry:n=>[`No tea left. ${n} pearl${n>1?'s':''} still here`,'It happens to everyone'],flip:'Flip and tap',again:'Another cup',snd:'Send to a friend',pat:['Tap the bottom','Tap the cup'],left:n=>`${n} left`,one:['The last one','It will not come down'],one2:['It is stuck','Harder'],one3:['The staff are watching','Keep going'],out:k=>['All gone',`${k} taps`],perf:['Tea and pearls, together','No regrets'],tea:p=>['Pearls gone first',`The last ${p}% is plain milk tea`],txt:s=>`Bubble tea: ${s}`};let T=words();
+// 複製連結的提示還在的時候，先記著，等它換回來
+const lab=(k,v)=>{const b=$(k);if(b.dataset.t)b.dataset.t=v;else b.textContent=v};
+const names=()=>{lab('#flip',T.flip);lab('#again',T.again);lab('#snd',T.snd)};names();
+let said;const say=f=>{said=f;const a=f(),m=$('#m');m.textContent=a[0];if(a[1]){const s=document.createElement('small');s.textContent=a[1];m.append(s)}};const ui=(...on)=>{for(const k of['flip','again','snd'])$('#'+k).hidden=!on.includes(k);$('#u').classList.toggle('on',on.length>0);LK.end(on.includes('snd'))};
+LK.onchange=()=>{lang=LK.lang;zh=lang==='zh';T=words();names();say(said)};
+let cw,cb,top_,bot,cx,rr,B=[],tea,mode,suck=0,sx,sy,px,py,up_=[],rot=0,rotT=0,pats=0,stick=0,res='',shk=0,ice=[],bub=[],slurp=0,N=30,cool=0,msgT=0;
+window.onfit=()=>{cw=Math.min(W*.68,300);cb=cw*.76;top_=H*.25;bot=Math.min(H*.86,H-104);cx=W/2;rr=cw*.045;if(!B.length)reset()};
+const wx=y=>mix(cw,cb,clamp((y-top_)/(bot-top_),0,1))/2; // 杯子半寬
+function reset(){B=Array.from({length:N},(_,i)=>({x:cx+rand(cb*.4,-cb*.4),y:bot-rr-rand(cw*.34),vx:0,vy:0}));tea=1;mode='drink';suck=0;up_=[];rot=0;rotT=0;pats=0;sx=px=cx+cw*.1;sy=py=bot-cw*.5;say(()=>T.s);ui();LK.again()}
+const level=()=>mix(bot-2,top_+(bot-top_)*.13,tea);
+cv.addEventListener('pointerdown',e=>{audio();if(mode==='drink'){suck=1;px=e.clientX;py=e.clientY}else if(mode==='pat'){pats++;shk=1;thump(115,.7,.09);hiss(500,1.4,.3,.05);buzz(18);const n=B.length;let keep=B.filter(b=>!b.free).length;for(const b of B){if(b.free)continue;if(n===1){stick++;if(stick===3)say(()=>T.one2);if(stick===7)say(()=>T.one3);if(stick>=11){b.free=1}}else if(keep>1&&Math.random()<.34+.5/n){b.free=1;keep--;b.vx=rand(90,-90);b.vy=-rand(160)}}}});
+cv.addEventListener('pointermove',e=>{if(suck){px=e.clientX;py=e.clientY}});const off=()=>{suck=0};addEventListener('pointerup',off);addEventListener('pointercancel',off);
+$('#flip').onclick=()=>{audio();mode='pat';rotT=Math.PI;stick=0;for(const b of B){b.free=0}say(()=>T.pat);ui();hiss(900,1,.3,.2)};$('#again').onclick=()=>{audio();reset()};$('#snd').onclick=()=>share('https://onholdlab.com/boba/',T.txt(res()),$('#snd'));
+function end(f){res=()=>{const a=f();return a[0]+(zh?'，':'. ')+(a[1]||'')};say(f);mode='end';setTimeout(()=>ui('again','snd'),700)}
+run((dt,t)=>{
+ // 吸管尖端跟手指，手指上方一點點看得到
+ const ty=clamp(py-34,top_+30,bot-6),tw=wx(ty)-8;sx=mix(sx,clamp(px,cx-tw,cx+tw),1-Math.exp(-dt*18));sy=mix(sy,ty,1-Math.exp(-dt*18));const ly=level(),wet=sy>ly||sy>bot-rr*4;
+ if(mode==='drink'&&suck){slurp-=dt;if(tea>0&&wet){tea=Math.max(0,tea-dt*.052);if(slurp<0){slurp=.07;hiss(rand(700,420),3,.1,.08)}}else if(slurp<0){slurp=.05;hiss(rand(1500,700),1.2,.22,.06);buzz(6)}}
+ cool-=dt;const S=3,q=dt/S;for(let k=0;k<S;k++){for(const b of B){if(mode==='pat'||rot>.5){if(b.free){b.vy-=1500*q;b.y+=b.vy*q;b.x+=b.vx*q;const w=wx(b.y)-rr-4;if(b.x<cx-w){b.x=cx-w;b.vx*=-.4}if(b.x>cx+w){b.x=cx+w;b.vx*=-.4}}continue}
+   const under=b.y>ly;b.vy+=(under?520:1500)*q;const dr=under?3.2:.6;b.vx*=1-dr*q;b.vy*=1-dr*q;
+   if(suck&&mode==='drink'){const dx=sx-b.x,dy=sy-b.y,d=Math.hypot(dx,dy),pull=wet&&tea>0?1:.22,R=cw*.15;if(d<R){const a=(1-d/R)*5200*pull;b.vx+=dx/d*a*q;b.vy+=dy/d*a*q;if(d<rr*1.35&&cool<=0&&Math.random()<(pull>.5?.6:.04)){b.in=1;cool=pull>.5?.46:1.3}}}
+   b.x+=b.vx*q;b.y+=b.vy*q;const w=wx(b.y)-rr-3;if(b.x<cx-w){b.x=cx-w;b.vx*=-.3}if(b.x>cx+w){b.x=cx+w;b.vx*=-.3}if(b.y>bot-rr-4){b.y=bot-rr-4;b.vy*=-.2;b.vx*=1-3*q}}
+  if(mode!=='pat')for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d<rr*2&&d>0){const m=(rr*2-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*m;a.y-=ny*m;b.x+=nx*m;b.y+=ny*m;const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){a.vx+=v*nx*.55;a.vy+=v*ny*.55;b.vx-=v*nx*.55;b.vy-=v*ny*.55}}}}
+ for(const b of B)if(b.in){up_.push(0);thump(rand(420,300),.3,.06);buzz(12)}B=B.filter(b=>!b.in);up_=up_.map(v=>v+dt*3.4).filter(v=>{if(v>=1){hiss(1200,2,.12,.03)}return v<1});
+ if(mode==='pat'){const n=B.length;B=B.filter(b=>b.y>top_-120);if(B.length!==n){hiss(800,2,.2,.05);if(!B.length)end(()=>T.out(pats));else if(B.length===1){stick=0;say(()=>T.one)}else{const n=B.length;say(()=>[T.left(n),T.pat[0]])}}}
+ if(mode==='drink'){if(!B.length&&!up_.length){if(tea<.06){tea=0;end(()=>T.perf)}else{const p=Math.round(tea*100);end(()=>T.tea(p))}}else if(tea<=0){mode='dry';{const n=B.length;say(()=>T.dry(n))}setTimeout(()=>{if(mode==='dry')ui('flip','again')},500)}}
+ rot+=(rotT-rot)*(1-Math.exp(-dt*7));shk*=Math.exp(-dt*12);
+ // 畫
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#efe5d6');bg.addColorStop(1,'#dccab3');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const my=(top_+bot)/2+H*.0;g.save();g.translate(cx,my+Math.sin(t*60)*shk*2-(rot>.01?shk*-9:0));g.rotate(rot);g.translate(-cx,-my);
+ const cup=(o=0)=>{g.beginPath();g.moveTo(cx-cw/2+o,top_);g.lineTo(cx-cb/2+o,bot-14);g.quadraticCurveTo(cx-cb/2+o+2,bot-o,cx-cb/2+18,bot-o);g.lineTo(cx+cb/2-18,bot-o);g.quadraticCurveTo(cx+cb/2-o-2,bot-o,cx+cb/2-o,bot-14);g.lineTo(cx+cw/2-o,top_);g.closePath()};
+ if(rot<.3){g.fillStyle='rgba(80,50,25,.14)';g.beginPath();g.ellipse(cx,bot+6,cb*.6,12,0,0,TAU);g.fill()}
+ g.fillStyle='rgba(255,255,255,.42)';cup();g.fill();
+ g.save();cup(5);g.clip();if(tea>0){const q=g.createLinearGradient(0,ly,0,bot);q.addColorStop(0,'#d9ac7c');q.addColorStop(.5,'#c9935f');q.addColorStop(1,'#a96f40');g.fillStyle=q;g.beginPath();g.moveTo(0,H);g.lineTo(0,ly);for(let x=0;x<=W;x+=10)g.lineTo(x,ly+Math.sin(x*.05+t*3)*(suck?2:.8));g.lineTo(W,H);g.fill();g.fillStyle='rgba(255,236,208,.5)';g.fillRect(0,ly-1,W,5)}else{g.fillStyle='rgba(170,112,64,.28)';g.fillRect(0,bot-12,W,12)}g.restore();
+ // 吸管
+ const stx=cx+cw*.17,sty=top_-H*.085,straw=mode==='drink'||mode==='dry'||mode==='end'&&rot<.3;if(straw){const dx=sx-stx,dy=sy-sty,L=Math.hypot(dx,dy),a=Math.atan2(dx,dy),w=rr*1.42;g.save();g.translate(stx,sty);g.rotate(-a);g.fillStyle='rgba(224,92,58,.88)';g.fillRect(-w,0,w*2,L);g.fillStyle='rgba(255,255,255,.28)';g.fillRect(-w*.7,0,w*.42,L);g.fillStyle='rgba(120,30,10,.25)';g.fillRect(w*.55,0,w*.45,L);if(suck&&wet&&tea>0&&mode==='drink'){g.fillStyle='rgba(190,130,80,.5)';g.fillRect(-w*.8,0,w*1.6,L)}for(const v of up_){pearl(0,mix(L,0,v))}g.restore()}
+ for(const b of B)pearl(b.x,b.y);
+ g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2.5;cup();g.stroke();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(cx-cw/2+16,top_+14);g.lineTo(cx-cw/2+28,top_+14);g.lineTo(cx-cb/2+24,bot-30);g.lineTo(cx-cb/2+16,bot-30);g.fill();
+ if(mode!=='pat'&&rot<.3){g.fillStyle='rgba(255,255,255,.55)';g.fillRect(cx-cw/2-5,top_-5,cw+10,7)}
+ g.restore();
+});
+function pearl(x,y){const q=g.createRadialGradient(x-rr*.35,y-rr*.4,rr*.1,x,y,rr);q.addColorStop(0,'#7a5140');q.addColorStop(.35,'#3a2118');q.addColorStop(1,'#170b07');g.fillStyle=q;g.beginPath();g.arc(x,y,rr,0,TAU);g.fill();g.fillStyle='rgba(255,240,225,.55)';g.beginPath();g.arc(x-rr*.38,y-rr*.42,rr*.17,0,TAU);g.fill()}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "說明": "各平台的尺寸和規則只寫在這裡。平台改規定時改這一份，重跑 node scripts/covers.mjs 就全部換新。checked 是上次對過官方頁面的日期。",
+  "checked": "2026-12-23",
+  "card": { "w": 1200, "h": 630, "maxKB": 300, "why": "貼連結時平台自己來讀。Apple 建議寬 900 以上、不放字；WhatsApp 上限 600 KB，取較嚴的 300 KB。", "source": ["https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages", "https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/", "https://docs.discord.com/developers/link-previews/overview"] },
+  "icon": { "w": 180, "h": 180, "fill": 0.92, "why": "瀏覽器分頁、書籤、手機主畫面。" },
+  "upload": {
+    "square": { "w": 800, "h": 800, "for": "CrazyGames；Poki 要 628 以上" },
+    "portrait": { "w": 800, "h": 1200, "for": "CrazyGames" },
+    "landscape": { "w": 1920, "h": 1080, "for": "CrazyGames" },
+    "itch": { "w": 630, "h": 500, "for": "itch.io" }
+  },
+  "uploadSource": ["https://docs.crazygames.com/requirements/game-covers/", "https://sdk.poki.com/game-thumbnail"],
+  "frame": { "fill": 0.8, "why": "主體佔畫面高度的比例；寬圖往右讓一點，因為 X 把標題疊在左下角，但主體要留在正中的方形裡，聊天軟體會裁成方圖。" },
+  "stale": { "limit": 20, "why": "重拍的圖和存檔的圖差多少（佔主體的百分比）算過時。2026-12-23 實測：同一版重拍 0～10，換一個時刻或換舊封面 23 以上。" }
+}
