@@ -1,7 +1,7 @@
 /* 語言鍵：所有網頁作品共用。正本 js/lang-key.js，頁面整段照抄（規格：tests/lang-key.*）。
    用法：const LK = OhlLang(['zh','en',…]); LK.lang 是現在的語言；LK.onchange = () => 把畫面上的字換掉；LK.open 清單是不是開著。
    短作品（一局大約一分鐘內）：開頭出現，沒點、去碰畫面就消失；一局結束、有分享的那個畫面再出現；重來而且沒點過，之後就不再出現。
-     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來。
+     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來，LK.again(true) 接著朋友的作品做（不算重來）。
    長作品（像視覺小說）：OhlLang([…], { stay: true })，一直在左下角，不會自己消失。
    頁面語言：網址 ?lang= → 親手選過的（ohl_lang；這頁沒有那個語言時看 ohl_lang_alt）→ 瀏覽器 → 英文。
    圖示：Google Material Symbols「translate」（Apache 2.0）。 */
@@ -54,8 +54,8 @@ function OhlLang(list, opt) {
   // start 開頭 → 沒點、碰了畫面 → play 玩的時候 → 結束畫面 → end → 重來 → 點過就再輪一次，沒點過就 done
   var at = 'start', over = false, tapped = false;
   function look() { box.classList.toggle('off', !api.open && !(opt && opt.stay) && at !== 'start' && !(at === 'end' && over)); }
-  function end(v) { over = v !== false; if (over && at === 'play') { at = 'end'; tapped = false; } look(); }
-  function again() { over = false; if (at === 'end') at = tapped ? 'play' : 'done'; look(); }
+  function end(v) { over = v !== false; if (over && (at === 'start' || at === 'play')) { at = 'end'; tapped = false; } look(); }
+  function again(on) { over = false; if (at === 'end') at = tapped || on ? 'play' : 'done'; look(); }
   addEventListener('pointerdown', function (e) { if (at === 'start' && !box.contains(e.target)) { at = 'play'; look(); } }, true);
   ['pointerdown', 'pointerup', 'click'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }); });
   box.addEventListener('keydown', function (e) { if (e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Escape' && api.open) { api.open = false; draw(true); } });

@@ -97,6 +97,39 @@ test('畫什麼，炸什麼：看完朋友的，畫自己的時候讓開，自�
   await shown(page);
 });
 
+test('畫什麼，炸什麼：看朋友的煙火時點過畫面，自己那局結束還是看得到鍵；按分享時鍵不會跑掉', async ({ page }) => {
+  test.setTimeout(60000);
+  await open(page, '/firework/?lang=en#0099_9900');
+  await page.waitForTimeout(500); await page.mouse.click(200, 200); await gone(page);
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 12000 });
+  await shown(page);
+  await page.click('#snd'); await page.waitForTimeout(300); await shown(page);
+  await draw(page); await gone(page);
+  await page.click('#go');
+  await expect(page.locator('#u.on #snd')).toBeVisible({ timeout: 8000 });
+  await shown(page);
+});
+
+test('敲：撥過朋友傳來的戒指，加上我的圖案，自己彎好時還是看得到鍵', async ({ page }) => {
+  test.setTimeout(180000);
+  await open(page, '/ring/?dpr=.5&lang=en');
+  test.skip(!await ring(page), '這台機器不能算圖');
+  await draw(page); await page.click('#use'); await page.waitForFunction(() => __ring.S.mode === 'flat', null, { timeout: 20000 });
+  await bend(page);
+  await expect(page.locator('#send.on')).toBeVisible({ timeout: 60000 });
+  await expect.poll(() => page.evaluate(() => location.hash.length)).toBeGreaterThan(20);
+  const hash = await page.evaluate(() => location.hash);
+  await page.goto('about:blank'); await page.goto('/ring/?dpr=.5&lang=en' + hash);
+  await expect(page.locator('#add.on')).toBeVisible({ timeout: 90000 });
+  await page.mouse.move(120, 400); await page.mouse.down(); await page.mouse.move(260, 400, { steps: 5 }); await page.mouse.up();
+  await shown(page);
+  await page.click('#add'); await draw(page); await gone(page);
+  await page.click('#use'); await page.waitForFunction(() => __ring.S.mode === 'flat', null, { timeout: 20000 });
+  await bend(page);
+  await expect(page.locator('#send.on')).toBeVisible({ timeout: 60000 });
+  await shown(page);
+});
+
 test('敲：敲的時候不冒出來，彎成戒指後出現，轉戒指時不閃，重來就不再出現', async ({ page }) => {
   test.setTimeout(150000);
   const errors = await open(page, '/ring/?dpr=.5&lang=en');

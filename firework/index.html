@@ -59,7 +59,7 @@ button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{c
 /* 語言鍵：所有網頁作品共用。正本 js/lang-key.js，頁面整段照抄（規格：tests/lang-key.*）。
    用法：const LK = OhlLang(['zh','en',…]); LK.lang 是現在的語言；LK.onchange = () => 把畫面上的字換掉；LK.open 清單是不是開著。
    短作品（一局大約一分鐘內）：開頭出現，沒點、去碰畫面就消失；一局結束、有分享的那個畫面再出現；重來而且沒點過，之後就不再出現。
-     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來。
+     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來，LK.again(true) 接著朋友的作品做（不算重來）。
    長作品（像視覺小說）：OhlLang([…], { stay: true })，一直在左下角，不會自己消失。
    頁面語言：網址 ?lang= → 親手選過的（ohl_lang；這頁沒有那個語言時看 ohl_lang_alt）→ 瀏覽器 → 英文。
    圖示：Google Material Symbols「translate」（Apache 2.0）。 */
@@ -112,8 +112,8 @@ function OhlLang(list, opt) {
   // start 開頭 → 沒點、碰了畫面 → play 玩的時候 → 結束畫面 → end → 重來 → 點過就再輪一次，沒點過就 done
   var at = 'start', over = false, tapped = false;
   function look() { box.classList.toggle('off', !api.open && !(opt && opt.stay) && at !== 'start' && !(at === 'end' && over)); }
-  function end(v) { over = v !== false; if (over && at === 'play') { at = 'end'; tapped = false; } look(); }
-  function again() { over = false; if (at === 'end') at = tapped ? 'play' : 'done'; look(); }
+  function end(v) { over = v !== false; if (over && (at === 'start' || at === 'play')) { at = 'end'; tapped = false; } look(); }
+  function again(on) { over = false; if (at === 'end') at = tapped || on ? 'play' : 'done'; look(); }
   addEventListener('pointerdown', function (e) { if (at === 'start' && !box.contains(e.target)) { at = 'play'; look(); } }, true);
   ['pointerdown', 'pointerup', 'click'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }); });
   box.addEventListener('keydown', function (e) { if (e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Escape' && api.open) { api.open = false; draw(true); } });
@@ -164,7 +164,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function show(){const id=++seq;mode='show';ui();for(let i=0;i<shells.length;i++){if(id!==seq)return;launch(shells[i],W*(shells.length>1?.5+(i%2?.06:-.06):.5),HZ*.42,1,i);await wait(shells.length>3?2300:3300)}if(id===seq&&shells.length>1)await barrage(id);}
 async function barrage(id=++seq){mode='show';ui();const n=Math.max(shells.length,3);for(let r=0;r<2;r++)for(let i=0;i<n;i++){if(id!==seq)return;const s=shells[i%shells.length];launch(s,W*rand(.8,.2),HZ*rand(.62,.24),rand(.55,.38),i+r);await wait(230)}await wait(900);if(id!==seq)return;for(let i=0;i<shells.length&&i<3;i++)launch(shells[shells.length-1-i],W/2,HZ*.42,1-i*.22,i);await wait(3400)}
 function after(){say(given?()=>[T.your[0]]:null);ui('re','snd',...(shells.length>1?['all']:[]));reK='more';names();mode='idle'}
-function toDraw(){LK.again();seq++;mode='draw';cur=[];say(()=>T.d);ui()}
+function toDraw(){LK.again(!!given);seq++;mode='draw';cur=[];say(()=>T.d);ui()}
 $('#go').onclick=async()=>{audio();if(!cur.length)return;const s=norm(cur);shells.push(s);if(shells.length>10)shells.shift();cur=[];mode='show';say();ui();try{history.replaceState(null,'','#'+enc())}catch(e){}const id=++seq;launch(s,W/2,HZ*.42,1,shells.length-1);await wait(3600);if(id===seq){given=0;after()}};
 $('#re').onclick=()=>{audio();toDraw()};$('#all').onclick=async()=>{audio();say();const id=++seq;await barrage(id);if(id===seq)after()};$('#snd').onclick=()=>share('https://onholdlab.com/firework/#'+enc(),T.txt,$('#snd'));
 cv.addEventListener('pointerdown',e=>{audio();if(mode==='idle'){toDraw()}if(mode!=='draw'||cur.length>=12)return;line={id:e.pointerId,p:[[e.clientX,e.clientY]]};cur.push(line.p);say();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
