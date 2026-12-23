@@ -48,7 +48,6 @@ html,body{overflow:hidden;overscroll-behavior:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#05060d;color:#fff;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#lg{position:fixed;z-index:8;left:14px;bottom:calc(2px + env(safe-area-inset-bottom));display:flex;gap:12px;font-size:13px;opacity:.62;transition:opacity .4s}#lg.off{opacity:0;pointer-events:none}#lg button{padding:7px 4px}
 button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#ffd34d}
 #m{position:fixed;left:24px;right:24px;top:calc(26px + env(safe-area-inset-top));font-size:21px;font-weight:700;pointer-events:none;transition:opacity .4s}#m small{display:block;font-weight:500;font-size:14px;color:#97a0b8}#u{position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:34px;opacity:0;pointer-events:none;transition:opacity .3s}#u.on{opacity:1;pointer-events:auto}#u button{font-size:20px;font-weight:700;padding:12px 8px;color:#ffe2a0}#u button[hidden]{display:none}
 </style>
@@ -56,12 +55,74 @@ button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{c
 </head>
 <body>
 <canvas id="c"></canvas><div id="m" aria-live="polite"></div><div id="u"><button type="button" id="go"></button><button type="button" id="re"></button><button type="button" id="all"></button><button type="button" id="snd"></button></div>
+<script id="lang-key">
+/* 語言鍵：所有網頁作品共用。正本 js/lang-key.js，頁面整段照抄（規格：tests/lang-key.*）。
+   用法：const LK = OhlLang(['zh','en',…]); LK.lang 是現在的語言；LK.onchange = () => 把畫面上的字換掉；LK.open 清單是不是開著。
+   短作品（一局大約一分鐘內）：開頭出現，沒點、去碰畫面就消失；一局結束、有分享的那個畫面再出現；重來而且沒點過，之後就不再出現。
+     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來。
+   長作品（像視覺小說）：OhlLang([…], { stay: true })，一直在左下角，不會自己消失。
+   頁面語言：網址 ?lang= → 親手選過的（ohl_lang；這頁沒有那個語言時看 ohl_lang_alt）→ 瀏覽器 → 英文。
+   圖示：Google Material Symbols「translate」（Apache 2.0）。 */
+function OhlLang(list, opt) {
+  var NAME = { zh: '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', de: 'Deutsch', fr: 'Français' };
+  function ok(v) { v = String(v || '').toLowerCase().slice(0, 2); return list.indexOf(v) < 0 ? '' : v; }
+  function first(a) { for (var i = 0; i < a.length; i++) if (ok(a[i])) return ok(a[i]); return ''; }
+  function read(k) { try { var v = localStorage.getItem(k); try { v = JSON.parse(v); } catch (e) {} v = String(v || '').toLowerCase().slice(0, 2); return NAME[v] ? v : ''; } catch (e) { return ''; } }
+  function write(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var asked = ok(new URLSearchParams(location.search).get('lang')), saved = first(['ohl_lang', 'ohl_lang_alt', 'ohl_play_lang'].map(read));
+  var api = { lang: asked || saved || first([].concat(navigator.languages || navigator.language || [])) || 'en', open: false, onchange: null, end: end, again: again };
+  if (list.length < 2) return api;
+
+  var css = document.createElement('style');
+  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:env(safe-area-inset-bottom);font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
+    + '#lg.off{opacity:0;pointer-events:none}'
+    + '#lg button{all:unset;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
+    + '#lg svg{width:20px;height:20px;fill:currentColor;opacity:.62}#lg button:focus-visible{color:#ffb84d}'
+    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
+    + '#lg .l button{flex:none;width:auto;height:48px;min-width:120px;justify-content:flex-start;color:#fff;filter:none}#lg .l button:first-child{margin-top:auto}#lg .l button[aria-current]{color:#ffb84d}#lg .l+.k{position:relative;color:#fff;filter:none}#lg .l+.k svg{opacity:1}'
+    + '@media(max-height:430px){#lg .l button{height:44px;min-width:0}#lg .l{flex-wrap:wrap;align-content:flex-start;gap:0 28px}#lg .l button:first-child{margin-top:0}}@media(prefers-reduced-motion:reduce){#lg{transition:none}}';
+  document.head.append(css);
+  var box = document.createElement('div'); box.id = 'lg';
+  var ICON = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m468.3-74.02 185.48-488.13h91.44L930.46-74.02h-74.09l-42.13-109.35H583.28L541.15-74.02H468.3ZM159.13-193.35l-47.98-47.98 200.05-199.8q-52.68-54.91-87.66-109.65-34.98-54.74-52.26-107.07h75.29q14.56 40.13 41.94 81.18 27.38 41.04 71.66 86.56 45.53-48 83.81-116.18 38.28-68.19 54.56-131.56H32.83v-68.37h290v-80h68.37v80h290v68.37H570.59q-17.24 77.05-62.1 158.43-44.86 81.38-100.82 139.05l93.4 95.15-27.11 72.33L358.7-392.15l-199.57 198.8Zm447.78-53.39h183.7l-91.85-243.22-91.85 243.22Z"/></svg>';
+  function button(cls, l, click) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; if (l) { b.textContent = NAME[l]; b.lang = l === 'zh' ? 'zh-Hant' : l; } b.onclick = click; return b; }
+  function draw(focus) {
+    box.textContent = '';
+    var two = list.length === 2, next = list[list[0] === api.lang ? 1 : 0];
+    var k = button('k', '', function () { if (two) set(next); else { tapped = true; api.open = !api.open; draw(true); } });
+    k.innerHTML = ICON; k.setAttribute('aria-label', 'Language: ' + (two ? NAME[next] : NAME[api.lang]));
+    if (!two) k.setAttribute('aria-expanded', String(api.open));
+    if (api.open) {
+      var l = document.createElement('div'); l.className = 'l';
+      list.forEach(function (v) { var b = button('', v, function () { set(v); }); if (v === api.lang) b.setAttribute('aria-current', 'true'); l.append(b); });
+      l.addEventListener('pointerup', function (e) { if (e.target === l) { api.open = false; draw(); } });
+      box.append(l);
+    }
+    box.append(k);
+    if (focus) k.focus({ preventScroll: true });
+  }
+  function html() { document.documentElement.lang = api.lang === 'zh' ? 'zh-Hant' : api.lang; }
+  function set(v) {
+    api.open = false; tapped = true; if (at !== 'end') at = 'start';
+    var all = read('ohl_lang');
+    if (all && !ok(all)) write('ohl_lang_alt', JSON.stringify(v)); // 他要的語言這頁沒有：另外記，不洗掉他在別頁的選擇
+    else { write('ohl_lang', JSON.stringify(v)); write('ohl_play_lang', v); } // ohl_play_lang：還沒換成這一段的作品在讀
+    var u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); try { history.replaceState(null, '', u); } catch (e) {} }
+    var was = api.lang; api.lang = v; html(); if (v !== was && api.onchange) api.onchange(was); draw(); look();
+  }
+  // start 開頭 → 沒點、碰了畫面 → play 玩的時候 → 結束畫面 → end → 重來 → 點過就再輪一次，沒點過就 done
+  var at = 'start', over = false, tapped = false;
+  function look() { box.classList.toggle('off', !api.open && !(opt && opt.stay) && at !== 'start' && !(at === 'end' && over)); }
+  function end(v) { over = v !== false; if (over && at === 'play') { at = 'end'; tapped = false; } look(); }
+  function again() { over = false; if (at === 'end') at = tapped ? 'play' : 'done'; look(); }
+  addEventListener('pointerdown', function (e) { if (at === 'start' && !box.contains(e.target)) { at = 'play'; look(); } }, true);
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  box.addEventListener('keydown', function (e) { if (e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Escape' && api.open) { api.open = false; draw(true); } });
+  html(); document.body.append(box); draw();
+  return api;
+}
+</script>
 <script>
-window.PAGE_LANGS=["zh", "en", "ja", "ko", "es", "de", "fr"];
-// 語言：網址 ?lang= 最優先，再來是自己選過的，最後跟瀏覽器走
-const LANGS=window.PAGE_LANGS||['zh','en'],LN={zh:'中文',en:'English',ja:'日本語',ko:'한국어',es:'Español',de:'Deutsch',fr:'Français'};
-const lang=(()=>{const ok=v=>{v=String(v||'').toLowerCase().slice(0,2);return LANGS.includes(v)?v:''};let s='';try{s=localStorage.getItem('ohl_play_lang')}catch(e){}for(const v of[new URLSearchParams(location.search).get('lang'),s,...(navigator.languages||[navigator.language])])if(ok(v))return ok(v);return'en'})();
-const zh=lang==='zh';document.documentElement.lang=zh?'zh-Hant':lang;const tr=(t,m)=>Object.assign(t,m[lang]||{});
+const LK=OhlLang(['zh','en','ja','ko','es','de','fr']);let lang=LK.lang,zh=lang==='zh';
 const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
@@ -77,23 +138,18 @@ async function share(url,text,el){try{if(navigator.share&&/Mobi|Android|iPhone/.
   if(el&&!el.dataset.t){el.dataset.t=el.textContent;el.textContent=ok?(zh?'連結複製好了':'Link copied'):url;setTimeout(()=>{el.textContent=el.dataset.t;delete el.dataset.t},ok?1600:6000)}}
 let T0=performance.now(),last=T0;function run(f){fit();const l=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;f(dt,t/1000);requestAnimationFrame(l)};requestAnimationFrame(l)}
 
-// 語言切換：左下角一行小字，手一碰畫面就淡掉，不擋畫面、不多一個步驟；頁面需要時叫 langShow()
-const lgEl=document.createElement('div');lgEl.id='lg';const langShow=v=>lgEl.classList.toggle('off',v===false);
-{const b=(t,f)=>{const q=document.createElement('button');q.type='button';q.textContent=t;q.onclick=e=>{e.stopPropagation();f()};lgEl.append(q);return q};const set=l=>{try{localStorage.setItem('ohl_play_lang',l)}catch(e){}const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u);location.reload()};
- const list=()=>{lgEl.innerHTML='';for(const l of LANGS)if(l!==lang)b(LN[l],()=>set(l))};if(LANGS.length===2)list();else b(LN[lang]+' ▾',list);document.body.append(lgEl);addEventListener('pointerdown',e=>{if(!lgEl.contains(e.target))langShow(false)},true)}
-
-const T=zh?{d:['用手指畫，畫什麼都行','畫好就發射'],go:'發射',re:'重畫',more:'再畫一發',all:'全部一起放',snd:'傳給朋友',got:n=>`有人放了 ${n} 發煙火給你`,your:['換你畫一發，接在後面',''],txt:'我放了煙火給你'}
-:{d:['Draw anything with your finger','Then launch it'],go:'Launch',re:'Redraw',more:'One more',all:'All at once',snd:'Send to a friend',got:n=>`Someone sent you ${n} firework${n>1?'s':''}`,your:['Your turn. Add one',''],txt:'I sent you fireworks'};
-tr(T,{ja:{d:['指で好きな絵を描く','描けたら打ち上げ'],go:'打ち上げ',re:'描き直す',more:'もう一発',all:'全部まとめて',snd:'友だちに送る',got:n=>`花火が ${n} 発届きました`,your:['次はあなたの番。一発つなげて',''],txt:'花火を送ったよ'},
+const words=()=>Object.assign(zh?{d:['用手指畫，畫什麼都行','畫好就發射'],go:'發射',re:'重畫',more:'再畫一發',all:'全部一起放',snd:'傳給朋友',got:n=>`有人放了 ${n} 發煙火給你`,your:['換你畫一發，接在後面',''],txt:'我放了煙火給你'}
+:{d:['Draw anything with your finger','Then launch it'],go:'Launch',re:'Redraw',more:'One more',all:'All at once',snd:'Send to a friend',got:n=>`Someone sent you ${n} firework${n>1?'s':''}`,your:['Your turn. Add one',''],txt:'I sent you fireworks'},({ja:{d:['指で好きな絵を描く','描けたら打ち上げ'],go:'打ち上げ',re:'描き直す',more:'もう一発',all:'全部まとめて',snd:'友だちに送る',got:n=>`花火が ${n} 発届きました`,your:['次はあなたの番。一発つなげて',''],txt:'花火を送ったよ'},
 ko:{d:['손가락으로 아무거나 그려요','다 그리면 발사'],go:'발사',re:'다시 그리기',more:'한 발 더',all:'한꺼번에',snd:'친구에게 보내기',got:n=>`불꽃놀이 ${n}발이 도착했어요`,your:['이제 당신 차례. 한 발 이어 그려요',''],txt:'불꽃놀이를 보냈어'},
 es:{d:['Dibuja lo que quieras con el dedo','Y luego lánzalo'],go:'Lanzar',re:'Borrar',more:'Otro más',all:'Todos a la vez',snd:'Enviar a alguien',got:n=>`Te han enviado ${n} fuego${n>1?'s':''} artificial${n>1?'es':''}`,your:['Te toca. Añade uno',''],txt:'Te mando fuegos artificiales'},
 de:{d:['Mal etwas mit dem Finger','Dann ab in den Himmel'],go:'Zünden',re:'Neu malen',more:'Noch eins',all:'Alle zusammen',snd:'Weiterschicken',got:n=>`Jemand schickt dir ${n} Feuerwerk${n>1?'e':''}`,your:['Du bist dran. Häng eins an',''],txt:'Ein Feuerwerk für dich'},
-fr:{d:['Dessine ce que tu veux avec le doigt','Puis lance-le'],go:'Lancer',re:'Redessiner',more:'Encore un',all:'Tous ensemble',snd:'Envoyer',got:n=>`On t’envoie ${n} feu${n>1?'x':''} d’artifice`,your:['À toi. Ajoutes-en un',''],txt:'Un feu d’artifice pour toi'}});
+fr:{d:['Dessine ce que tu veux avec le doigt','Puis lance-le'],go:'Lancer',re:'Redessiner',more:'Encore un',all:'Tous ensemble',snd:'Envoyer',got:n=>`On t’envoie ${n} feu${n>1?'x':''} d’artifice`,your:['À toi. Ajoutes-en un',''],txt:'Un feu d’artifice pour toi'}})[lang]||{});let T=words();
 const COL=[[255,196,92],[255,84,96],[92,190,255],[120,255,150],[214,130,255],[255,255,240]],AB='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const fx=document.createElement('canvas'),f=fx.getContext('2d');let HZ=0,shells=[],cur=[],line=null,P=[],R=[],mode='draw',sparks=[],flash=0,flashC=[255,255,255],seq=0,given=0;
-const say=(a,b)=>{const m=$('#m');m.textContent=a||'';if(b){const s=document.createElement('small');s.textContent=b;m.append(s)}};
-const ui=(...on)=>{for(const k of['go','re','all','snd'])$('#'+k).hidden=!on.includes(k);$('#u').classList.toggle('on',!!on.length)};
-$('#go').textContent=T.go;$('#all').textContent=T.all;$('#snd').textContent=T.snd;
+let said=()=>[];const say=f=>{said=f||(()=>[]);const[a,b]=said(),m=$('#m');m.textContent=a||'';if(b){const s=document.createElement('small');s.textContent=b;m.append(s)}};
+const ui=(...on)=>{for(const k of['go','re','all','snd'])$('#'+k).hidden=!on.includes(k);$('#u').classList.toggle('on',!!on.length);LK.end(on.includes('snd'))};
+let reK='re';const names=()=>{for(const[k,v]of[['go',T.go],['re',T[reK]],['all',T.all],['snd',T.snd]]){const b=$('#'+k);if(b.dataset.t)b.dataset.t=v;else b.textContent=v}};names();
+LK.onchange=()=>{lang=LK.lang;zh=lang==='zh';T=words();names();say(said)};
 window.onfit=()=>{HZ=Math.round(H*.78);fx.width=W*D;fx.height=HZ*D;f.setTransform(D,0,0,D,0,0);f.fillStyle='#05060d';f.fillRect(0,0,W,HZ)};
 // 編碼：每點兩個字元（0–61），筆畫用 _，每一發用 .
 const enc=()=>shells.map(s=>s.map(l=>l.map(p=>AB[p[0]]+AB[p[1]]).join('')).join('_')).join('.');
@@ -107,14 +163,14 @@ function boom(r){const pts=sample(r.s),Z=Math.min(W*.8,HZ*.62)*r.z/61,c0=COL[r.k
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function show(){const id=++seq;mode='show';ui();for(let i=0;i<shells.length;i++){if(id!==seq)return;launch(shells[i],W*(shells.length>1?.5+(i%2?.06:-.06):.5),HZ*.42,1,i);await wait(shells.length>3?2300:3300)}if(id===seq&&shells.length>1)await barrage(id);}
 async function barrage(id=++seq){mode='show';ui();const n=Math.max(shells.length,3);for(let r=0;r<2;r++)for(let i=0;i<n;i++){if(id!==seq)return;const s=shells[i%shells.length];launch(s,W*rand(.8,.2),HZ*rand(.62,.24),rand(.55,.38),i+r);await wait(230)}await wait(900);if(id!==seq)return;for(let i=0;i<shells.length&&i<3;i++)launch(shells[shells.length-1-i],W/2,HZ*.42,1-i*.22,i);await wait(3400)}
-function after(){say(T.your[0]&&given?T.your[0]:'');ui('re','snd',...(shells.length>1?['all']:[]));$('#re').textContent=T.more;mode='idle';langShow()}
-function toDraw(){seq++;mode='draw';cur=[];say(...T.d);ui()}
-$('#go').onclick=async()=>{audio();if(!cur.length)return;const s=norm(cur);shells.push(s);if(shells.length>10)shells.shift();cur=[];mode='show';say('');ui();try{history.replaceState(null,'','#'+enc())}catch(e){}const id=++seq;launch(s,W/2,HZ*.42,1,shells.length-1);await wait(3600);if(id===seq){given=0;after()}};
-$('#re').onclick=()=>{audio();toDraw()};$('#all').onclick=async()=>{audio();say('');const id=++seq;await barrage(id);if(id===seq)after()};$('#snd').onclick=()=>share('https://onholdlab.com/firework/#'+enc(),T.txt,$('#snd'));
-cv.addEventListener('pointerdown',e=>{audio();if(mode==='idle'){toDraw()}if(mode!=='draw'||cur.length>=12)return;line={id:e.pointerId,p:[[e.clientX,e.clientY]]};cur.push(line.p);say('');try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+function after(){say(given?()=>[T.your[0]]:null);ui('re','snd',...(shells.length>1?['all']:[]));reK='more';names();mode='idle'}
+function toDraw(){LK.again();seq++;mode='draw';cur=[];say(()=>T.d);ui()}
+$('#go').onclick=async()=>{audio();if(!cur.length)return;const s=norm(cur);shells.push(s);if(shells.length>10)shells.shift();cur=[];mode='show';say();ui();try{history.replaceState(null,'','#'+enc())}catch(e){}const id=++seq;launch(s,W/2,HZ*.42,1,shells.length-1);await wait(3600);if(id===seq){given=0;after()}};
+$('#re').onclick=()=>{audio();toDraw()};$('#all').onclick=async()=>{audio();say();const id=++seq;await barrage(id);if(id===seq)after()};$('#snd').onclick=()=>share('https://onholdlab.com/firework/#'+enc(),T.txt,$('#snd'));
+cv.addEventListener('pointerdown',e=>{audio();if(mode==='idle'){toDraw()}if(mode!=='draw'||cur.length>=12)return;line={id:e.pointerId,p:[[e.clientX,e.clientY]]};cur.push(line.p);say();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!line||line.id!==e.pointerId)return;const l=line.p[line.p.length-1];if(Math.hypot(e.clientX-l[0],e.clientY-l[1])>3){line.p.push([e.clientX,e.clientY]);if(Math.random()<.3)hiss(rand(7000,4000),2,.05,.04)}});
-const up=()=>{if(!line)return;line=null;$('#re').textContent=T.re;ui('go','re')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-let started=0;run((dt,t)=>{if(!started){started=1;const h=location.hash.slice(1);if(/^[0-9A-Za-z_.]+$/.test(h))shells=dec(h);if(shells.length){given=1;say(T.got(shells.length));setTimeout(async()=>{const id=seq+1;await show();if(seq===id)after()},900)}else toDraw()}
+const up=()=>{if(!line)return;line=null;reK='re';names();ui('go','re')};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+let started=0;run((dt,t)=>{if(!started){started=1;const h=location.hash.slice(1);if(/^[0-9A-Za-z_.]+$/.test(h))shells=dec(h);if(shells.length){given=1;say(()=>[T.got(shells.length)]);setTimeout(async()=>{const id=seq+1;await show();if(seq===id)after()},900)}else toDraw()}
  f.globalCompositeOperation='source-over';f.fillStyle=`rgba(5,6,13,${1-Math.exp(-dt*(mode==='draw'?9:4.2))})`;f.fillRect(0,0,W,HZ);
  f.globalCompositeOperation='lighter';
  for(const r of R){r.t+=dt;const k=clamp(r.t/r.d,0,1),e=1-(1-k)**2,x=mix(r.x0,r.x,e)+Math.sin(r.t*30)*1.2,y=mix(HZ,r.y,e);f.fillStyle='rgba(255,226,170,.95)';f.fillRect(x-1.5,y-1.5,3,3);for(let i=0;i<2;i++)sparks.push({x,y,vx:rand(14,-14),vy:rand(50,10),l:.5,t:0,c:'255,190,110'});if(k>=1){r.dead=1;boom(r)}}R=R.filter(r=>!r.dead);
