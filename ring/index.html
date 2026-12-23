@@ -665,7 +665,7 @@ function upload(all){if(!dirty&&back<0)return;gl.bindTexture(gl.TEXTURE_2D,tex);
 
 /* ---------- 狀態 ---------- */
 let pr=false,mt_=3; // 現在看的是印出來的樣子；mt_：哪一種做法（1～5）
-const NEW=Q.has('new'),metal=()=>!pr||NEW&&mt_===5; // 新版還沒公開，跟著文章一起發：到時把 NEW 改成 true
+const NEW=true,metal=()=>!pr||mt_===5;
 const S={men:[],mode:'intro',hits:[],cuts:[],from:0,mine:0,bent:false,t:0,sun:0,tv:0,tt:0,need:0};
 const base=+Q.get('dpr')||Math.min(devicePixelRatio||1,2),fixed=Q.has('dpr');let camD=8,scale=base,W=0,Hh=0,land=false,D0=3.7,tl=.306,tsx,tsy;
 const ham={on:0,u:0,v:0,h:1,r:.1,a:0},vib={a:0,t0:0,z:0,w:1},sw={x:0,y:0,tx:0,ty:0};

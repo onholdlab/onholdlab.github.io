@@ -1,5 +1,4 @@
 // 規格（onholdlab 本人 2026-12-24 04:55）：印出來的樣子要像真的材質，有光照、有材質的聲音，並說明用什麼方法印得好。
-// 還沒跟文章一起發之前，只有網址加 ?new 才看得到；平常打開不能出現。
 const { test, expect } = require('@playwright/test');
 const ready = async (page, q) => {
   await page.goto('/ring/?dpr=.4&lang=zh&manual' + q);
@@ -13,7 +12,7 @@ const ready = async (page, q) => {
 test('敲：五種做法各有自己的樣子、說明和聲音', async ({ page }) => {
   test.setTimeout(120000);
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (/WebGL|shader|GLSL/i.test(m.text()) && m.type() === 'error') errors.push(m.text()); });
-  await ready(page, '&new');
+  await ready(page, '');
   await page.locator('#see').click();
   await expect(page.locator('#way button')).toHaveText(['一般列印', '絲光線材', '打磨上漆', '樹脂機', '送去鑄銀']);
   const looks = [], how = [], rings = [];
@@ -36,10 +35,4 @@ test('敲：五種做法各有自己的樣子、說明和聲音', async ({ page 
   await page.evaluate(() => document.getElementById('again').click());
   await expect(page.locator('#way')).toBeHidden();
   expect(errors).toEqual([]);
-});
-test('敲：新版還沒公開，平常打開看不到', async ({ page }) => {
-  await ready(page, '');
-  await page.locator('#see').click();
-  await expect(page.locator('#way')).toBeHidden();
-  await expect(page.locator('#how')).toBeHidden();
 });
