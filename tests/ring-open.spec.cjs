@@ -3,7 +3,9 @@ const { test, expect } = require('@playwright/test');
 test('敲：開場先拍整條銀條，手一碰就到位，可以馬上畫', async ({ page }) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('/ring/?dpr=.4&lang=zh&manual');
-  await page.waitForFunction(() => window.__ring && __ring.S.mode === 'draw');
+  await page.waitForFunction(() => window.__ring, null, { timeout: 40000 });
+  test.skip(!await page.evaluate(() => window.__ring.ok), '這台機器沒有 WebGL2，看不到銀條');
+  await page.waitForFunction(() => window.__ring.S.mode === 'draw');
   expect(await page.evaluate(() => __ring.cam.z)).toBeGreaterThan(1.5);
   const v = page.viewportSize();
   await page.mouse.move(v.width / 2, v.height / 2); await page.mouse.down();
