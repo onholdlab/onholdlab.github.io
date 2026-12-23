@@ -146,7 +146,7 @@ test('他停下來等，你先講：他打出來的字第一次沒有刪掉；�
 
 test('你沒開口：接過話是一種結局，從頭到尾只看是另一種', async ({ page }) => {
   test.setTimeout(90000);
-  for (const [said, title, line] of [[[0], '他沒說，你也沒說', '一路順風'], [[], '他還是沒傳出去', '這 22 句，我都沒傳']]) {
+  for (const [said, title, line] of [[[0], '最後那句，誰都沒講', '一路順風'], [[], '他還是沒傳出去', '我刪掉 22 句了']]) {
     await toTurn(page, said);
     expect(await until(page, 'phase==="said"&&document.querySelector("#say.on button")', 20)).toBeTruthy();
     await page.evaluate(() => document.querySelector('#say button').click());
