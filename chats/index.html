@@ -43,19 +43,21 @@ html,body{overflow:hidden;overscroll-behavior:none}
 })();
 </script>
 <style>
-html,body{margin:0;height:100%;background:#000;color:#fff;font:600 18px/1.45 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
-#ui{position:fixed;left:0;right:0;top:0;max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px 0;box-sizing:border-box;transition:opacity .45s}
-.go #ui{opacity:0;pointer-events:none}
-h1{margin:0 0 10px;font-size:26px;line-height:1.3}
-#list button{all:unset;box-sizing:border-box;width:100%;min-height:72px;padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-content:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#list b{font-size:20px;color:#ffc56b}#list time{font-size:14px;color:#8b93a1;align-self:center}
-#list span{grid-column:1/3;color:#c3c9d4;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#list button:hover span,#list button:focus-visible span,#list button:active span{color:#ffc56b}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:400 17px/1.35 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#ui{position:fixed;inset:0;max-width:640px;margin:0 auto;padding-top:env(safe-area-inset-top);transition:transform .28s cubic-bezier(.3,0,.2,1),opacity .28s}
+.go #ui{transform:translateX(-32%);opacity:0;pointer-events:none}
+h1{margin:0;padding:16px 16px 10px;font-size:30px;font-weight:700;line-height:1.25}
+#list button{all:unset;box-sizing:border-box;width:100%;height:76px;padding:0 16px;display:grid;grid-template-columns:54px 1fr auto;column-gap:12px;align-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#list button:active,#list button:focus-visible{background:#17181b}
+@media(hover:hover){#list button:hover{background:#17181b}}
+#list i{position:relative;width:54px;height:54px}#list svg{display:block;width:54px;height:54px}
+#list div{min-width:0}#list b,#list span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list b{font-size:17px;font-weight:600}#list span{margin-top:2px;font-size:15px;color:#9a9da5}
+#list time{align-self:start;margin-top:17px;font-size:13px;color:#9a9da5}
+@media(prefers-reduced-motion:reduce){#ui{transition:none}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-hidden="true"></canvas>
 <main id="ui"><h1></h1><div id="list"></div></main>
 <script id="lang-key">
 /* 語言鍵：所有網頁作品共用。正本 js/lang-key.js，頁面整段照抄（規格：tests/lang-key.*）。
@@ -124,41 +126,16 @@ function OhlLang(list, opt) {
 }
 </script>
 <script>
-// 加一個故事＝在這裡加一筆：網址，和列表上每種語言的〔名字、最後一句、時間〕。樓下會多亮一扇窗。
-const STORIES=[{url:'/typing/',zh:['他','那就先這樣吧','9 月'],en:['Them','lets just leave it there','Sep']}];
-const LK=OhlLang(['zh','en'],{stay:true}),$=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const words=()=>{$('h1').textContent=LK.lang==='zh'?'聊天':'Chats';$('#list').textContent='';STORIES.forEach((s,i)=>{const [n,m,t]=s[LK.lang],b=document.createElement('button');b.type='button';
- for(const [k,v] of [['b',n],['time',t],['span',m]]){const e=document.createElement(k);e.textContent=v;b.append(e)}b.onclick=()=>enter(i);$('#list').append(b)})};
-/* 夜晚的公寓，全部用字排：亮著的窗＝有故事的聊天 */
-const c=$('#c'),g=c.getContext('2d'),CW=7,CH=12,R=' .:-=+*#%@';let W=0,H=0,cols=0,rows=0,B=null,WIN=[];
-const rnd=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)};
-function size(){W=innerWidth;H=innerHeight;const d=Math.min(devicePixelRatio||1,2);c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);cols=Math.ceil(W/CW);rows=Math.ceil(H/CH);
- const top=Math.ceil(($('#ui').getBoundingClientRect().bottom+34)/CH),bw=Math.min(cols-6,66),x0=Math.floor((cols-bw)/2),bot=rows-6,nx=Math.floor((bw-3)/11),ny=Math.max(1,Math.floor((bot-top-2)/6)),pad=Math.floor((bw-nx*11+3)/2);
- B={x0,x1:x0+bw,top,bot};WIN=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)WIN.push({cx:x0+pad+x*11,cy:top+2+y*6,story:-1});
- // 亮的窗挑散開、固定的位置，重新整理也在同一扇
- STORIES.forEach((s,i)=>{let k=(Math.floor(ny*(.4+i*.382)%ny)*nx+Math.floor(nx*(.62+i*.618)%nx))%WIN.length;while(WIN[k].story>=0)k=(k+1)%WIN.length;WIN[k].story=i})}
-const windows=()=>WIN.map(w=>({x:w.cx*CW,y:w.cy*CH,w:8*CW,h:4*CH,story:w.story}));
-let go=null,T=0;
-function draw(t){T=t;g.clearRect(0,0,W,H);g.font='600 11px ui-monospace,Menlo,Consolas,monospace';g.textBaseline='top';
- const k=go?Math.min(1,(t-go.t)/1.05):0,rad=k*k*Math.hypot(W,H)*1.15,fade=1-Math.max(0,(k-.62)/.38);
- const put=(x,y,v,warm)=>{if(v<.06)return;g.fillStyle=warm?`rgba(255,${190+40*v|0},${95+110*v|0},${Math.min(1,.25+v)*fade})`:`rgba(150,170,205,${Math.min(1,v*1.25)*fade})`;g.fillText(R[Math.min(9,1+v*9|0)],x*CW,y*CH)};
- const at=new Map();WIN.forEach(w=>{for(let y=0;y<4;y++)for(let x=0;x<8;x++)at.set((w.cy+y)*999+w.cx+x,[w,x,y])});
- for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){let v=0,warm=0;
-  if(x>=B.x0&&x<B.x1&&y>=B.top&&y<B.bot){const q=at.get(y*999+x);
-   if(q){const [w,i,j]=q;if(w.story>=0){warm=1;v=.72+.14*Math.sin(t*1.1+w.story)+.1*rnd(x,y);
-      const px=3.4+1.9*Math.sin(t*.33+w.story*2);if(j>0&&Math.abs(i-px)<(j===1?.7:1.25))v=.13; // 窗裡的人走來走去
-      else if(i===0||i===7)v*=.55}else v=j===0?.36:i===0||i===7?.27:i===3&&j>0?.12:0}
-   else{v=y===B.top||x===B.x0||x===B.x1-1?.5:.15+.08*rnd(x,y);for(const w of WIN)if(w.story>=0){const d=Math.hypot((x-w.cx-3.5)*CW,(y-w.cy-1.5)*CH);if(d<74){const l=(1-d/74)*.5;if(l>v){v=l;warm=1}}}}}
-  else if(y===B.bot)v=.3;else if(y>B.bot){const w=WIN.find(w=>w.story>=0);v=.05+.05*rnd(x,y)+Math.max(0,.3-Math.abs(x-w.cx-3.5)*.035)*(.6+.4*Math.sin(t*1.7+y*2+x));warm=Math.abs(x-w.cx-3.5)<8}
-  else if(y<B.top&&y>B.top-3&&x>B.x0&&x<B.x1&&(x-B.x0)%17===5)v=.35;
-  if(go){const d=Math.hypot(x*CW-go.x,y*CH-go.y);if(d<rad){v=Math.max(v,.35+.6*Math.max(0,1-(rad-d)/260)+.12*rnd(x+(t*20|0),y));warm=1}}
-  put(x,y,v,warm)}}
-function enter(i){if(go)return;const w=WIN.find(w=>w.story===i);go={x:(w.cx+4)*CW,y:(w.cy+2)*CH,t:T};document.body.classList.add('go');setTimeout(()=>{location.href=STORIES[i].url},still?60:1080)}
-const hit=e=>windows().find(w=>w.story>=0&&e.clientX>w.x-14&&e.clientX<w.x+w.w+14&&e.clientY>w.y-10&&e.clientY<w.y+w.h+10);
-c.onclick=e=>{const w=hit(e);if(w)enter(w.story)};c.onpointermove=e=>{c.style.cursor=hit(e)?'pointer':''};
-LK.onchange=()=>{words();size()};words();size();addEventListener('resize',()=>{size();if(still)draw(0)});
-addEventListener('pageshow',e=>{if(e.persisted){go=null;document.body.classList.remove('go')}});
-if(still)draw(0);else{let last=0;requestAnimationFrame(function l(n){requestAnimationFrame(l);if(n-last<32&&!go)return;last=n;draw(n/1000)})}
+// 加一個故事＝在這裡加一筆：網址，和列表上每種語言的〔名字、最後一句、日期〕
+const STORIES=[{url:'/typing/',zh:['阿哲','那就先這樣吧','9/14'],en:['Sam','lets just leave it there','9/14']}];
+const LK=OhlLang(['zh','en'],{stay:true}),$=s=>document.querySelector(s);
+const FACE='<svg viewBox="0 0 54 54" aria-hidden="true"><defs><clipPath id="r"><circle cx="27" cy="27" r="27"/></clipPath></defs><g clip-path="url(#r)"><path fill="#5b6270" d="M0 0h54v54H0z"/><circle cx="27" cy="21.5" r="9.5" fill="#c9cdd6"/><ellipse cx="27" cy="49" rx="18" ry="14.5" fill="#c9cdd6"/></g></svg>';
+let going=false;
+function words(){$('h1').textContent=LK.lang==='zh'?'聊天':'Chats';$('#list').textContent='';STORIES.forEach(s=>{const [n,m,t]=s[LK.lang],b=document.createElement('button'),mk=(k,v)=>{const e=document.createElement(k);e.textContent=v;return e},d=document.createElement('div'),i=document.createElement('i');
+ b.type='button';i.innerHTML=FACE;d.append(mk('b',n),mk('span',m));b.append(i,d,mk('time',t));b.onclick=()=>{if(going)return;going=true;document.body.classList.add('go');setTimeout(()=>{location.href=s.url},260)};$('#list').append(b)})}
+// 可以點進故事的範圍（名字沿用第一版，測試在用）
+const windows=()=>[...document.querySelectorAll('#list button')].map((b,story)=>{const r=b.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,story}});
+LK.onchange=words;words();addEventListener('pageshow',e=>{if(e.persisted){going=false;document.body.classList.remove('go')}});
 </script>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
