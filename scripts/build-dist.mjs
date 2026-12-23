@@ -34,6 +34,7 @@ export const REQUIRED = [
   'clapping-cat/index.html', 'dodge-dog/index.html', 'tool-twins/index.html',
   'strike/index.html', 'strike/og.jpg',
   'ring/en/og.jpg',
+  'chats/index.html', 'chats/og.jpg',
   ...['ring', 'rehearse', 'typing', 'greenman', 'snooze', 'boba', 'firework', 'tape', 'usb', 'receipt'].flatMap(p => [`${p}/index.html`, `${p}/og.jpg`]),
   'favicon.ico', 'apple-touch-icon.png', 'assets/site/og.jpg', 'assets/site/icon.png',
   ...['ring', 'rehearse', 'greenman', 'snooze', 'boba', 'firework', 'tape', 'usb', 'receipt', 'wish-lamp', 'dodge-dog', 'clapping-cat', 'relay-ai-guess'].flatMap(p => [`${p}/en/index.html`, `${p}/og.jpg`, `${p}/icon.png`]),
