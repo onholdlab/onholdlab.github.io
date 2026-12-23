@@ -14,7 +14,7 @@ const show = (why, strokes) => ({
   subject: () => { const n = Math.min(W * .8, HZ * .62) * 1.72; return { x: W / 2 - n / 2, y: HZ * .47 - n / 4, w: n, h: n / 2 }; },
 });
 export default {
-  share: { zh: ['畫什麼，炸什麼', '用仙女棒畫一個東西，它會在天上炸開。'], en: ['Draw it, blow it up', 'Draw with a sparkler. It explodes in the sky.'], alt: '夜空裡炸開一條隨手畫的魚' },
+  share: { zh: ['畫煙火：綻放城市', '用仙女棒畫一個東西，它會在天上炸開。'], en: ['Draw it, blow it up', 'Draw with a sparkler. It explodes in the sky.'], alt: '夜空裡炸開一條隨手畫的魚' },
   use: 'fish', hide: '#m,#u', view: { width: 760, height: 399 },
   moments: {
     fish: show('隨手畫的一條魚，在天上炸開（使用者 2026-12-23 11:54 選定）', [[[60, 20], [45, 8], [25, 7], [8, 18], [5, 27], [17, 38], [38, 40], [52, 30], [68, 12], [71, 24], [66, 40], [54, 27]], [[17, 19], [20, 17], [21, 21], [17, 21]], [[30, 14], [35, 23], [31, 33]], [[41, 16], [45, 22], [41, 28]], [[58, 24], [67, 20]], [[57, 28], [66, 33]]]),

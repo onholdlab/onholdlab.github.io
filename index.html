@@ -101,8 +101,8 @@ button{font:inherit;color:inherit}
 .ad .cta{display:flex;align-items:center;justify-content:center;background:var(--ad-bar);color:#fff;font:700 14px/1.15 var(--f-body);cursor:pointer;text-align:center}
 .ad .cta:hover,.ad .cta:focus-visible{background:#12302a;color:#fff}
 .ad.app{width:270px;height:228px;grid-template-rows:1fr auto}
-.ad .foot{display:flex;align-items:stretch;justify-content:space-between;gap:6px;min-height:46px;padding-left:11px;background:#fff;color:#1a1a1a;border-top:2px solid var(--ad-ink);cursor:default}
-.ad .who{min-width:0;align-self:center;font:700 14px/1.25 var(--f-body);overflow-wrap:anywhere}.ad .who i{display:block;font:500 11px/1.35 var(--f-body);color:#56605d}
+.ad .foot{display:flex;flex-wrap:nowrap;align-items:stretch;justify-content:space-between;gap:6px;min-height:46px;padding-left:11px;background:#fff;color:#1a1a1a;border-top:2px solid var(--ad-ink);cursor:default}
+.ad .who{min-width:0;text-wrap:balance;align-self:center;font:700 14px/1.25 var(--f-body);overflow-wrap:anywhere}.ad .who i{display:block;font:500 11px/1.35 var(--f-body);color:#56605d}
 .ad .foot .cta{flex:none;padding:0 13px}
 .ad.video{width:216px;height:216px}
 .ad.video .tag{position:absolute;left:8px;top:8px;padding:4px 7px;background:rgba(10,20,18,.72);color:#fff;font:600 12px/1 var(--f-body);pointer-events:none}
@@ -604,7 +604,7 @@ const AD_POOL=[
  {k:'dialog',id:'bro',url:'#works'},
  {k:'pic',id:'firework',img:'firework-pair',url:'https://onholdlab.com/firework/'}];
 const AD_TX={
- zh:{game:'網頁小遊戲',story:'文字遊戲',play:'玩',go:n=>`去玩「${n}」→`,soon:'即將推出',ring:['敲','畫一顆星星，敲進銀條，彎成戒指'],firework:['畫什麼，炸什麼','用手指畫一條魚，天上就炸出那條魚'],lamp:['許願神燈','三個願望，字面意思也算'],typing:['對方正在輸入','他打了又刪掉的話，你看得到'],slot:['這裡是廣告區','一張待 9 秒左右，沒人點，貓也會來打掉。同一張大約每 20 到 30 秒出現一次','問問怎麼放 ↓'],bro:['Bro 你認真的嗎居然還沒玩我的遊戲','現在玩','等等'],chat:['你最近好嗎','我也有東西沒還你','還好，老樣子','他正在輸入','他還在線上']},
+ zh:{game:'網頁小遊戲',story:'文字遊戲',play:'玩',go:n=>`去玩「${n}」→`,soon:'即將推出',ring:['敲','畫一顆星星，敲進銀條，彎成戒指'],firework:['畫煙火：綻放城市','用手指畫一條魚，天上就炸出那條魚'],lamp:['許願神燈','三個願望，字面意思也算'],typing:['對方正在輸入','他打了又刪掉的話，你看得到'],slot:['這裡是廣告區','一張待 9 秒左右，沒人點，貓也會來打掉。同一張大約每 20 到 30 秒出現一次','問問怎麼放 ↓'],bro:['Bro 你認真的嗎居然還沒玩我的遊戲','現在玩','等等'],chat:['你最近好嗎','我也有東西沒還你','還好，老樣子','他正在輸入','他還在線上']},
  en:{game:'Web game',story:'Text game',play:'Play',go:n=>`Play "${n}" →`,soon:'Coming soon',ring:['Make your mark','Draw a star, hammer it into silver, bend it into a ring'],firework:['Draw it, blow it up','Draw a fish with your finger and that fish explodes in the sky'],lamp:['Wish Lamp','Three wishes, taken literally'],typing:['Still typing','You can see what they type and delete'],slot:['This is the ad space','Each ad stays about 9 seconds. If nobody taps it, the cat hits it anyway. The same one comes back every 20 to 30 seconds','Put yours here ↓'],bro:['Bro. You still haven\'t played my games?','Play now','Later'],chat:['how have you been','i have something of yours too','fine. same as always','typing','online']},
  ja:{game:'ブラウザゲーム',story:'テキストゲーム',play:'遊ぶ',go:n=>`「${n}」で遊ぶ →`,soon:'近日公開',ring:['しるしを描く','星を描いて、銀に打ち込んで、曲げて指輪にする'],firework:['描いたら花火','指で魚を描くと、空でその魚が開く'],lamp:['Wish Lamp','願いは三つ、文字どおりに'],typing:['入力中','打っては消した言葉が、あなたには見える'],slot:['ここは広告スペース','1枚は9秒ほど。誰も押さなくても猫がたたき落とします。同じ広告は20〜30秒ごとに出ます','載せ方を聞く ↓'],bro:['ねえ、まだ僕のゲーム遊んでないの？','今すぐ遊ぶ','あとで'],chat:['最近どう？','僕も返してないものがある','まあ、いつも通り','入力中','オンライン']},
  ko:{game:'웹 게임',story:'텍스트 게임',play:'하기',go:n=>`\'${n}\' 하러 가기 →`,soon:'곧 공개',ring:['나만의 표시','별을 그려 은에 새기고, 구부려 반지로 만들어요'],firework:['그리면 터져요','손가락으로 물고기를 그리면 하늘에서 그 물고기가 터져요'],lamp:['Wish Lamp','소원 세 개, 말 그대로'],typing:['입력 중','썼다 지운 말이 당신에게는 보여요'],slot:['여기는 광고 자리','한 장은 9초쯤 머물러요. 아무도 누르지 않아도 고양이가 쳐 내요. 같은 광고는 20~30초마다 나와요','싣는 법 묻기 ↓'],bro:['형, 아직도 내 게임 안 해 봤어?','지금 하기','나중에'],chat:['요즘 어때','나도 너한테 못 돌려준 게 있어','그냥, 똑같지 뭐','입력 중','온라인']},
