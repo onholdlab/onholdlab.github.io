@@ -182,7 +182,7 @@ test('清單打開時點旁邊會關掉，那一下不會畫到畫面上、也�
 });
 
 // 結束畫面的按鈕一排，鍵在左下角：每種語言、窄手機都不能疊到
-test('鍵不會壓到說明文字和按鈕', async ({ page }) => {
+test('鍵不會壓到說明文字，也不會搶走按鈕的觸控範圍', async ({ page }) => {
   test.setTimeout(180000);
   const hit = () => page.evaluate(() => {
     const k = document.querySelector('#lg svg').getBoundingClientRect(), out = [];
@@ -192,6 +192,8 @@ test('鍵不會壓到說明文字和按鈕', async ({ page }) => {
       const r = document.createRange(); r.selectNodeContents(n);
       for (const a of r.getClientRects()) if (a.width && a.left < k.right && a.right > k.left && a.top < k.bottom && a.bottom > k.top) out.push(n.data);
     }
+    const t = document.querySelector('#lg .k').getBoundingClientRect();
+    for (const e of document.querySelectorAll('button')) { const r = e.getBoundingClientRect(); if (!e.closest('#lg') && r.width && e.checkVisibility() && ((r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top) || r.left < 0 || r.right > innerWidth)) out.push('按鈕：' + e.textContent); }
     return out;
   });
   for (const width of [320, 390]) for (const lang of ['zh', 'en', 'ja', 'ko', 'es', 'de', 'fr']) {
