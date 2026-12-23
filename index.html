@@ -93,21 +93,45 @@ button{font:inherit;color:inherit}
 .ad .bar{background:var(--ad-bar);display:flex;justify-content:flex-end;align-items:center;padding:0 6px;gap:5px}
 .ad .bar i{width:9px;height:9px;border-radius:50%;background:var(--ad-bg);display:block}
 .ad b{display:block;padding:8px 12px;font:900 18px/1.25 var(--f-disp);text-wrap:balance;overflow-wrap:anywhere}
-/* 每張廣告分兩塊：上面是畫面（點了貓會來打掉），下面一條說明這是什麼作品、點哪裡去玩 */
-.ad{grid-template-rows:22px 1fr auto;overflow:hidden}
+/* 七種廣告形式，各有自己的版面；每一種都要看得出是什麼、點哪裡去玩（規格：tests/ad-forms.*）
+   app 作品卡｜video 影片｜poster 海報｜pic 沒有字的圖｜chat 會動的對話｜window 文字視窗｜dialog 對話框 */
+.ad{overflow:hidden;grid-template-rows:1fr;min-height:0}
 .ad .face{all:unset;box-sizing:border-box;display:block;cursor:pointer;width:100%;height:100%;overflow:hidden}
-.ad .face video{display:block;width:100%;height:100%;object-fit:cover}
-.ad .face small{display:block;padding:0 12px 10px;font:500 12px/1.45 var(--f-body);overflow-wrap:anywhere}
-.ad .foot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;padding:0 0 0 11px;background:#fff;color:#1a1a1a;border-top:2px solid var(--ad-ink);cursor:default}
-.ad .who{min-width:0;font:700 14px/1.25 var(--f-body);overflow-wrap:anywhere}.ad .who i{display:block;font:500 11px/1.35 var(--f-body);color:#56605d}
-.ad .cta{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 12px;background:var(--ad-bar);color:#fff;font:700 14px/1 var(--f-body);white-space:nowrap}
-.ad a.cta:hover,.ad a.cta:focus-visible{background:#12302a;color:#fff}
-.ad .soon{flex:none;padding-right:12px;font:700 13px/1 var(--f-body);color:#56605d;white-space:nowrap}
-.ad.film .bar,.ad.chat .bar{display:none}.ad.film,.ad.chat{grid-template-rows:1fr auto}
-.ad.film{width:270px;height:228px}.ad.film.sq{width:200px;height:240px}.ad.chat{width:236px;height:216px}
-.ad.chat .face{padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;background:#0b0b0c;color:#f2f2f2;font:500 16px/1.4 var(--f-body)}
+.ad .face video,.ad .face img{display:block;width:100%;height:100%;object-fit:cover}
+.ad .cta{display:flex;align-items:center;justify-content:center;background:var(--ad-bar);color:#fff;font:700 14px/1.15 var(--f-body);cursor:pointer;text-align:center}
+.ad .cta:hover,.ad .cta:focus-visible{background:#12302a;color:#fff}
+.ad.app{width:270px;height:228px;grid-template-rows:1fr auto}
+.ad .foot{display:flex;align-items:stretch;justify-content:space-between;gap:6px;min-height:46px;padding-left:11px;background:#fff;color:#1a1a1a;border-top:2px solid var(--ad-ink);cursor:default}
+.ad .who{min-width:0;align-self:center;font:700 14px/1.25 var(--f-body);overflow-wrap:anywhere}.ad .who i{display:block;font:500 11px/1.35 var(--f-body);color:#56605d}
+.ad .foot .cta{flex:none;padding:0 13px}
+.ad.video{width:216px;height:216px}
+.ad.video .tag{position:absolute;left:8px;top:8px;padding:4px 7px;background:rgba(10,20,18,.72);color:#fff;font:600 12px/1 var(--f-body);pointer-events:none}
+.ad.video .cta{position:absolute;left:10px;right:10px;bottom:14px;min-height:44px;padding:0 10px;background:#fff;color:#12302a;font-size:15px}
+.ad.video .cta:hover,.ad.video .cta:focus-visible{background:#ffe45c;color:#12302a}
+.ad.video::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffe45c;transform-origin:0 0;animation:adbar 6.5s linear infinite}
+@keyframes adbar{from{transform:scaleX(0)}}
+.ad.poster{width:196px;height:236px;background:#0b0630}
+.ad.poster img{position:absolute;inset:0}
+.ad.poster b{position:absolute;left:14px;right:12px;top:13px;padding:0;color:#ffe9ad;font:900 23px/1.28 "Noto Serif TC","Noto Serif CJK TC",serif;text-shadow:0 1px 10px #120a3a}
+.ad.poster .cta{position:absolute;left:0;right:0;bottom:0;min-height:46px;background:none;color:#fff;font:700 15px/1.2 "Noto Serif TC","Noto Serif CJK TC",serif;text-shadow:0 1px 8px #000,0 0 14px #000}
+.ad.poster .cta:hover,.ad.poster .cta:focus-visible{background:none;color:#ffd24a}
+.ad.pic{width:200px;height:222px}
+.ad.pic .cta{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#ffe45c}
+.ad.pic .cta::before{content:"";border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#12302a;margin-left:5px}
+.ad.pic .cta:hover,.ad.pic .cta:focus-visible{background:#fff}
+.ad.chat{width:236px;height:216px;grid-template-rows:auto 1fr;background:#0b0b0c}
+.ad .head{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 9px;background:#eceff0;color:#1a1a1a;cursor:default}
+.ad .head::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:#0b0b0c}
+.ad .head .who{flex:1}.ad .soon{flex:none;padding:6px 7px;background:#ffe45c;color:#1a1a1a;font:700 12px/1.1 var(--f-body)}
+.ad.chat .face{padding:10px 14px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;color:#f2f2f2;font:500 16px/1.4 var(--f-body)}
 .ad.chat .face>span{display:block}.ad.chat .me{align-self:flex-end;color:#9ad1ff}.ad.chat .him{min-height:22px}.ad.chat .st{min-height:17px;color:#8d9592;font-size:12px}
-.ad.hit>*{visibility:hidden}.ad.hit>.bar{visibility:visible}
+.ad.window,.ad.dialog{grid-template-rows:22px 1fr auto;min-height:118px}
+.ad .face small{display:block;padding:0 12px 10px;font:500 12px/1.45 var(--f-body);overflow-wrap:anywhere}
+.ad.window .cta{min-height:40px;padding:0 12px}
+.ad .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 10px}
+.ad .two .cta,.ad .two .no{all:unset;box-sizing:border-box;min-height:40px;padding:4px 6px;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid var(--ad-ink);font:700 14px/1.15 var(--f-body);cursor:pointer;background:#fff;color:#1a1a1a}
+.ad .two .cta{background:var(--ad-bar);color:#fff}.ad .two .cta:hover,.ad .two .cta:focus-visible,.ad .two .no:hover,.ad .two .no:focus-visible{background:#12302a;color:#fff}
+.ad.hit>*{visibility:hidden}.ad.hit>.bar{visibility:visible}.ad.hit::after{display:none!important}
 .hint a{color:var(--accent);font-weight:700}
 .ad.tgt{outline:3px dashed var(--hit);outline-offset:4px}
 .ad.pop{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
@@ -199,8 +223,8 @@ button{font:inherit;color:inherit}
 [data-d="a"] .win.blink .num{animation:blink .18s steps(2) 4}
 @keyframes blink{50%{opacity:.15}}
 [data-d="a"] .ad{box-shadow:5px 5px 0 #12302a}
-[data-d="a"] .ad.orange{--ad-bg:#ff7a59}
-[data-d="a"] .ad.white{--ad-bg:#ffffff;--ad-bar:#1f6fd6}
+[data-d="a"] .ad.dialog{--ad-bg:#ff7a59}
+[data-d="a"] .ad.window{--ad-bg:#ffffff;--ad-bar:#1f6fd6}
 
 @media (min-width:761px) and (max-width:1023px){
   .low{grid-template-columns:1fr 1fr;grid-template-areas:"news news" "ask show"}
@@ -211,11 +235,14 @@ button{font:inherit;color:inherit}
   .winbox{grid-column:1/-1;justify-self:center}
   .stage{height:330px}
   .low{grid-template-columns:1fr;grid-template-areas:"news" "ask" "show";gap:26px}
-  .ad,.ad.film,.ad.film.sq,.ad.chat{width:calc(50% - 16px)}
-  .ad.film,.ad.film.sq,.ad.chat{height:178px}.ad.chat .face{font-size:14px;padding:9px 10px;gap:6px}
-  .ad .foot{min-height:44px;padding-left:8px;gap:4px}.ad .who{font-size:12.5px}.ad .who i{font-size:10.5px}.ad .cta{padding:0 9px;font-size:13px}.ad .soon{font-size:11.5px;padding-right:8px}
-  .ad.card{min-height:92px;grid-template-rows:18px 1fr auto}
-  .ad b{font-size:15px;padding:5px 10px 2px}.ad .face small{padding:0 10px 8px}
+  .ad,.ad.app,.ad.video,.ad.poster,.ad.pic,.ad.chat{width:calc(50% - 16px)}
+  .ad.app{height:178px}.ad.chat{height:204px}.ad.video,.ad.pic{height:166px}.ad.poster{height:188px}
+  .ad .head::before{display:none}.ad .head{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:6px 8px}.ad .head .who{flex:none;align-self:flex-start}.ad .soon{padding:4px 6px}
+  .ad.chat .face{font-size:14px;padding:8px 10px;gap:5px}
+  .ad .foot{min-height:44px;padding-left:8px;gap:4px}.ad .who{font-size:12.5px}.ad .who i{font-size:10.5px}.ad .foot .cta{padding:0 9px;font-size:13px}
+  .ad.poster b{font-size:18px;left:10px;right:8px;top:10px}.ad.video .cta{left:8px;right:8px;bottom:11px;font-size:14px}
+  .ad.window,.ad.dialog{min-height:92px;grid-template-rows:18px 1fr auto}
+  .ad b{font-size:15px;padding:6px 10px 3px}.ad .face small{padding:0 10px 8px}.ad .two{gap:6px;padding:0 8px 8px}
   .hud{font-size:22px}
   .cat,.cat svg{width:76px;height:84px}
   .news-h{font-size:22px}
@@ -403,7 +430,6 @@ function localeView(code){
  const result=Object.fromEntries(Object.entries(HOME_KEYS).map(([name,key])=>[name,OHLi18n.t(key,null,code)]));
  result.lastAgo=n=>OHLi18n.t('home.lastAgo.'+(n===1?'one':'other'),{days:n},code);
  result.types=Object.fromEntries([['遊戲','game'],['工具','tool'],['作品','work']].map(([name,key])=>[name,OHLi18n.t('home.types.'+key,null,code)]));
- result.ads=['bro','ram','catLitter','nearbyBells','waiting','cleanComputer','rich','worries'].map(key=>OHLi18n.t('home.ads.'+key,null,code));
  return result;
 }
 const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
@@ -417,8 +443,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
  orDm:'<a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">InstagramのDM</a>でもどうぞ。',
  notConfigured:'フィードバック機能はまだつながっていません。',rateLimited:'10分以内に送りすぎです。少し時間をおいてどうぞ。',invalid:'長すぎるか形式が違います。短くしてもう一度。',network:'送れませんでした。通信の問題かもしれません。',
  adAria:'広告をたたく：',numAria:'今日は新作ある？',newToday:'今日は新作あり！',noneToday:'今日はまだ新作なし',lastAgo:n=>'前回：'+n+'日前',privacy:'プライバシーポリシー',
- types:{'遊戲':'ゲーム','工具':'ツール','作品':'作品'},
- ads:['ねえ、まだ僕のゲーム遊んでないの？','RAMをもっとダウンロード','猫砂1個買うと99個おまけ','近くのベル3個があなたに会いたがっています','期間限定：無料でお待ちいただけます','あなたのPCはとてもきれいです（うそ）','ここを押してお金持ちに','ワンクリックで悩みを全部消去']
+ types:{'遊戲':'ゲーム','工具':'ツール','作品':'作品'}
 },ko:{
  title:'onholdlab 대기실',desc:'onholdlab 대기실: 혼자 AI로 아이디어를 작품으로 만드는 곳.',
  brandSub:'대기실',latestLab:'방금 완성',bellLab:'벨',bellAria:'벨을 눌러 창을 열고 최신 작품 보기',
@@ -430,8 +455,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
  orDm:' <a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">Instagram DM</a>으로도 괜찮아요.',
  notConfigured:'피드백 기능이 아직 연결되지 않았어요.',rateLimited:'10분 안에 너무 많이 보냈어요. 잠시 후 다시 해 주세요.',invalid:'너무 길거나 형식이 맞지 않아요. 줄여서 다시 보내 주세요.',network:'보내지 못했어요. 네트워크 문제일 수 있어요.',
  adAria:'광고 쳐 내기: ',numAria:'오늘 새 작품 있나요?',newToday:'오늘 새 작품 있어요!',noneToday:'오늘은 아직 새 작품 없음',lastAgo:n=>'지난 작품: '+n+'일 전',privacy:'개인정보 처리방침',
- types:{'遊戲':'게임','工具':'도구','作品':'작품'},
- ads:['형, 아직도 내 게임 안 해 봤어?','RAM 더 다운로드하기','고양이 모래 1+99','근처 벨 3개가 당신을 만나고 싶어 해요','기간 한정: 무료 대기','당신의 컴퓨터는 아주 깨끗합니다 (아님)','여기 누르면 부자 됨','클릭 한 번으로 고민 전부 삭제']
+ types:{'遊戲':'게임','工具':'도구','作品':'작품'}
 },es:{
  title:'onholdlab · La sala de espera',desc:'onholdlab, la sala de espera: una persona convirtiendo ideas en obras con IA.',
  brandSub:'La sala de espera',latestLab:'Recién terminado',bellLab:'Timbre',bellAria:'Toca el timbre para abrir la ventana y ver lo último',
@@ -443,8 +467,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
  orDm:' También puedes <a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">escribirnos por Instagram</a>.',
  notConfigured:'Las opiniones aún no están conectadas.',rateLimited:'Demasiados mensajes en 10 minutos. Prueba más tarde.',invalid:'Demasiado largo o con formato incorrecto. Acórtalo y vuelve a intentarlo.',network:'No se envió; puede ser un problema de red.',
  adAria:'Tirar anuncio: ',numAria:'¿Hay algo nuevo hoy?',newToday:'¡Obra nueva hoy!',noneToday:'Hoy aún no hay nada nuevo',lastAgo:n=>'La última: hace '+n+(n===1?' día':' días'),privacy:'Política de privacidad',
- types:{'遊戲':'Juego','工具':'Herramienta','作品':'Obra'},
- ads:['Bro, ¿en serio aún no has jugado a mis juegos?','Descarga más RAM','Arena para gatos: compra 1 y llévate 99','3 timbres cerca de ti quieren conocerte','Por tiempo limitado: espera gratis','Tu ordenador está muy limpio (no)','Haz clic aquí y hazte rico','Borra todas tus preocupaciones con un clic']
+ types:{'遊戲':'Juego','工具':'Herramienta','作品':'Obra'}
 },de:{
  title:'onholdlab · Das Wartezimmer',desc:'onholdlab, das Wartezimmer: eine Person, die mit KI Ideen in Werke verwandelt.',
  brandSub:'Das Wartezimmer',latestLab:'Gerade fertig',bellLab:'Klingel',bellAria:'Klingeln, um das Fenster zu öffnen und das neueste Werk zu sehen',
@@ -456,8 +479,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
  orDm:' Du kannst uns auch <a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">auf Instagram schreiben</a>.',
  notConfigured:'Feedback ist noch nicht angeschlossen.',rateLimited:'Zu viele Nachrichten in 10 Minuten. Versuch es später noch einmal.',invalid:'Zu lang oder falsches Format. Kürzen und noch einmal senden.',network:'Hat nicht geklappt, vielleicht ein Netzwerkproblem.',
  adAria:'Anzeige weghauen: ',numAria:'Gibt es heute etwas Neues?',newToday:'Heute ein neues Werk!',noneToday:'Heute noch nichts Neues',lastAgo:n=>'Das letzte: vor '+n+(n===1?' Tag':' Tagen'),privacy:'Datenschutz',
- types:{'遊戲':'Spiel','工具':'Tool','作品':'Werk'},
- ads:['Bro. Du hast meine Spiele immer noch nicht gespielt?','Mehr RAM herunterladen','Katzenstreu: kauf 1, krieg 99 gratis','3 Klingeln in deiner Nähe wollen dich kennenlernen','Nur kurze Zeit: gratis warten','Dein Computer ist sehr sauber (nicht)','Hier klicken und reich werden','Alle Sorgen mit einem Klick löschen']
+ types:{'遊戲':'Spiel','工具':'Tool','作品':'Werk'}
 },fr:{
  title:'onholdlab · La salle d’attente',desc:'onholdlab, la salle d’attente : une personne qui transforme des idées en œuvres avec l’IA.',
  brandSub:'La salle d’attente',latestLab:'Tout juste fini',bellLab:'Sonnette',bellAria:'Sonne pour ouvrir la fenêtre et voir la dernière œuvre',
@@ -469,8 +491,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),ja:{
  orDm:' Tu peux aussi <a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">nous écrire sur Instagram</a>.',
  notConfigured:'Les avis ne sont pas encore branchés.',rateLimited:'Trop de messages en 10 minutes. Réessaie plus tard.',invalid:'Trop long ou mauvais format. Raccourcis et réessaie.',network:'Ça n’est pas parti, peut-être un souci de réseau.',
  adAria:'Faire tomber la pub : ',numAria:'Du nouveau aujourd’hui ?',newToday:'Nouvelle œuvre aujourd’hui !',noneToday:'Rien de nouveau aujourd’hui',lastAgo:n=>'La dernière : il y a '+n+(n===1?' jour':' jours'),privacy:'Politique de confidentialité',
- types:{'遊戲':'Jeu','工具':'Outil','作品':'Œuvre'},
- ads:['Sérieux, t’as toujours pas joué à mes jeux ?','Télécharge plus de RAM','Litière : 1 achetée, 99 offertes','3 sonnettes près de chez toi veulent te rencontrer','Durée limitée : attente gratuite','Ton ordi est très propre (non)','Clique ici pour devenir riche','Efface tous tes soucis en un clic']
+ types:{'遊戲':'Jeu','工具':'Outil','作品':'Œuvre'}
 }};
 const LANGS=[['zh',OHLi18n.t('language.traditionalChinese')],['en',OHLi18n.t('language.english')],['ja','日本語'],['ko','한국어'],['es','Español'],['de','Deutsch'],['fr','Français']],okL=k=>LANGS.some(x=>x[0]===k);
 let lang=OHLi18n.language==='zh-Hant'?'zh':OHLi18n.language;
@@ -543,7 +564,7 @@ $('bell').onclick=()=>{
  clearTimeout(winT);winT=setTimeout(()=>{if(document.activeElement===$('latest'))return;$('win').classList.remove('open');b.setAttribute('aria-expanded','false');$('latest').tabIndex=-1},6000)};
 /* 你點掉的是自家作品的廣告：舞台上方那行字換成那件作品的連結，8 秒後換回來 */
 let offerT=0;
-function offer(P){const h=$('hint');h.innerHTML=`<a href="${esc(P.url)}" target="_blank" rel="noopener">去玩「${esc(P.n)}」→</a>`;
+function offer(P){const h=$('hint');h.innerHTML=`<a href="${esc(P.url)}" target="_blank" rel="noopener">${esc(adT().go(adT()[P.id][0]))}</a>`;
  clearTimeout(offerT);offerT=setTimeout(()=>{h.textContent=t('hint')},8000)}
 /* 點叫號數字:告訴你今天有沒有新作(看作品清單裡最新一件的建立日期) */
 let sayT=0;
@@ -573,23 +594,50 @@ $('qform').addEventListener('submit',e=>{e.preventDefault();
 /* ---------- 打廣告 ---------- */
 const stage=$('stage'),adsEl=$('ads'),cat=$('cat'),fx=$('fx');
 const STAY=9000,EVERY=2800;
-/* k：形式。n、ty 是下面那條的名稱和類別；go 是按鈕（沒有就寫 soon）；b、s 是文字視窗裡的字；say 給朗讀用 */
+/* 廣告。k 是形式，字都在 AD_TX（七種語言）。種類只加不減：要拿掉一種，先問 onholdlab 本人（規格：tests/ad-forms.*） */
 const AD_POOL=[
- {k:'film sq',mov:'ring',url:'https://onholdlab.com/ring/',n:'敲',ty:'網頁小遊戲',go:'玩 →',say:'畫一顆星星，敲進銀條，彎成戒指'},
- {k:'film',mov:'firework',url:'https://onholdlab.com/firework/',n:'畫什麼，炸什麼',ty:'網頁小遊戲',go:'玩 →',say:'用手指畫一條魚，天上就炸出那條魚'},
- {k:'card',c:'white',b:'這裡是廣告區',s:'一張待 9 秒左右，沒人點，貓也會來打掉。同一張每隔十幾秒再出現一次',n:'你的廣告',ty:'放在這裡',go:'問問看 ↓',url:'#q'},
- {k:'chat',n:'對方正在輸入',ty:'文字遊戲',soon:'即將推出',say:'他打了又刪掉的話，你看得到'},
- {k:'card',c:'orange',b:'Bro 你認真的嗎居然還沒玩我的遊戲',n:'onholdlab',ty:'全部作品',go:'看 ↓',url:'#works'}];
-const face={
- card:P=>`<b>${esc(P.b)}</b>${P.s?`<small>${esc(P.s)}</small>`:''}`,
- film:()=>'<video muted loop playsinline></video>',
- chat:()=>'<span class="me">你最近好嗎</span><span class="him"></span><span class="st">他正在輸入</span>'};
-const foot=P=>`<span class="foot"><span class="who">${esc(P.n)}<i>${esc(P.ty)}</i></span>${P.go?`<a class="cta" href="${esc(P.url)}"${P.url[0]==='#'?'':' target="_blank" rel="noopener"'} aria-label="${esc(P.n+'：'+P.go.replace(/ .$/,''))}">${esc(P.go)}</a>`:`<span class="soon">${esc(P.soon)}</span>`}</span>`;
+ {k:'video',id:'ring',mov:'ring',url:'https://onholdlab.com/ring/'},
+ {k:'window',id:'slot',url:'#q'},
+ {k:'app',id:'firework',mov:'firework',url:'https://onholdlab.com/firework/'},
+ {k:'chat',id:'typing'},
+ {k:'poster',id:'lamp',img:'wish-lamp',url:'https://onholdlab.com/wish-lamp/'},
+ {k:'dialog',id:'bro',url:'#works'},
+ {k:'pic',id:'firework',img:'firework-pair',url:'https://onholdlab.com/firework/'}];
+const AD_TX={
+ zh:{game:'網頁小遊戲',story:'文字遊戲',play:'玩',go:n=>`去玩「${n}」→`,soon:'即將推出',ring:['敲','畫一顆星星，敲進銀條，彎成戒指'],firework:['畫什麼，炸什麼','用手指畫一條魚，天上就炸出那條魚'],lamp:['許願神燈','三個願望，字面意思也算'],typing:['對方正在輸入','他打了又刪掉的話，你看得到'],slot:['這裡是廣告區','一張待 9 秒左右，沒人點，貓也會來打掉。同一張大約每 20 到 30 秒出現一次','問問怎麼放 ↓'],bro:['Bro 你認真的嗎居然還沒玩我的遊戲','現在玩','等等'],chat:['你最近好嗎','我也有東西沒還你','還好，老樣子','他正在輸入','他還在線上']},
+ en:{game:'Web game',story:'Text game',play:'Play',go:n=>`Play "${n}" →`,soon:'Coming soon',ring:['Make your mark','Draw a star, hammer it into silver, bend it into a ring'],firework:['Draw it, blow it up','Draw a fish with your finger and that fish explodes in the sky'],lamp:['Wish Lamp','Three wishes, taken literally'],typing:['Still typing','You can see what they type and delete'],slot:['This is the ad space','Each ad stays about 9 seconds. If nobody taps it, the cat hits it anyway. The same one comes back every 20 to 30 seconds','Put yours here ↓'],bro:['Bro. You still haven\'t played my games?','Play now','Later'],chat:['how have you been','i have something of yours too','fine. same as always','typing','online']},
+ ja:{game:'ブラウザゲーム',story:'テキストゲーム',play:'遊ぶ',go:n=>`「${n}」で遊ぶ →`,soon:'近日公開',ring:['しるしを描く','星を描いて、銀に打ち込んで、曲げて指輪にする'],firework:['描いたら花火','指で魚を描くと、空でその魚が開く'],lamp:['Wish Lamp','願いは三つ、文字どおりに'],typing:['入力中','打っては消した言葉が、あなたには見える'],slot:['ここは広告スペース','1枚は9秒ほど。誰も押さなくても猫がたたき落とします。同じ広告は20〜30秒ごとに出ます','載せ方を聞く ↓'],bro:['ねえ、まだ僕のゲーム遊んでないの？','今すぐ遊ぶ','あとで'],chat:['最近どう？','僕も返してないものがある','まあ、いつも通り','入力中','オンライン']},
+ ko:{game:'웹 게임',story:'텍스트 게임',play:'하기',go:n=>`\'${n}\' 하러 가기 →`,soon:'곧 공개',ring:['나만의 표시','별을 그려 은에 새기고, 구부려 반지로 만들어요'],firework:['그리면 터져요','손가락으로 물고기를 그리면 하늘에서 그 물고기가 터져요'],lamp:['Wish Lamp','소원 세 개, 말 그대로'],typing:['입력 중','썼다 지운 말이 당신에게는 보여요'],slot:['여기는 광고 자리','한 장은 9초쯤 머물러요. 아무도 누르지 않아도 고양이가 쳐 내요. 같은 광고는 20~30초마다 나와요','싣는 법 묻기 ↓'],bro:['형, 아직도 내 게임 안 해 봤어?','지금 하기','나중에'],chat:['요즘 어때','나도 너한테 못 돌려준 게 있어','그냥, 똑같지 뭐','입력 중','온라인']},
+ es:{game:'Juego web',story:'Juego de texto',play:'Jugar',go:n=>`Jugar a «${n}» →`,soon:'Próximamente',ring:['Deja tu marca','Dibuja una estrella, grábala en plata y dóblala hasta hacer un anillo'],firework:['Dibuja y explota','Dibuja un pez con el dedo y ese pez estalla en el cielo'],lamp:['Wish Lamp','Tres deseos, al pie de la letra'],typing:['Escribiendo','Tú ves lo que escribe y borra'],slot:['Este es el espacio de anuncios','Cada anuncio dura unos 9 segundos. Si nadie lo toca, el gato lo tira igual. El mismo vuelve cada 20 o 30 segundos','Pon el tuyo ↓'],bro:['Bro, ¿en serio aún no has jugado a mis juegos?','Jugar ya','Luego'],chat:['qué tal estás','yo también tengo algo tuyo','bien, como siempre','escribiendo','en línea']},
+ de:{game:'Browserspiel',story:'Textspiel',play:'Spielen',go:n=>`»${n}« spielen →`,soon:'Kommt bald',ring:['Dein Zeichen','Mal einen Stern, präg ihn in Silber und bieg ihn zum Ring'],firework:['Mal es, zünd es','Mal einen Fisch mit dem Finger, und genau der explodiert am Himmel'],lamp:['Wish Lamp','Drei Wünsche, wörtlich genommen'],typing:['Schreibt noch','Du siehst, was er tippt und wieder löscht'],slot:['Hier ist die Werbefläche','Eine Anzeige bleibt etwa 9 Sekunden. Tippt niemand, haut die Katze sie trotzdem weg. Dieselbe kommt alle 20 bis 30 Sekunden wieder','Hier werben ↓'],bro:['Bro. Du hast meine Spiele immer noch nicht gespielt?','Jetzt spielen','Später'],chat:['wie geht\'s dir so','ich hab auch noch was von dir','gut. wie immer','schreibt','online']},
+ fr:{game:'Jeu web',story:'Jeu de texte',play:'Jouer',go:n=>`Jouer à « ${n} » →`,soon:'Bientôt',ring:['Ta marque','Dessine une étoile, frappe-la dans l\'argent, plie-la en bague'],firework:['Dessine, ça explose','Dessine un poisson du doigt et ce poisson éclate dans le ciel'],lamp:['Wish Lamp','Trois vœux, pris au pied de la lettre'],typing:['En train d\'écrire','Tu vois ce qu\'il tape puis efface'],slot:['Ici, l\'espace pub','Une pub reste environ 9 secondes. Si personne ne la touche, le chat la fait tomber quand même. La même revient toutes les 20 à 30 secondes','Mettre la tienne ↓'],bro:['Sérieux, t\'as toujours pas joué à mes jeux ?','Jouer','Plus tard'],chat:['tu vas bien ?','moi aussi j\'ai un truc à toi','ça va, comme d\'habitude','écrit','en ligne']}};
+const adT=()=>AD_TX[lang]||AD_TX.en;
+const AD_FORM=(()=>{
+ const bar='<span class="bar" aria-hidden="true"><i></i><i></i></span>',vid='<video muted loop playsinline></video>',img='<img alt="">';
+ const face=(x,l)=>`<button type="button" class="face" aria-label="${esc(l)}">${x}</button>`;
+ const cta=(P,w,l)=>`<a class="cta" href="${esc(P.url)}"${P.url[0]==='#'?'':' target="_blank" rel="noopener"'}${l?` aria-label="${esc(l)}"`:''}>${esc(w)}</a>`;
+ const who=(n,t)=>`<span class="who">${esc(n)}<i>${esc(t)}</i></span>`;
+ return{
+ app:(P,A,[n],l)=>face(vid,l)+`<span class="foot">${who(n,A.game)}${cta(P,A.play+' →',A.go(n))}</span>`,
+ video:(P,A,[n],l)=>face(vid,l)+`<span class="tag">${esc(A.game)}</span>`+cta(P,A.go(n)),
+ poster:(P,A,[n,s],l)=>face(img+`<b>${esc(s)}</b>`,l)+cta(P,A.go(n)),
+ pic:(P,A,[n],l)=>face(img,l)+cta(P,'',A.go(n)),
+ chat:(P,A,[n],l)=>`<span class="head">${who(n,A.story)}<span class="soon">${esc(A.soon)}</span></span>`+face(`<span class="me">${esc(A.chat[0])}</span><span class="him"></span><span class="st">${esc(A.chat[3])}</span>`,l),
+ window:(P,A,[b,s,c],l)=>bar+face(`<b>${esc(b)}</b><small>${esc(s)}</small>`,l)+cta(P,c),
+ dialog:(P,A,[b,y,no],l)=>bar+face(`<b>${esc(b)}</b>`,l)+`<span class="two">${cta(P,y)}<button type="button" class="no">${esc(no)}</button></span>`}})();
 /* 對話那張：打一句、刪掉、傳另一句，台詞取自作品本身 */
-function playChat(el,P){const h=el.querySelector('.him'),st=el.querySelector('.st'),a='我也有東西沒還你',b='還好，老樣子';
- const end=()=>{h.textContent=b;st.textContent='他還在線上'};if(RM){end();return}
- let n=0;const q=[...a].map((_,i)=>[a.slice(0,i+1),130]).concat([[a,900]],[...a].map((_,i)=>[a.slice(0,a.length-1-i),70]),[['',500]]);
- const go=()=>{if(!el.isConnected)return;if(n>=q.length){end();return}h.textContent=q[n][0];setTimeout(go,q[n++][1])};setTimeout(go,500)}
+function playChat(el,A){const h=el.querySelector('.him'),st=el.querySelector('.st'),a=[...A.chat[1]],b=A.chat[2];
+ const end=()=>{h.textContent=b;st.textContent=A.chat[4]};if(RM){end();return}
+ const v=a.length>14?55:130;let n=0;const q=a.map((_,i)=>[a.slice(0,i+1).join(''),v]).concat([[a.join(''),900]],a.map((_,i)=>[a.slice(0,a.length-1-i).join(''),v/2]),[['',500]]);
+ const go=()=>{if(!el.isConnected||!h.isConnected)return;if(n>=q.length){end();return}h.textContent=q[n][0];setTimeout(go,q[n++][1])};setTimeout(go,500)}
+/* 把一張廣告填好；換語言時再填一次 */
+function fillAd(a){const{el,P}=a,A=adT(),X=A[P.id],n=P.k==='window'||P.k==='dialog'?X[0]:X[0]+(lang==='zh'||lang==='ja'?'，':', ')+X[1];a.txt=n;
+ el.innerHTML=AD_FORM[P.k](P,A,X,t('adAria')+n);
+ if(P.img)el.querySelector('img').src='assets/ads/'+P.img+'.jpg';
+ if(P.mov){const v=el.querySelector('video');v.muted=true;v.src='assets/ads/'+P.mov+'.mp4';if(RM)v.currentTime=99;else v.play().catch(()=>{})}
+ if(P.k==='chat')playChat(el,A);
+ const hit=()=>{a.by=true;target(a)};el.querySelector('.face').addEventListener('click',hit);const no=el.querySelector('.no');if(no)no.addEventListener('click',hit);
+ if(P.url==='#q')el.querySelector('.cta').addEventListener('click',e=>{e.preventDefault();$('q').focus()})}
 let ads=[],queue=[],adSeq=0,count=0,stageW=0,stageH=0;
 let cx=40,cy=0,tx=40,ty=0,mode='idle',busy=null,flip=1,wanderT=0;
 const catSize=()=>({w:cat.offsetWidth,h:cat.offsetHeight});
@@ -599,7 +647,7 @@ function slots(){const W=stage.clientWidth,mobile=matchMedia('(max-width:760px)'
  const elements=[...adsEl.children];
  const ah=Math.max(mobile?92:118,...elements.map(e=>e.offsetHeight)),top=mobile?66:74,cols=mobile?2:3,out=[];
  // 廣告依翻譯文字自然長高，兩排保持間距，底部留給貓走動。
- if(stageW!==W){stageW=W;stageH=0}stageH=Math.max(stageH,mobile?499:618,top+ah*2+26+catSize().h*.5+12);stage.style.height=stageH+'px'; // 廣告換來換去，舞台只長高不縮回去，下面的內容才不會跳
+ if(stageW!==W){stageW=W;stageH=0}stageH=Math.max(stageH,mobile?556:634,top+ah*2+26+catSize().h*.5+12);stage.style.height=stageH+'px'; // 廣告換來換去，舞台只長高不縮回去，下面的內容才不會跳
  const bottom=stage.clientHeight-ah-catSize().h*.5-12;
  for(let r=0;r<2;r++)for(let c=0;c<cols;c++)out.push([c/(cols-1),r?bottom:top]);
  return out}
@@ -610,15 +658,8 @@ function layoutAds(){const sl=slots(),used=new Set();ads.forEach(a=>{
 function spawn(){if(ads.length>=(matchMedia('(max-width:760px)').matches?3:4))return;
  const used=new Set(ads.map(a=>a.slot)),sl=slots(),free=sl.map((_,i)=>i).filter(i=>!used.has(i));if(!free.length)return;
  const si=free[(Math.random()*free.length)|0],el=document.createElement('div');
- const ai=adSeq++%AD_POOL.length,P=AD_POOL[ai],txt=P.n+'，'+(P.say||P.b);
- el.className='ad pop '+P.k+(P.c?' '+P.c:'');const kind=P.k.split(' ')[0];
- el.innerHTML='<span class="bar" aria-hidden="true"><i></i><i></i></span><button type="button" class="face">'+face[kind](P)+'</button>'+foot(P);el.querySelector('.face').setAttribute('aria-label',t('adAria')+txt);
- if(P.mov){const v=el.querySelector('video');v.muted=true;v.src='assets/ads/'+P.mov+'.mp4';if(RM)v.currentTime=99;else v.play().catch(()=>{})}
- if(P.k==='chat')playChat(el,P);
- const go=el.querySelector('.cta');if(go&&P.url==='#q')go.addEventListener('click',e=>{e.preventDefault();$('q').focus()});
- adsEl.appendChild(el);
- const a={el,slot:si,born:performance.now(),txt,ai};ads.push(a);layoutAds();
- el.querySelector('.face').addEventListener('click',()=>{a.by=true;target(a)});}
+ const P=AD_POOL[adSeq++%AD_POOL.length];el.className='ad pop '+P.k;adsEl.appendChild(el);
+ const a={el,slot:si,born:performance.now(),P};fillAd(a);ads.push(a);layoutAds()}
 function target(a){if(a.dead||queue.includes(a)||busy===a)return;a.el.classList.add('tgt');queue.push(a)}
 function impact(a){a.dead=true;const r=a.el.getBoundingClientRect(),s=stage.getBoundingClientRect();
  const x=r.left-s.left+r.width/2,y=r.top-s.top+r.height/2;
@@ -629,7 +670,7 @@ function impact(a){a.dead=true;const r=a.el.getBoundingClientRect(),s=stage.getB
   stage.animate([{transform:'translate(0,0)'},{transform:'translate(0,5px)'},{transform:'translate(0,-2px)'},{transform:'none'}],{duration:340})}
  a.el.classList.add('hit');a.el.classList.remove('tgt');
  count++;$('cnt').textContent=count;
- if(a.by&&AD_POOL[a.ai].mov)offer(AD_POOL[a.ai]);
+ if(a.by&&a.P.url&&a.P.url[0]!=='#')offer(a.P);
  setTimeout(()=>toLines(a),RM?0:380)}
 /* 廣告只剩線條：從被打掉的廣告位置沿拋物線飛到右下展示區，落在預設位置（展示區沒有框，所以整段軌跡都要看得到） */
 function toLines(a){
@@ -647,28 +688,31 @@ function artGroup(o){const NS='http://www.w3.org/2000/svg',g=document.createElem
  return g}
 function flyArt(o,from){const art=$('art'),to=art.getBoundingClientRect();
  if(!to.width||!from.width)return false;
- const NS='http://www.w3.org/2000/svg',k=to.width/300,sx=scrollX,sy=scrollY;
- const fly=document.createElementNS(NS,'svg');fly.setAttribute('viewBox','0 0 300 200');fly.setAttribute('aria-hidden','true');
- Object.assign(fly.style,{position:'absolute',left:(to.left+sx)+'px',top:(to.top+sy)+'px',width:to.width+'px',height:to.height+'px',overflow:'visible',pointerEvents:'none',zIndex:50});
- fly.appendChild(artGroup(o));document.body.appendChild(fly);
+ const NS='http://www.w3.org/2000/svg',k=to.width/300,sx=scrollX,sy=scrollY,D=document.documentElement,W=D.clientWidth,H=D.scrollHeight;
+ // 外層跟頁面一樣大、會裁切：飛到畫面外時才不會把頁面撐寬，害手機瀏覽器自己往上捲
+ const box=document.createElementNS(NS,'svg'),fly=document.createElementNS(NS,'g'),at=document.createElementNS(NS,'g');
+ box.setAttribute('viewBox',`0 0 ${W} ${H}`);box.setAttribute('aria-hidden','true');
+ Object.assign(box.style,{position:'absolute',left:0,top:0,width:W+'px',height:H+'px',overflow:'hidden',pointerEvents:'none',zIndex:50});
+ at.setAttribute('transform',`translate(${to.left+sx} ${to.top+sy})`);const sc0=document.createElementNS(NS,'g');sc0.setAttribute('transform',`scale(${k})`);
+ sc0.appendChild(artGroup(o));fly.appendChild(sc0);at.appendChild(fly);box.appendChild(at);document.body.appendChild(box);
  // 終點中心（頁面座標）與起點中心的位移；縮放從廣告大小縮到線稿大小
  const ex=to.left+(o.x+o.w/2)*k,ey=to.top+(o.y+o.h/2)*k,dx=from.left+from.width/2-ex,dy=from.top+from.height/2-ey;
  const s0=from.width/(o.w*k),sw=(Math.random()-.5)*60,dist=Math.hypot(dx,dy),hop=Math.min(140,60+dist*.12);
- fly.style.transformOrigin=`${(o.x+o.w/2)*k}px ${(o.y+o.h/2)*k}px`;
+ fly.style.transformBox='view-box';fly.style.transformOrigin=`${(o.x+o.w/2)*k}px ${(o.y+o.h/2)*k}px`;
  const N=14,fr=[];
  for(let i=0;i<=N;i++){const t=i/N,e=1-t,
   x=dx*e,y=dy*e-hop*4*t*e,sc=1+(s0-1)*Math.pow(e,1.6),r=(-o.r)*e+sw*Math.sin(Math.PI*t);
   fr.push({transform:`translate(${x}px,${y}px) rotate(${r}deg) scale(${sc})`,offset:t*.82})}
  fr.push({transform:'translate(0,-8px) rotate(0deg) scale(1)',offset:.91},{transform:'translate(0,0) rotate(0deg) scale(1)',offset:1});
  const an=fly.animate(fr,{duration:Math.min(1500,700+dist*.6),easing:'linear'});
- an.onfinish=an.oncancel=()=>{fly.remove();addArt(o,false)};
+ an.onfinish=an.oncancel=()=>{box.remove();addArt(o,false)};
  return true}
 function addArt(o,fresh){const art=$('art');let node=artGroup(o);
  if(fresh&&!RM){const g=node;node=document.createElementNS('http://www.w3.org/2000/svg','g');node.appendChild(g);node.style.transformBox='fill-box';node.style.transformOrigin='center';
   node.animate([{transform:'translateY(-10px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:300,easing:'ease-out'})}
  art.appendChild(node);$('artn').textContent=art.childNodes.length;$('empty').hidden=true}
 store.get('ohl_art',[]).forEach(o=>addArt(o,false));
-applyLangHooks.push(()=>layoutAds());
+applyLangHooks.push(()=>{ads.forEach(a=>{if(!a.dead)fillAd(a)});$('hint').textContent=t('hint');layoutAds()});
 $('clear').onclick=()=>{$('art').innerHTML='';$('artn').textContent=0;$('empty').hidden=false;store.set('ohl_art',[])};
 
 function tick(now){
