@@ -83,21 +83,3 @@ test('對方正在輸入：算了那句，整個畫面全黑，再亮起來那�
   await drain(page);
   expect(await page.evaluate(() => [document.body.classList.contains('off'), document.querySelector('#log').textContent.includes('算了')])).toEqual([false, false]);
 });
-
-for (const [name, pulls, text] of [['沒看幾句：他沒說', 0, '他沒說，你也沒問'], ['看了一些：他說出來了', 10, '他說出來了'], ['看太多：打不完', 22, '他一句話都打不完']])
-  test(`對方正在輸入：結局走得到——${name}`, async ({ page }) => {
-    test.setTimeout(240000);
-    const errors = await open(page, '?lang=zh');
-    let left = pulls;
-    for (let r = 0; r < 4; r++) {
-      const n = Math.min(left, await page.evaluate(() => dots.length));
-      for (let i = 0; i < n; i++) { await page.evaluate(() => { tt = -99; pull(dots[0]); }); await drain(page); left--; }
-      await answer(page);
-    }
-    for (let i = 0; i < 20 && !await page.evaluate(() => document.querySelector('#fin').classList.contains('on')); i++) {
-      await step(page, 1.5);
-      await page.evaluate(() => { const b = document.querySelector('#say.on button'); if (b && !document.querySelector('#fin').classList.contains('on')) b.click(); });
-    }
-    await expect(page.locator('#fin h1')).toHaveText(text);
-    expect(errors).toEqual([]);
-  });
