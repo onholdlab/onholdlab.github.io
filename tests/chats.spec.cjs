@@ -40,3 +40,16 @@ test('從故事按上一頁，回到能再點的列表', async ({ page }) => {
   await expect(row).toBeVisible(); await expect.poll(() => page.evaluate(() => +getComputedStyle(document.querySelector('#ui')).opacity)).toBe(1);
   await row.click(); await page.waitForURL('**/typing/**', { timeout: 6000 });
 });
+
+// 規格（onholdlab 2026-12-23 20:16）：有劇情的好朋友，頭像不能是預設的灰色人形；用 ASCII 畫他的臉。
+test('每個聊天的頭像都是用字畫出來的臉，不是預設人形', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 }); const errors = await go(page, '?lang=zh');
+  const a = await page.evaluate(() => [...document.querySelectorAll('#list button')].map((b, n) => {
+    const c = b.querySelector('canvas'), f = STORIES[n].face; if (!c || !f) return null;
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let lit = 0, warm = 0;
+    for (let i = 0; i < d.length; i += 4) { if (d[i] + d[i + 1] + d[i + 2] > 240) lit++; if (d[i] > 120 && d[i] > d[i + 2] * 1.6) warm++; }
+    const r = c.getBoundingClientRect(); return { lit: lit / (c.width * c.height), warm, kinds: new Set(f.t).size, len: f.t.length === f.c * f.r && f.b.length === f.t.length && f.w.length === f.t.length, w: r.width, h: r.height, sharp: c.width / r.width };
+  }));
+  expect(await page.locator('#list svg').count()).toBe(0); expect(errors).toEqual([]);
+  for (const v of a) { expect(v).not.toBeNull(); expect(v.len).toBe(true); expect(v.kinds).toBeGreaterThan(15); expect(v.lit).toBeGreaterThan(.1); expect(v.warm).toBeGreaterThan(50); expect(v.w).toBeGreaterThanOrEqual(56); expect(v.w).toBe(v.h); expect(v.sharp).toBeGreaterThanOrEqual(2); }
+});
