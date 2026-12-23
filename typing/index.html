@@ -57,8 +57,8 @@ canvas#w{position:fixed;inset:0;width:100%;height:100%;display:block}canvas#c{z-
 #log .k{animation:none;white-space:pre;max-width:none}
 #hop{position:fixed;z-index:1;transition:left .18s ease-in-out,top .18s ease-in-out;font-size:23px;color:#ffc56b;pointer-events:none}
 #lg{z-index:3!important} /* 接話的按鈕比語言鍵優先，長句子不會被搶走 */
-.film #hint,.hush #hint,.solo #hint{opacity:0!important}.film #log p:not(.d),.film #top span{opacity:0}.hush #log p:not(.d):not(.k),.hush #top span:not(.big){opacity:.2}.solo #log p,.solo #top span,.slam #top span,.slam #log p:not(.d):not(.sl){opacity:0}.full #log p{opacity:0}.off #lg,.film #lg,.solo #lg{opacity:0;pointer-events:none}.off #ui{opacity:0;transition:none}#ui{transition:opacity .7s}
-#say{position:fixed;z-index:4;left:18px;right:18px;max-width:640px;margin:0 auto;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .3s}#say.on,#say.now{opacity:1;pointer-events:auto}#say button{text-align:right;touch-action:none;-webkit-touch-callout:none;transition:opacity .2s}#say.one button:not(.cur){opacity:0}#say u{text-decoration:none}#say .cur u{opacity:.34}#say .cur i{display:inline-block;width:.5em;height:1.02em;margin:0 2px;background:#fff;vertical-align:-.14em}
+.film #hint,.hush #hint,.solo #hint{opacity:0!important}.film #log p:not(.d),.film #top span{opacity:0}.hush #log p:not(.d):not(.k),.hush #top span:not(.big){opacity:.2}.solo #log p,.solo #top span,.slam #top span,.slam #log p:not(.d):not(.sl){opacity:0}.full #log p{opacity:0}.off #lg{opacity:0;pointer-events:none}.off #ui{opacity:0;transition:none}#ui{transition:opacity .7s}
+#say{position:fixed;z-index:4;left:18px;right:18px;max-width:640px;margin:0 auto;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .3s}#say.on,#say.now{opacity:1}#say.on button,#say.now button{pointer-events:auto}#say button{text-align:right;touch-action:none;-webkit-touch-callout:none;transition:opacity .2s}#say.one button:not(.cur){opacity:0}#say u{text-decoration:none}#say .cur u{opacity:.34}#say .cur i{display:inline-block;width:.5em;height:1.02em;margin:0 2px;background:#fff;vertical-align:-.14em}
 #say button{padding:9px 7px;font-size:18px;font-weight:600;color:#fff}#say button::before{content:"> ";color:#ffc56b}
 #hint{position:fixed;z-index:3;right:max(25px,calc(50vw - 295px));bottom:calc(7px + env(safe-area-inset-bottom));font-size:13px;color:#aab4bd;pointer-events:none;transition:opacity .4s}
 #fin{position:fixed;z-index:5;left:22px;right:22px;bottom:calc(112px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;opacity:0;pointer-events:none;transition:opacity .8s}#fin.on{opacity:1}#fin h1{font-size:25px;line-height:1.4;margin:0 0 6px}#fin p{margin:0;font-size:17px;color:#c9d2da}
@@ -71,7 +71,7 @@ canvas#w{position:fixed;inset:0;width:100%;height:100%;display:block}canvas#c{z-
 /* 語言鍵：所有網頁作品共用。正本 js/lang-key.js，頁面整段照抄（規格：tests/lang-key.*）。
    用法：const LK = OhlLang(['zh','en',…]); LK.lang 是現在的語言；LK.onchange = () => 把畫面上的字換掉；LK.open 清單是不是開著。
    短作品（一局大約一分鐘內）：開頭出現，沒點、去碰畫面就消失；一局結束、有分享的那個畫面再出現；重來而且沒點過，之後就不再出現。
-     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來。
+     頁面要說兩件事：LK.end(true／false) 結束畫面出現／收起；LK.again() 重來，LK.again(true) 接著朋友的作品做（不算重來）。
    長作品（像視覺小說）：OhlLang([…], { stay: true })，一直在左下角，不會自己消失。
    頁面語言：網址 ?lang= → 親手選過的（ohl_lang；這頁沒有那個語言時看 ohl_lang_alt）→ 瀏覽器 → 英文。
    圖示：Google Material Symbols「translate」（Apache 2.0）。 */
@@ -124,8 +124,8 @@ function OhlLang(list, opt) {
   // start 開頭 → 沒點、碰了畫面 → play 玩的時候 → 結束畫面 → end → 重來 → 點過就再輪一次，沒點過就 done
   var at = 'start', over = false, tapped = false;
   function look() { box.classList.toggle('off', !api.open && !(opt && opt.stay) && at !== 'start' && !(at === 'end' && over)); }
-  function end(v) { over = v !== false; if (over && at === 'play') { at = 'end'; tapped = false; } look(); }
-  function again() { over = false; if (at === 'end') at = tapped ? 'play' : 'done'; look(); }
+  function end(v) { over = v !== false; if (over && (at === 'start' || at === 'play')) { at = 'end'; tapped = false; } look(); }
+  function again(on) { over = false; if (at === 'end') at = tapped || on ? 'play' : 'done'; look(); }
   addEventListener('pointerdown', function (e) { if (at === 'start' && !box.contains(e.target)) { at = 'play'; look(); } }, true);
   ['pointerdown', 'pointerup', 'click'].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }); });
   box.addEventListener('keydown', function (e) { if (e.key === 'Tab') return; e.stopPropagation(); if (e.key === 'Escape' && api.open) { api.open = false; draw(true); } });
@@ -330,18 +330,18 @@ const ACT={
  // 算了：按掉手機
  11:{d:2.25,x:0,text:(u,f)=>u>1.15?'':f.s.slice(0,Math.floor(u*(zh?6:18))+1),tick(u,e,f){if(sc===5)inHand(1,u+3);cue(f,'s',u,1.05,()=>{play('off',.9);buzz(20);BC.add('off');blk=1;hush()});cue(f,'r',u,1.4,()=>{X_.q=null;clr();mood('')})},end(){BC.remove('off');blk=0;play('sw',.3,1.2)}},
  // 我也有錯：那個字變大、裂開，一半留在他那邊，一半推到你那句旁邊
- 12:{at:1.1,d:5.4,x:.7,tick(u,e,f){const m=mine().pop();if(u<1||!m)return;cue(f,'s',u,1,()=>{f.p=mid(word(S.w12));kf(100);f.w=kx.measureText(S.w12).width/100;f.z=Math.min(230,W*.62/f.w);mood('hush');play('whoo',.4,1.5)});
+ 12:{at:1.1,d:5.4,x:.7,tick(u,e,f){const m=mine().pop();if(u<1||!m)return;cue(f,'s',u,1,()=>{f.wd=S.w12;f.p=mid(word(f.wd));kf(100);f.w=kx.measureText(f.wd).width/100;f.z=Math.min(230,W*.62/f.w);mood('hush');play('whoo',.4,1.5)});
   const a=EIO((u-1)/.7),tr=clamp((u-2.1)/.12,0,1),sl=EIO((u-2.6)/1.0),b=EIO(e),q=m.firstChild.getBoundingClientRect(),z0=mix(18,f.z,a),z1=54,s=mix(z0,z1,sl),w=f.w*s,cx=mix(f.p[0],W/2,a),cy=mix(f.p[1],H*.56,a),gap=tr*10+Math.max(0,tr*4*Math.sin(u*40)*(1-ss(2.2,2.5,u)));
   cue(f,'t',u,2.1,()=>{play('tear',.9);buzz([20,30,40])});cue(f,'l',u,3.55,()=>{play('book',.6);buzz(12)});
-  const half=(k,x,y,sz,rot)=>{kx.save();kx.translate(x,y);kx.rotate(rot);const W_=f.w*sz;kx.beginPath();const n=6;kx.moveTo(k<0?-W_:W_,-sz);for(let i=0;i<=n;i++)kx.lineTo((i%2?1:-1)*sz*.035,-sz+2*sz*i/n);kx.lineTo(k<0?-W_:W_,sz);kx.closePath();kx.clip();kf(sz);kx.textAlign='center';kx.textBaseline='middle';kx.fillStyle=ink(1);kx.fillText(S.w12,0,0);kx.restore()};
+  const half=(k,x,y,sz,rot)=>{kx.save();kx.translate(x,y);kx.rotate(rot);const W_=f.w*sz;kx.beginPath();const n=6;kx.moveTo(k<0?-W_:W_,-sz);for(let i=0;i<=n;i++)kx.lineTo((i%2?1:-1)*sz*.035,-sz+2*sz*i/n);kx.lineTo(k<0?-W_:W_,sz);kx.closePath();kx.clip();kf(sz);kx.textAlign='center';kx.textBaseline='middle';kx.fillStyle=ink(1);kx.fillText(f.wd,0,0);kx.restore()};
   const he=[Math.max(44,(W-640)/2+44),f.p[1]+48],me_=[q.left-34,q.top+q.height/2];
-  prop(()=>{if(!tr){kf(z0);kx.textAlign='center';kx.textBaseline='middle';kx.fillStyle=ink(1);kx.fillText(S.w12,cx,cy);kx.textBaseline='alphabetic';return}
+  prop(()=>{if(!tr){kf(z0);kx.textAlign='center';kx.textBaseline='middle';kx.fillStyle=ink(1);kx.fillText(f.wd,cx,cy);kx.textBaseline='alphabetic';return}
    const lx=mix(cx-gap,he[0],sl),ly=mix(cy,he[1],sl),rx=mix(cx+gap,me_[0],sl),ry=mix(cy,me_[1],sl)-Math.sin(sl*Math.PI)*26,k=1-b;half(-1,mix(f.p[0],lx,k),mix(f.p[1],ly,k),mix(16,s,k),-.12*tr*k);half(1,rx,ry,s*(1-b*.96)+.5,.12*tr);kx.textBaseline='alphabetic'})},end(){}},
  // 那天我話講太重：句子裡那個字飛起來，砸在你的訊息上
- 13:{at:2.4,d:5.2,x:.5,tick(u,e,f){const m=mine().pop();if(u<1.2||!m)return;cue(f,'s',u,1.2,()=>{const b=dE.querySelector('b'),i=f.s.indexOf(S.heavy);b.innerHTML=f.s.slice(0,i)+'<u>'+S.heavy+'</u>'+f.s.slice(i+S.heavy.length);const r=b.querySelector('u').getBoundingClientRect();f.r=[(r.left+r.right)/2,(r.top+r.bottom)/2];f.lock=1;kf(100);f.z=Math.min(300,W*(zh?.74:.90)/(kx.measureText(S.heavy).width/100));const q=m.firstChild.getBoundingClientRect();f.y=q.top+(zh?.10:.02)*f.z;{const hw=kx.measureText(S.heavy).width/200*f.z+10;f.x=Math.max(hw,Math.min(W-hw,q.right-hw+10))}play('whoo',.5,1.4);f.B=[];mood('slam');m.classList.add('sl')});
+ 13:{at:2.4,d:5.2,x:.5,tick(u,e,f){const m=mine().pop();if(u<1.2||!m)return;cue(f,'s',u,1.2,()=>{const b=dE.querySelector('b'),i=f.s.indexOf(f.wd=S.heavy);b.innerHTML=f.s.slice(0,i)+'<u>'+S.heavy+'</u>'+f.s.slice(i+S.heavy.length);const r=b.querySelector('u').getBoundingClientRect();f.r=[(r.left+r.right)/2,(r.top+r.bottom)/2];f.lock=1;kf(100);f.z=Math.min(300,W*(zh?.74:.90)/(kx.measureText(S.heavy).width/100));const q=m.firstChild.getBoundingClientRect();f.y=q.top+(zh?.10:.02)*f.z;{const hw=kx.measureText(S.heavy).width/200*f.z+10;f.x=Math.max(hw,Math.min(W-hw,q.right-hw+10))}play('whoo',.5,1.4);f.B=[];mood('slam');m.classList.add('sl')});
   const a=EIO((u-1.2)/.85),hang=ss(2.0,2.3,u),s=clamp((u-2.34)/.13,0,1),hit=s>=1,g=u-2.47,back=EIO(e);let z=mix(18,f.z,a),x=mix(f.r[0],f.x,a),y=mix(f.r[1]+6,f.y-H*.24,a)-hang*18;if(s)y=mix(y,f.y,s*s);let sx=1,sy=1;if(hit){const k=Math.exp(-g*9)*Math.cos(g*30)*.2;sx=1+k;sy=1-k}if(e){z=mix(z,18,back);x=mix(x,f.r[0],back);y=mix(y,f.r[1]+6,back)}
   cue(f,'h',s,1,()=>{play('hit',.95);buzz([60,40,30]);m.classList.add('sq');for(let i=0;i<54;i++)f.B.push([x+rand(f.z*.5,-f.z*.5),f.y,rand(420,-420),-rand(560,60)]);});if(hit&&!RM){X_.tilt=(3.4+Math.exp(-g*5)*Math.sin(g*22)*2.6)*(1-back);X_.drop=16*(1-back)}
-  prop(()=>{kf(z);kx.save();kx.translate(x,y);kx.scale(sx,sy);kx.textAlign='center';kx.fillStyle=ink(1);kx.fillText(S.heavy,0,-z*.10*a);kx.restore();if(hit&&g<1)for(const b of f.B)poly(box4(b[0]+b[2]*g,b[1]+b[3]*g+700*g*g,5,7),1-g)})},end(){X_.tilt=X_.drop=0;mine().forEach(q=>q.classList.remove('sq','sl'))}},
+  prop(()=>{kf(z);kx.save();kx.translate(x,y);kx.scale(sx,sy);kx.textAlign='center';kx.fillStyle=ink(1);kx.fillText(f.wd,0,-z*.10*a);kx.restore();if(hit&&g<1)for(const b of f.B)poly(box4(b[0]+b[2]*g,b[1]+b[3]*g+700*g*g,5,7),1-g)})},end(){X_.tilt=X_.drop=0;mine().forEach(q=>q.classList.remove('sq','sl'))}},
  // 我有去過你家樓下：游標往上飛，變成你那扇窗；他站在樓下仰頭
  14:{at:1.75,d:5.9,x:.8,keep:15,syn:1,tick(u,e,f){cue(f,'s',u,.85,()=>{f.c=cur();nc(1);mood('film');snk();load('lamp')});const q=px4(WQ);if(u>.85&&u<1.9)fly_(f.c,q,(u-.85)/.95,0,1);cue(f,'r',u,1.75,()=>{const c=mid(q);reel(7,'lamp',{rc:[c[0]/W,c[1]/H],rad:.1});play('sw',.7)});if(sc!==7)return;V.t=Math.min(2.3,Math.max(0,u-1.75)*.62);V.rad=mix(.12,1.9,EIO((u-1.75)/1.6));if(e){V.rad=mix(1.9,.12,EO(e*1.5));V.br=1-ss(.3,.6,e);if(e>.35)fly_(q,cur(),(e-.35)/.65,1,1)}},end(f,kept){nc(0);if(!kept)clr()}},
  // 看到燈亮著就走了：光從「燈」這個字漫開，變成地上那塊窗光；他走出去，光還在
@@ -356,7 +356,7 @@ const ACT={
  // 我不是不理你：每一則都看過
  18:{d:3.9,x:.3,tick(u,e,f){mine().reverse().forEach((q,i)=>cue(f,i,u,.9+i*Math.min(.6,2.7/mine().length),()=>{q.dataset.r=S.seen;q.offsetWidth;q.classList.add('rd');play('pick',.4,1.3)}))},end(){mine().forEach(q=>q.classList.remove('rd'))}},
  // 我不知道怎麼開頭：游標到處找地方開頭
- 19:{at:.2,d:7.9,x:0,text:(u,f)=>u<5.1?'':f.s.slice(0,Math.floor((u-5.1)*(zh?7:18))+1),tick(u,e,f){const T=1.0,i=Math.floor(u/T),n=S.hop.length;cue(f,'s',u,.02,()=>{mood('solo');nc(1);f.h=document.createElement('p');f.h.id='hop';f.h.innerHTML='<span><b style="font-weight:500"></b><i></i></span>';const c=cur()[0];f.h.style.left=c[0]+'px';f.h.style.top=c[1]+'px';ui.append(f.h);f.h.offsetWidth});if(u>=n*T){cue(f,'z',1,0,()=>{f.h.remove();nc(0);mood('hush')});return}const P=[[.10,.16],[.52,.34],[.16,.52],[.40,.70],[.62,.12]][i],v=u-i*T,w=S.hop[i],k=v<.18?0:v<.62?Math.ceil((v-.18)/.3*w.length):Math.ceil((1-(v-.62)/.2)*w.length);f.h.style.left=P[0]*W+'px';f.h.style.top=P[1]*H+'px';const s=w.slice(0,clamp(k,0,w.length)),b=f.h.querySelector('b');if(b.textContent!==s){key(s.length<b.textContent.length);b.textContent=s;bubT=0}},end(f){f.h&&f.h.remove();nc(0)}},
+ 19:{at:.2,d:7.9,x:0,text:(u,f)=>u<5.1?'':f.s.slice(0,Math.floor((u-5.1)*(zh?7:18))+1),tick(u,e,f){const T=1.0,i=Math.floor(u/T),n=S.hop.length;cue(f,'s',u,0,()=>{mood('solo');nc(1);f.h=document.createElement('p');f.h.id='hop';f.h.innerHTML='<span><b style="font-weight:500"></b><i></i></span>';const c=cur()[0];f.h.style.left=c[0]+'px';f.h.style.top=c[1]+'px';ui.append(f.h);f.h.offsetWidth});if(u>=n*T){cue(f,'z',1,0,()=>{f.h.remove();nc(0);mood('hush')});return}const P=[[.10,.16],[.52,.34],[.16,.52],[.40,.70],[.62,.12]][i],v=u-i*T,w=S.hop[i],k=v<.18?0:v<.62?Math.ceil((v-.18)/.3*w.length):Math.ceil((1-(v-.62)/.2)*w.length);f.h.style.left=P[0]*W+'px';f.h.style.top=P[1]*H+'px';const s=w.slice(0,clamp(k,0,w.length)),b=f.h.querySelector('b');if(b.textContent!==s){key(s.length<b.textContent.length);b.textContent=s;bubT=0}},end(f){f.h&&f.h.remove();nc(0)}},
  // 我還留著票根：那張票整張滑出來，撕開，票變成銀幕；旁邊的人慢慢不見
  20:{at:3.25,d:8.7,x:1.2,tick(u,e,f){if(u<.8)return;cue(f,'s',u,.8,()=>{f.p=mid(word(S.w20));mood('film');snk();play('card',.8);load('cinema')});if(e&&!f.b){f.b=1;f.p=mid(word(S.w20))}const w=Math.min(W*.86,460),cx=W/2+w*.06,cy=H*.40,k=EIO((u-.8)/.75),tr=clamp((u-2.15)/.55,0,1),q=px4(SQ),a=tq(cx,cy,w,-.07),A=(k,tr)=>ticket(mix(f.p[0],cx,k),mix(f.p[1],cy,k),mix(30,w,k),-.07*k,tr);if(u<2.75)prop(()=>A(k,EI(tr)*.9+tr*.1));cue(f,'t',u,2.15,()=>play('tear',.9));if(u>=2.75&&u<3.6){const m=EIO((u-2.75)/.7);prop(()=>poly(lq(a,q,m),mix(.90,.95,m)))}cue(f,'r',u,3.2,()=>{reel(11,'cinema');bed('film',.35)});if(sc!==11)return;V.t=u-3.2;V.br=ss(.1,.4,u-3.2)*(1-ss(0,.22,e));if(e){cue(f,'o',1,0,()=>off('film',.5));if(e<.5){const m=EIO(e/.48);prop(()=>poly(lq(q,a,m),mix(.95,.90,m)))}else prop(()=>A(1-EIO((e-.5)/.5),40))}},end(){off('film',.3);clr()}},
  // 不要搬：門從中間打開，他站在外面，影子拉到你腳邊；門關成一條縫，縫變成游標
@@ -375,7 +375,7 @@ let sy=0,free=false,drag=null;const scroll_=dt=>{const m=Math.max(0,LG.scrollHei
 function line(s,c,from){const p=document.createElement('p'),q=document.createElement('span');p.className=c;q.textContent=s;p.append(q);dE?LG.insertBefore(p,dE):LG.append(p);free=false;bubT=0;jig=.3;if(c==='t')return p;play(c==='m'?'ret':'buzz',.6);
  // 我的話從我打字的地方飛上去
  if(from&&p.animate&&!RM){p.style.animation='none';const r=q.getBoundingClientRect();p.animate([{transform:`translate(${from.right-r.right}px,${from.top-r.top}px)`},{transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.85,.25,1)'});jig=.4}return p}
-function wipe(){for(const f of fly)f.a&&f.a.end&&f.hit&&f.a.end(f);fly=[];P_=[];X_={wind:0,tilt:0,drop:0,q:null};BC.remove('film','hush','solo','slam','full','off');blk=0;clr();endD();me=null;ckR=null;const h=$('#hop');h&&h.remove()}
+function wipe(){out=null;for(const f of fly)f.a&&f.a.end&&f.hit&&f.a.end(f);fly=[];P_=[];X_={wind:0,tilt:0,drop:0,q:null};BC.remove('film','hush','solo','slam','full','off');blk=0;clr();endD();me=null;ckR=null;const h=$('#hop');h&&h.remove()}
 function start(){run_++;wipe();round=0;cx_=0;got=[];dots=[];undone=0;idle=0;cau=0;said=[];ct_=rx=null;wt=0;tgt={rain:0,glitch:0,home:1};glR=0;book=null;BL=[];hush();off('rain');LG.innerHTML='';LG.style.bottom='';sy=0;free=false;$('#fin').classList.remove('on');$('#say').className='';lb();hint('');phase='idle';ck(S.R[0].c);st(S.off);load('room').then(()=>NEED[1].forEach(load));
  // 開頭兩句是你打的：先看見你自己在打字
  later(()=>mine_(S.R[0].me[0]),350);later(()=>mine_(S.R[0].me[1]),1500);later(typing,3400)}
@@ -388,14 +388,14 @@ function reply(){pass();phase='said';hint('');ct_=null;const r=S.R[round],n=r.d.
 // 你接了話，畫面也要演到重點才收；其他的馬上停手
 const KP={0:.85,3:.92,5:.92,8:.7,15:.92,20:.88,21:.92};
 /* 接話：他正在打、還沒傳的那一句，你可以搶先回。他看到你的話就停手，刪掉，再傳一句短的。不接就過去了 */
-const offer=f=>{const x=S.x[f.g];if(!x||f.of_)return;f.of_=1;ct_=f;if(!cau&&!undone&&got.length<3)hint(S.hold);choose([x[0]],(s,q,i,b)=>{hint('');ct_=null;cau++;said.push(f.g);line(s,'m',b);rx={s:x[1],t:0};if(fly[0]===f&&!(f.D<f.u))f.D=Math.max(f.u,f.pre+(f.D0-f.pre)*(KP[f.g]||0))})},
+const offer=f=>{const x=S.x[f.g];if(!x||f.of_)return;f.of_=1;ct_=f;if(!cau&&!undone&&got.length<3)hint(S.hold);choose([x[0]],(s,q,i,b)=>{hint('');ct_=null;cau++;said.push(f.g);line(s,'m',b);rx={s:S.x[f.g][1],t:0};if(fly[0]===f&&!(f.D<f.u))f.D=Math.max(f.u,f.pre+(f.D0-f.pre)*(KP[f.g]||0))})},
  pass=()=>{if(!ct_||me)return;ct_=null;hint('');shut($('#say'));lb()};
 // 「你先講，我就會講」：他真的停下來等。你講了，他打的字就第一次沒有刪掉
 const turn=()=>{wt=1;tt=0;const p=S.mine.filter(g=>got.some(q=>q.g===g)&&!said.includes(g)).slice(0,3).map(g=>S.R.flatMap(r=>r.d)[g]);if(!p.length)p.push(S.first);choose(p,(s,q,i,b)=>{line(s,'m',b);speak()},0,1)},
  speak=()=>{phase='wait';st(S.on);hint('');load('dawn');later(()=>{phase='idle';send(S.A[0],1100,()=>{later(()=>send(S.A[said.includes(3)?2:1],1700,()=>{st(S.off);later(()=>{roll(S.R[3].c,'05:30');mood('film');reel(14,'dawn');play('whoo',.5,.8)},500);later(()=>end('a'),6100)}),500)})},2600)};
 // 他說出來：打出來的字第一次沒有刪掉
 let out=null;
-function send(s0,ms,cb){beginD();let i=0;const o=out={s:s0},id=run_,z=()=>{if(id!==run_)return;const s=o.s;if(i<s.length){textD(s.slice(0,++i));key(0);later(z,(zh?130:55)+(/[，, ]/.test(s[i-1])?(zh?620:40):0))}else later(()=>{const n=dE,s=o.s;dE=null;n.className='y';n.style.animation='none';n.innerHTML='<span></span>';n.firstChild.textContent=s;play('buzz',.6);buzz(18);bubT=0;later(cb,900)},ms)};z()}
+function send(s0,ms,cb){beginD();const o=out={s:s0,i:0},id=run_,z=()=>{if(id!==run_)return;const s=o.s;if(o.i<s.length){textD(s.slice(0,++o.i));key(0);later(z,(zh?130:55)+(/[，, ]/.test(s[o.i-1])?(zh?620:40):0))}else later(()=>{const n=dE,s=o.s;dE=out=null;n.className='y';n.style.animation='none';n.innerHTML='<span></span>';n.firstChild.textContent=s;play('buzz',.6);buzz(18);bubT=0;later(cb,900)},ms)};z()}
 // 最後：他一次打了很多，圓點從那三顆漲滿整個螢幕，再縮回去
 function last_(){hint('');roll(S.R[3].c,'02:17');line('02:17','t');st(S.on);phase='type5';tt=0;f5=5.2;mood('full');later(()=>{phase='idle';mood('');st(S.off);if(cau){line(S.B[0],'y');later(()=>{LG.style.bottom='330px';mood('hush')},900);later(()=>reel(13,null,{rc:[.5,1-200/H]}),1300);later(()=>{tgt.home=0;play('off',.8)},3800);later(()=>end('b'),5600)}
  else{line(S.C[0](got.length),'y');later(()=>{line(S.C[1],'y');LG.style.bottom='330px'},2000);later(()=>reel(13,null,{rc:[.5,1-200/H]}),2600);later(()=>{tgt.glitch=1;play('thun',.35,.6)},3900);later(garble,4300);later(()=>end('c'),7600)}},5200)}
@@ -406,8 +406,8 @@ const count=()=>{$('#fin p span').textContent=S.cnt(cau,TOTAL)+(zh?'。':'. ')+S
 LK.onchange=()=>{const A=S;lang=LK.lang;zh=lang==='zh';S=words();const m=new Map,walk=(a,b)=>{for(const k in a)typeof a[k]==='string'?m.has(a[k])||m.set(a[k],b[k]):a[k]&&typeof a[k]==='object'&&walk(a[k],b[k])};walk(A,S);for(let n=0;n<=TOTAL;n++)m.set(A.C[0](n),S.C[0](n));
  const flat=s=>s.replace(/＿/g,'_'),to=s=>{if(m.has(s))return m.get(s);const h=(s.match(/[＿_]/g)||[]).length;if(h)for(const[a,b]of m){const n=[...a].filter(q=>!/[\s，。,.]/.test(q)).length,k=(h-.01)/n;if(k<1&&a.length===s.length&&flat(hole(a,k))===flat(s))return hole(b,k)}return s},
   part=(a,b,s)=>b.slice(0,Math.round(b.length*Math.min(1,s.length/Math.max(1,a.length))));
- for(const d of[...dots,...got])d.s=to(d.s);if(rx)rx.s=to(rx.s);if(out)out.s=to(out.s);
- for(const f of fly){const a=f.s,b=f.s=to(a);if(f.T)f.T=[...b].map((_,i)=>f.T[Math.min(f.T.length-1,Math.floor(i*a.length/b.length))]);if(f.show)f.show=part(a,b,f.show)}
+ for(const d of[...dots,...got])d.s=to(d.s);if(rx)rx.s=to(rx.s);if(out){const a=out.s;out.s=to(a);out.i=Math.round(out.i*out.s.length/a.length);textD(out.s.slice(0,out.i))}
+ for(const f of fly){const a=f.s,b=f.s=to(a);if(f.T)f.T=[...b].map((_,i)=>f.T[Math.min(f.T.length-1,Math.floor(i*a.length/b.length))]);if(f.show)f.show=part(a,b,f.show);if(f.k)f.k.forEach((p,i)=>p.firstChild.textContent=i<4?b:(b+(zh?'　':'   ')).repeat(4))}
  if(dE&&fly[0]&&!fly[0].lock)textD(fly[0].show||'');
  if(me){const a=me.s;me.s=me.q._s=to(a);me.k*=me.s.length/a.length;me.n=-1;show_()}
  for(const q of document.querySelectorAll('#say button')){if(me&&me.q===q)continue;q._s=to(q._s);if(q.dataset.t)q.dataset.t=q._s;else q.textContent=q._s}
