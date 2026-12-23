@@ -2,6 +2,23 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><script id="own-domain">if(location.hostname==="onholdlab.github.io"){location.replace("https://onholdlab.com/relay-ai-guess/"+location.search+location.hash)}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title></title>
+<!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="onholdlab">
+<meta property="og:url" content="https://onholdlab.com/relay-ai-guess/">
+<meta property="og:title" content="8棒接力：哪一棒是 AI 畫的">
+<meta property="og:description" content="八個人接著畫一張長畫，其中一棒是 AI，把它找出來。">
+<meta property="og:image" content="https://onholdlab.com/relay-ai-guess/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="像素畫的樹和草叢">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="8棒接力：哪一棒是 AI 畫的">
+<meta name="twitter:description" content="八個人接著畫一張長畫，其中一棒是 AI，把它找出來。">
+<meta name="twitter:image" content="https://onholdlab.com/relay-ai-guess/og.jpg">
+<link rel="icon" type="image/png" href="https://onholdlab.com/relay-ai-guess/icon.png">
+<link rel="apple-touch-icon" href="https://onholdlab.com/relay-ai-guess/icon.png">
+<!-- /share -->
 <style>
 @font-face{font-family:"Cubic11";src:url(fonts/Cubic_11.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Galmuri11";src:url(fonts/Galmuri11.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7AF,U+D7B0-D7FF}
@@ -254,6 +271,8 @@ textarea{font:inherit;color:var(--ink);background:var(--chip);border:0;padding:8
  </div>
 </section>
 </main>
+<p id="moreP" style="max-width:1080px;margin:0 auto;padding:28px 16px calc(40px + env(safe-area-inset-bottom))"><a id="moreA" href="https://onholdlab.com/#works" style="color:var(--acc);text-decoration:none"></a></p>
+<script>(function(){var l,w={zh:"看別的作品",en:"More like this",ja:"ほかの作品",ko:"다른 작품",es:"Más así",de:"Mehr davon",fr:"D’autres"},a=document.getElementById("moreA");function put(){l=document.documentElement.lang.slice(0,2);if(!w[l])l="en";a.textContent=w[l];a.href="https://onholdlab.com/?lang="+l+"#works"}put();new MutationObserver(put).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})})()</script>
 <script src="js/strokes.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/locale.js"></script>
