@@ -93,7 +93,7 @@ test('你選哪一句，他先打的就是在回那一句，傳回來的話也�
   test.setTimeout(120000);
   const go = async i => {
     await open(page);
-    for (const k of [0, i]) { await page.evaluate(() => { tt = 99; }); await step(page, 1.7); await page.evaluate(k => document.querySelectorAll("#say button")[k].click(), k); await step(page, 2.6); }
+    for (const k of [0, i]) { await page.evaluate(() => { tt = 99; }); await step(page, 1.7); await page.evaluate(k => document.querySelectorAll("#say button")[k].click(), k); await step(page, 2.9); }
     const first = await page.evaluate(() => dots[0].s);
     await page.evaluate(() => { tt = 99; }); await step(page, .3);
     return [first, (await log(page)).at(-1)];
@@ -106,7 +106,7 @@ test('對話從上往下排，之前的都留著；滿了往上捲，手指可�
   test.setTimeout(60000);
   await page.setViewportSize({ width: 390, height: 780 });
   await open(page);
-  for (let i = 0; i < 3; i++) { await page.evaluate(() => { tt = 99; }); await step(page, 1.7); await page.evaluate(() => document.querySelector("#say button").click()); await step(page, 2.6); }
+  for (let i = 0; i < 3; i++) { await page.evaluate(() => { tt = 99; }); await step(page, 1.7); await page.evaluate(() => document.querySelector("#say button").click()); await step(page, 2.9); }
   await page.evaluate(() => Promise.all(document.querySelector('#log').getAnimations({ subtree: true }).map(a => a.finished))); // 送出時的飛入動畫走真實時間
   const y = await page.evaluate(() => [...document.querySelectorAll('#log p:not(.d)')].map(p => p.getBoundingClientRect().top));
   expect(y.length).toBeGreaterThan(8);
