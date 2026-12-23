@@ -3,8 +3,9 @@ const { test, expect } = require('@playwright/test');
 test('首頁封面：拍照時整隻貓都在畫面裡', async ({ page }) => {
   const c = (await import('../assets/site/cover.mjs')).default, m = c.moments[c.use];
   await page.setViewportSize({ width: 1300, height: 844 }); await page.goto('/?lang=en');
-  if (m.set) await page.evaluate(m.set);
+  await page.addStyleTag({ content: c.css || '' }); // 貓會自己走，用拍照時同一組設定固定住
   await page.waitForTimeout(500);
+  if (m.set) await page.evaluate(m.set);
   const b = await page.evaluate(m.subject);
   expect(b.y).toBeGreaterThanOrEqual(0); expect(b.y + b.h).toBeLessThanOrEqual(844);
 });
