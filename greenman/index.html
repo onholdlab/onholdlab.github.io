@@ -4,16 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>小綠人不能跑了 · The green man can't run anymore</title>
-<meta name="claude:search" content="A Taiwan pedestrian signal with an animated LED walking man who is no longer allowed to run. Tap, swipe and hold to make him moonwalk, cartwheel, swim and skateboard, then play red light green light with the red man.">
-<meta name="robots" content="noindex">
-<meta name="description" content="快跑的動畫要取消了，他只好做別的。 The running animation is being cancelled, so he does everything else.">
-<meta name="theme-color" content="#0b0d0c">
+<!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="onholdlab">
 <meta property="og:url" content="https://onholdlab.com/greenman/">
 <meta property="og:title" content="小綠人不能跑了 · The green man can't run anymore">
 <meta property="og:description" content="快跑的動畫要取消了，他只好做別的。 The running animation is being cancelled, so he does everything else.">
 <meta property="og:image" content="https://onholdlab.com/greenman/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="紅綠燈裡的小綠人在溜滑板">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="小綠人不能跑了 · The green man can't run anymore">
+<meta name="twitter:description" content="快跑的動畫要取消了，他只好做別的。 The running animation is being cancelled, so he does everything else.">
+<meta name="twitter:image" content="https://onholdlab.com/greenman/og.jpg">
+<link rel="icon" type="image/png" href="https://onholdlab.com/greenman/icon.png">
+<link rel="apple-touch-icon" href="https://onholdlab.com/greenman/icon.png">
+<!-- /share -->
+<meta name="claude:search" content="A Taiwan pedestrian signal with an animated LED walking man who is no longer allowed to run. Tap, swipe and hold to make him moonwalk, cartwheel, swim and skateboard, then play red light green light with the red man.">
+<meta name="robots" content="noindex">
+<meta name="description" content="快跑的動畫要取消了，他只好做別的。 The running animation is being cancelled, so he does everything else.">
+<meta name="theme-color" content="#0b0d0c">
 <style id="inapp-lock">
 /* Threads / IG / FB 內建瀏覽器:不讓整頁跟著手指晃 */
 html,body{overflow:hidden;overscroll-behavior:none}
@@ -121,8 +132,29 @@ function OhlLang(list, opt) {
   return api;
 }
 </script>
+<script id="more-key">
+/* 「看別的作品」：玩完之後的去處，所有網頁作品共用。正本 js/more-key.js，頁面整段照抄（規格：tests/covers.*）。
+   用法：OhlMore(LK) 跟語言鍵同一個時機，LK.end() 出現、LK.again() 收起；沒有語言鍵的頁面用 const M = OhlMore(); M.show(true／false)。
+   放右下角（語言鍵在左下角）；被嵌在別人網站裡時不出現，那些平台不准放外連。 */
+function OhlMore(LK) {
+  var WORD = { zh: '看別的作品', en: 'More like this', ja: 'ほかの作品', ko: '다른 작품', es: 'Más así', de: 'Mehr davon', fr: 'D’autres' };
+  var a = document.createElement('a'), css = document.createElement('style'), api = { show: show };
+  if (window.top !== window) return api;
+  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
+    + '#more.off{opacity:0;pointer-events:none;visibility:hidden}#more:focus-visible{outline:none;color:#ffb84d;opacity:1}@media(prefers-reduced-motion:reduce){#more{transition:none}}';
+  document.head.append(css);
+  a.id = 'more'; a.className = 'off';
+  function word() { var l = document.documentElement.lang.slice(0, 2); if (!WORD[l]) l = 'en'; a.textContent = WORD[l]; a.href = 'https://onholdlab.com/?lang=' + l + '#works'; }
+  function show(v) { a.classList.toggle('off', v === false); }
+  ['pointerdown', 'pointerup', 'click'].forEach(function (n) { a.addEventListener(n, function (e) { e.stopPropagation(); }); });
+  new MutationObserver(word).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  word(); document.body.append(a);
+  if (LK) { var end = LK.end, again = LK.again; LK.end = function (v) { end(v); show(v !== false); }; LK.again = function (on) { again(on); show(false); }; }
+  return api;
+}
+</script>
 <script>
-const LK=OhlLang(['zh','en'],{stay:true});let lang=LK.lang,zh=lang==='zh';
+const LK=OhlLang(['zh','en'],{stay:true});OhlMore(LK);let lang=LK.lang,zh=lang==='zh';
 const $=s=>document.querySelector(s),clamp=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,rand=(a=1,b=0)=>b+Math.random()*(a-b),pick=a=>a[Math.random()*a.length|0],TAU=Math.PI*2;
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,D=1;
@@ -182,7 +214,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{dn=
 const DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001001001001','111101111101111','111101111001111'];
 run((dt,t)=>{at+=dt;if(dn&&!dn.held&&mode==='green'&&performance.now()-dn.t>380){dn.held=true;noRun()}
  if(ret&&at>ret[1]){const r=ret[0];ret=null;act=r;at=0}
- secT+=dt;if(secT>=1){secT-=1;if(mode==='green'){sec--;if(sec<=5&&sec>0)hiss(2400,6,.1,.03);if(sec<=0){mode='red';sec=0;go('stand');sneak=0;cap(()=>[T.red]);calm=0;thump(90,.5,.2)}}else if(mode==='gone'){if(--sec<=0){mode='green';sec=45;sneak=0;go('bow',['walk',3]);cap(()=>[T.back])}}}
+ secT+=dt;if(secT>=1){secT-=1;if(mode==='green'){sec--;if(sec<=5&&sec>0)hiss(2400,6,.1,.03);if(sec<=0){mode='red';sec=0;LK.end();go('stand');sneak=0;cap(()=>[T.red]);calm=0;thump(90,.5,.2)}}else if(mode==='gone'){if(--sec<=0){mode='green';sec=45;LK.again();sneak=0;go('bow',['walk',3]);cap(()=>[T.back])}}}
  if(mode==='red'){calm=touching?0:calm+dt;if(act==='stand'&&calm>1.5){go('sneak');cap(()=>[T.red])}if(act==='sneak'){if(touching){go('stand')}else sneak+=dt*(3.2+calm*.8)}if(sneak>26){mode='gone';sec=6;cap(()=>[T.away])}}
  px.fill(0);if(mode!=='gone'){if(act==='stand')man({x:15+sneak,la:[-.18,-.05],ra:[.18,.05],ll:[.1,.05],rl:[-.1,-.05]});else A[act](at)}
  // 燈箱

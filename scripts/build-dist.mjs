@@ -33,12 +33,18 @@ export const REQUIRED = [
   'crossroad/survive/index.html', 'crossroad/bump/index.html',
   'clapping-cat/index.html', 'dodge-dog/index.html', 'tool-twins/index.html',
   'strike/index.html', 'strike/og.jpg',
-  'ring/en/index.html', 'ring/en/og.jpg', 'firework/en/index.html',
+  'ring/en/og.jpg',
   ...['ring', 'rehearse', 'typing', 'greenman', 'snooze', 'boba', 'firework', 'tape', 'usb', 'receipt'].flatMap(p => [`${p}/index.html`, `${p}/og.jpg`]),
+  'favicon.ico', 'apple-touch-icon.png', 'assets/site/og.jpg', 'assets/site/icon.png',
+  ...['ring', 'rehearse', 'greenman', 'snooze', 'boba', 'firework', 'tape', 'usb', 'receipt', 'wish-lamp', 'dodge-dog', 'clapping-cat', 'relay-ai-guess'].flatMap(p => [`${p}/en/index.html`, `${p}/og.jpg`, `${p}/icon.png`]),
+  'usb/en/og.jpg',
   'lab-notes/index.html', 'lab-notes/en/index.html', 'lab-notes/read/index.html', 'lab-notes/lab-notes.css', 'lab-notes/lab-notes.js',
 ];
 // 公開規則以外，另外不上線的 repo 設定檔。
 const EXCLUDE = [/^package(-lock)?\.json$/, /^docs\//, /^test-results\//];
+
+export const latestCover = paths => paths.filter(p => /^weekly\/en\/\d{4}-\d\d-\d\d\/medium\/cover\.png$/.test(p)).sort().at(-1) || '';
+export const withCover = (html, cover) => /property="og:image"/.test(html) ? html : html.replace(/<meta property="og:url"[^>]*>\n/, m => `${m}<meta property="og:image" content="https://onholdlab.com/${cover}">\n<meta name="twitter:card" content="summary_large_image">\n`);
 
 const SHELLS = ['lab-notes/index.html', 'lab-notes/en/index.html'];
 
@@ -53,6 +59,11 @@ export async function buildDist(source, output, { required = REQUIRED, labNotesD
     files.push({ path, sha256: createHash('sha256').update(data).digest('hex') });
   }
   const count = await packageSite(source, { files }, output);
+  // 週報列表的封面＝最新一期的封面，部署時才決定，出新一期不用改列表頁。
+  const cover = latestCover(paths);
+  if (cover) for (const page of ['weekly/index.html', 'weekly/en/index.html']) {
+    if (paths.includes(page)) await writeFile(join(output, page), withCover(await readFile(join(source, page), 'utf8'), cover));
+  }
   if (!labNotesDir) return count;
   // /lab-notes/：從 onholdlab/lab-notes 產生的頁面。只覆蓋中英文列表的殼，其他一律新檔。
   const shell = await readFile(join(source, 'lab-notes/index.html'), 'utf8');

@@ -34,6 +34,7 @@
         '<div class="stats"><span>' + tr('撐過紅燈', 'Red lights survived ') + '<b id="sRed">0</b>' + tr('次', '') + '</span><span>' + tr('最佳', 'Best') + '<b id="sBest">0.0</b>' + tr('秒', 's') + '</span></div>' +
         '<p class="small" id="sUpMsg"></p>' +
         '<button class="btn" id="sAgain" type="button">' + tr('再來一次', 'Play again') + '</button>' +
+        '<a class="priv" href="https://onholdlab.com/?lang=' + tr('zh', 'en') + '#works">' + tr('看別的作品', 'More like this') + '</a>' +
         '<section class="board"><div class="label">' + tr('排行榜', 'Leaderboard') + '</div><ol id="sBoardOver"></ol><a class="priv" href="https://onholdlab.com/privacy/" target="_blank" rel="noopener">' + tr('排行榜會公開暱稱與分數 · 隱私權政策', 'Nicknames and scores are public · Privacy policy') + '</a></section>' +
       '</div></div>'
   };
