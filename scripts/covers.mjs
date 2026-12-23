@@ -76,7 +76,12 @@ export async function shoot(browser, base, work, size, { lang = 'en', moment, ty
     await page.addInitScript(() => { let s = 7; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; });
     await page.clock.install({ time: new Date('2026-12-23T04:00:00Z') });
     await page.clock.pauseAt(new Date('2026-12-23T04:00:01Z')); // 時間只在 runFor 時走
+    await page.addInitScript(() => { // 每一格都從對齊的那一刻起算，載入快慢不影響第幾格
+      const t0 = Date.parse('2026-12-23T04:00:00Z'); performance.now = () => Date.now() - t0;
+      window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 16); window.cancelAnimationFrame = clearTimeout;
+    });
     await page.goto(`${base}${c.path || `/${work}/`}?lang=${lang}`, { waitUntil: 'load' });
+    await page.clock.pauseAt(new Date('2026-12-23T04:00:05Z')); // 載入快慢不同，先對齊到同一刻再開始走
     await page.addStyleTag({ content: `#lg,#more${c.hide ? ',' + c.hide : ''}{visibility:hidden!important}*{transition:none!important;caret-color:transparent!important}${c.css || ''}` });
     await page.clock.runFor(500);
     for (let i = 0; i < (c.settle || 0); i++) { await new Promise(r => setTimeout(r, 60)); await page.clock.runFor(60); } // 素材要真的等一下才載好的作品

@@ -7,6 +7,6 @@ export default {
       const line = p => p, ring = (x, y, r) => Array.from({ length: 13 }, (_, i) => [x + Math.cos(i / 6 * Math.PI) * r, y + Math.sin(i / 6 * Math.PI) * r]);
       cur = [line([[8, 4], [20, 20], [42, 20], [54, 4], [57, 36], [44, 56], [18, 56], [5, 36], [8, 4]]), ring(21, 33, 3.6), ring(41, 33, 3.6), line([[26, 44], [31, 48], [36, 44]])].map(l => l.map(p => [p[0] * 6 + 300, p[1] * 6 + 100]));
       const s = norm(cur); cur = []; shells = [s]; mode = 'show'; seq++; launch(s, W / 2, HZ * .42, 1, 0);
-    }, run: 2050, subject: () => { const n = Math.min(W * .8, HZ * .62); return { x: W / 2 - n / 2, y: HZ * .42 - n / 2, w: n, h: n }; } },
+    }, run: 1900 /* 形狀已經成形、還沒開始閃 */, subject: () => { const n = Math.min(W * .8, HZ * .62); return { x: W / 2 - n / 2, y: HZ * .42 - n / 2, w: n, h: n }; } },
   },
 };
