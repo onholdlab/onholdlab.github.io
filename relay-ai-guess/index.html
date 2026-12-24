@@ -531,7 +531,7 @@ const cv=$('#cv'),pal=$('#pal'),tb=$('#tools');
 PAL.forEach((c,i)=>{const b=E('button','sw');b.style.background=c;b.setAttribute('aria-label',translate("relay.color")+(i+1));b.onclick=()=>{col=i;if(tool==='erase')tool='pen';rT();$('main').classList.remove('pp')};pal.append(b)});
 const setTool=k=>{if(k==='pick'&&tool!=='pick')prev=tool;tool=k;rT()};
 [['pen',translate("relay.pen"),'B'],['erase',translate("relay.eraser"),'E'],['fill',translate("relay.fill"),'G'],['pick',translate("relay.picker"),'I'],['line',translate("relay.line"),'L'],['rect',translate("relay.rect"),'U'],['ell',translate("relay.ellipse"),'O'],['hand',translate("relay.hand"),'H']].forEach(([k,t,h])=>{const b=E('button','',t);b.dataset.k=k;b.title=t+'（'+h+'）';b.onclick=()=>setTool(k);tb.append(b)});
-const ob=$('#opts'),undo=()=>{follow();if(hist.length){redo.push(cur.slice());cur=hist.pop();paint();draft()}},redoF=()=>{follow();if(redo.length){hist.push(cur.slice());cur=redo.pop();paint();draft()}},zm=d=>{const r=vp.getBoundingClientRect();zoomAt(zoom+d,r.left+r.width/2,r.top+r.height/2)};
+const ob=$('#opts'),undo=()=>{if(!live())return;follow();if(hist.length){redo.push(cur.slice());cur=hist.pop();paint();draft()}},redoF=()=>{if(!live())return;follow();if(redo.length){hist.push(cur.slice());cur=redo.pop();paint();draft()}},zm=d=>{const r=vp.getBoundingClientRect();zoomAt(zoom+d,r.left+r.width/2,r.top+r.height/2)};
 [[translate("relay.brush"),()=>{size=Math.max(1,size-1);rT()}],[translate("relay.brush.label"),()=>{size=Math.min(4,size+1);rT()}],[translate("relay.zoom_out"),()=>zm(-1)],[translate("relay.zoom_in"),()=>zm(1)],[translate("relay.grid"),()=>{grid=!grid;$('#grid').hidden=!grid;rT()},'g'],[translate("relay.solid"),()=>{solid=!solid;rT()},'s'],[translate("relay.undo"),undo,'history-action'],[translate("relay.redo"),redoF,'history-action']].forEach(([t,f,k])=>{const b=E('button',k==='history-action'?'history-action':'',t);if(k&&k!=='history-action')b.dataset.o=k;b.onclick=f;ob.append(b)});
 const st=E('span','sub');st.id='st';ob.append(st);
 const cc=E('button','cc');cc.setAttribute('aria-label',translate("relay.color.label"));cc.onclick=()=>$('main').classList.toggle('pp');tb.prepend(cc);
@@ -615,7 +615,7 @@ function begin(n,at,sc){
 }
 async function send(){
  if(demo){endDemo();return}
- if(!live())return;follow();sent=true;
+ if(!live())return;follow();sent=true;msg(translate("relay.submitting")); // 最久等 25 秒,不說一聲會像當掉
  const px=Array.from(cur,v=>v.toString(16)).join(''),n=mine,sc=mineSc,t=Date.now();
  try{
   await db.doc('slots/s'+n).set({n,scroll:sc,claimedBy:uid,claimedAt:mineAt,lastAt:t,px,doneAt:t});
@@ -623,7 +623,7 @@ async function send(){
  }catch(e){sent=false;msg(translate("relay.submit_failed_tap_submit_this_leg_again"));sync()}
 }
 // 先切畫面再寫訊息:show('G') 會清掉訊息
-function handedIn(n,sc){undraft(n,sc);sent=true;mine=0;if(tab==='D'){sel=n;show('G')}else rG();scrollTo(0,0);msg(translate("relay.leg_submitted", {valueA: (n)}))}
+function handedIn(n,sc){undraft(n,sc);sent=true;mine=0;if(tab==='D'){sel=n;show('G');scrollTo(0,0)}else rG();msg(translate("relay.leg_submitted", {valueA: (n)}))}
 // 伺服器說我手上沒有棒了:可能是交出去了但沒收到回應,查清楚才說讓給別人;查不到就過5秒再查,草稿先留著
 let asking=false;
 async function gone(){

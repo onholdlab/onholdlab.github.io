@@ -100,6 +100,7 @@
   "relay.color.label": "Color",
   "relay.brush.action": "Brush ",
   "relay.zoom": ", zoom ",
+  "relay.submitting": "Submitting…",
   "relay.leg_submitted": "Leg {valueA} submitted.",
   "relay.submit_failed_tap_submit_this_leg_again": "Submit failed. Tap “Submit this leg” again.",
   "relay.someone_is_taking_it_right_now_try_again_in_a_few_seconds": "Someone is taking it right now. Try again in a few seconds.",

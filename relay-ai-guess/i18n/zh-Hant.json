@@ -100,6 +100,7 @@
   "relay.color.label": "顏色",
   "relay.brush.action": "筆刷 ",
   "relay.zoom": "，縮放 ",
+  "relay.submitting": "交出中…",
   "relay.leg_submitted": "已交出第{valueA}棒。",
   "relay.submit_failed_tap_submit_this_leg_again": "交出失敗，請再點一次「交出這一棒」。",
   "relay.someone_is_taking_it_right_now_try_again_in_a_few_seconds": "有人正在領取，幾秒後再試。",
