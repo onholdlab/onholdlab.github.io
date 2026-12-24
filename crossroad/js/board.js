@@ -110,12 +110,15 @@
       function () { to.done(); return { ok: false }; });
   }
 
+  function PARTIAL() { return tr('有一部分成績暫時讀不到。', 'Some scores can\'t be loaded right now.'); }
+
   /* 把排行榜畫進 <ol>;fmt 把分數轉成要顯示的文字 */
   function render(ol, res, fmt) {
     ol.textContent = '';
     var msg = null;
     if (!res) msg = tr('讀取中…', 'Loading…');
     else if (!res.ok) msg = tr('目前連不上排行榜。', 'Can\'t reach the leaderboard right now.');
+    else if (!res.rows.length && res.partial) msg = PARTIAL(); /* 有一邊沒讀到,不能說沒人上榜 */
     else if (!res.rows.length) msg = tr('還沒有人上榜,成為第一個!', 'No one on the board yet. Be the first!');
     if (msg) {
       var m = document.createElement('li'); m.className = 'msg'; m.textContent = msg; ol.appendChild(m);
@@ -131,7 +134,7 @@
       ol.appendChild(li);
     });
     if (res.partial) {
-      var p = document.createElement('li'); p.className = 'msg'; p.textContent = tr('有一部分成績暫時讀不到。', 'Some scores can\'t be loaded right now.'); ol.appendChild(p);
+      var p = document.createElement('li'); p.className = 'msg'; p.textContent = PARTIAL(); ol.appendChild(p);
     }
   }
 
