@@ -10,6 +10,7 @@
 // D. 同一人開兩個分頁，後畫的那頁先跟上比較新的草稿，不會蓋掉。
 // E. 領棒的回應慢，畫布先開了：回應到的時候不能把已經畫的清掉。
 // F. 交稿或讀狀態的請求一直沒有回應：等 12 秒就去查紀錄，不會永遠卡住。
+// H. 揭曉後的重播要跟畫布上那一棒是同一張，對不上就不顯示重播，其他結果照常。
 const { test, expect } = require('@playwright/test');
 const PAGE = '/relay-ai-guess/';
 const ME = 'device-me-0001', OTHER = 'device-other-01', MIN = 60e3;
@@ -28,6 +29,7 @@ function backend(legs) {
     const out = { scroll: sc, scrolls: ids.map(id => ({ id, done: done(id), revealed: false, finished: done(id) === 8 })), drawScroll: free, my, canOpen: false,
       slots: scrolls.get(sc).map(x => ({ n: x.n, px: x.px, mine: x.device === a.p_device, busy: !x.px && !!x.device && !x.idle, mineAt: x.device === a.p_device ? x.at : null })),
       meta: { revealed: false, aiSlot: null, aiOps: null }, votes: [], notes: [], host: null };
+    Object.assign(out, b.extra);
     const v = JSON.stringify([sc, [...scrolls]]).replace(/(3{9,}|0{9,})/g, m => m[0] + m.length);
     return a.p_v === v ? { same: true, v } : { v, ...out };
   };
@@ -276,4 +278,15 @@ test('F 交稿成功、接著讀狀態卡住：照樣顯示已交出', async ({ 
   await open(page, b); await page.locator('#goB').click(); await dot(page);
   b.hang.relay_state = 'before'; await page.locator('#send').click();
   await expect(page.locator('#msg')).toHaveText('已交出第2棒。', { timeout: 14000 });
+});
+
+for (const [name, change] of [['同一張：可以重播', null], ['畫布上是主辦方傳的圖：不顯示重播', px => 'a'.repeat(3072)], ['只差一格也不顯示', px => (px[0] === '1' ? '2' : '1') + px.slice(1)]]) test('H 揭曉後重播，' + name, async ({ page }) => {
+  const S = require(require('node:path').join(__dirname, '..', PAGE, 'js/strokes.js'));
+  const ops = [{ tool: 'rect', color: 5, from: [0, 0], to: [47, 30], solid: true }, { tool: 'line', color: 12, size: 2, from: [3, 40], to: [40, 50] }, { tool: 'pen', color: 7, points: [[1, 1], [9, 60]] }];
+  const b = backend({ 1: Array(8).fill([OTHER, 1]) }), px = S.render(S.clean(ops)); b.scrolls.get(1)[2].px = change ? change(px) : px;
+  b.extra = { scrolls: [{ id: 1, done: 8, revealed: true, finished: true }], meta: { revealed: true, aiSlot: 3, aiOps: ops },
+    votes: [{ r: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map(n => [n, 3])), g: 3, c: 2, pre: 3, ar: false, rr: 4, post: 4, me: true }] };
+  await open(page, b);
+  await expect(page.locator('#fin')).toContainText('揭曉：第3棒是AI畫手「8號」畫的'); await expect(page.locator('#fin')).toContainText('AI那棒平均3.0分');
+  await expect(page.getByRole('button', { name: /看8號怎麼畫/ })).toHaveCount(change ? 0 : 1); await expect(page.locator('#fin canvas')).toHaveCount(change ? 0 : 1);
 });

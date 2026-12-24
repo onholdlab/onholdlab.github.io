@@ -498,7 +498,9 @@ function res(c){
  const w=E('div','row');rk.sort((a,b)=>a[0]-b[0]).forEach(([n,a])=>w.append(E('span','chip',translate("relay.leg.labelWithSpace", {valueA: (n)})+a.toFixed(1))));c.append(w);
  const rr=vs.filter(x=>x.rr&&(x.r||{})[K]);
  if(rr.length)c.append(E('p',0,translate("relay.people_re_rated_the_ai_leg_after_the_reveal", {valueA: (rr.length), valueB: (avg(rr.map(x=>x.r[K])).toFixed(1)), valueC: (avg(rr.map(x=>x.rr)).toFixed(1))})));
- if(meta.aiOps&&window.Strokes){const ops=Strokes.clean(meta.aiOps),cv2=E('canvas');cv2.width=W;cv2.height=H;cv2.style.cssText='width:96px;height:128px;image-rendering:pixelated;border:1px solid var(--line);display:block;margin:6px 0';const b2=E('button','',translate("relay.watch_no_8_draw_strokes", {valueA: (ops.length)}));let tm2=0;b2.onclick=()=>{clearInterval(tm2);let i=0;tm2=setInterval(()=>{put2(cv2.getContext('2d'),Strokes.render(ops,++i),0);if(i>=ops.length)clearInterval(tm2)},Math.max(60,6000/ops.length))};put2(cv2.getContext('2d'),Strokes.render(ops),0);c.append(cv2,b2)}
+ // 筆畫重畫出來要跟畫布上那一棒是同一張才放重播(主辦方可能後來換過圖)
+ const ops=meta.aiOps&&window.Strokes?Strokes.clean(meta.aiOps):[];
+ if(ops.length&&done(K)&&Strokes.render(ops)===S(K).px){const cv2=E('canvas');cv2.width=W;cv2.height=H;cv2.style.cssText='width:96px;height:128px;image-rendering:pixelated;border:1px solid var(--line);display:block;margin:6px 0';const b2=E('button','',translate("relay.watch_no_8_draw_strokes", {valueA: (ops.length)}));let tm2=0;b2.onclick=()=>{clearInterval(tm2);let i=0;tm2=setInterval(()=>{put2(cv2.getContext('2d'),Strokes.render(ops,++i),0);if(i>=ops.length)clearInterval(tm2)},Math.max(60,6000/ops.length))};put2(cv2.getContext('2d'),Strokes.render(ops),0);c.append(cv2,b2)}
  if(late)c.append(E('p','sub',translate("relay.more_submitted_after_the_reveal_and_are_not_counted_above", {valueA: (late)})));
 }
 function post(c,v){
