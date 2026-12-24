@@ -106,3 +106,9 @@ test('煙火：長筆畫和短筆畫的尾端都留著', async ({ page }) => {
   });
   for (const o of off) { expect(o.far).toBeLessThan(.75); expect(o.n).toBeLessThanOrEqual(110); }
 });
+
+test('煙火：網址 # 後面不是畫，是追蹤參數，就當作沒有收到煙火', async ({ page }) => {
+  await page.goto('/firework/?lang=zh#utm_source=threads');
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => shells.length)).toBe(0);
+});
