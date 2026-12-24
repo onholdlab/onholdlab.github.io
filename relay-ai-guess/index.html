@@ -286,7 +286,7 @@ if(!dev||dev.length<8)dev=(window.crypto&&crypto.randomUUID)?crypto.randomUUID()
 try{localStorage.setItem('relay-device',dev)}catch(e){}
 const tok=()=>{try{return localStorage.getItem('relay-host')||null}catch(e){return null}};
 // ms:多久沒回應就放棄。沒回應不等於沒存進去,交稿放棄後要去查紀錄
-const WAIT=12e3;
+const WAIT=12e3,SEND_WAIT=25e3; // 交稿等久一點:太早說失敗,玩家會接著補畫,補的部分卻沒進去
 async function rpc(fn,a,ms){const c=ms&&window.AbortController?new AbortController():null,w=c&&setTimeout(()=>c.abort(),ms);
  try{const r=await fetch(URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(a||{}),signal:c?c.signal:undefined});if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw new Error(m||'http_'+r.status)}const t=await r.text();return t?JSON.parse(t):null}finally{clearTimeout(w)}}
 let S=null,first=null,ver=null,SC=null;const nudged={};
@@ -315,7 +315,7 @@ function doc(p){const[c,id]=p.split('/'),n=+String(id).slice(1);return{
  set:async d=>{
   const sc=S.scroll;
   if(c==='slots'){if(d.claimedBy==='ORG')await rpc(d.px?'relay_upload':'relay_reserve',d.px?{p_token:tok(),p_scroll:sc,p_px:d.px}:{p_token:tok(),p_scroll:sc,p_n:n});
-   else if(d.px){const k=d.scroll||CS();try{await rpc('relay_submit',{p_device:dev,p_scroll:k,p_n:n,p_px:d.px},WAIT)}catch(e){if(await whose(k,n).catch(()=>'')!=='done')throw e}nudge(k);SC=k;try{sessionStorage.setItem('rscroll',k)}catch(e){}}
+   else if(d.px){const k=d.scroll||CS();try{await rpc('relay_submit',{p_device:dev,p_scroll:k,p_n:n,p_px:d.px},SEND_WAIT)}catch(e){if(await whose(k,n).catch(()=>'')!=='done')throw e}nudge(k);SC=k;try{sessionStorage.setItem('rscroll',k)}catch(e){}}
    else if(await rpc('relay_claim',{p_device:dev,p_scroll:sc,p_n:n,p_token:tok()}).catch(async e=>{if(e.message==='taken')return false;throw e})===false){await fresh();throw new Error('taken')}}
   else if(c==='votes')await rpc('relay_vote',{p_device:dev,p_scroll:sc,p_r:d.r,p_g:d.g,p_c:d.c,p_pre:d.pre});
   else if(c==='notes'){const it=d.items[d.items.length-1];await rpc('relay_note',{p_device:dev,p_scroll:sc,p_t:it.t})}
@@ -550,7 +550,7 @@ const live=()=>(mine&&!sent)||demo;
 const push=()=>{hist.push(cur.slice());if(hist.length>40)hist.shift();redo=[]};
 const draft=()=>{if(demo)return;try{const s=Array.from(cur,v=>v.toString(16)).join('');localStorage.setItem(dk(mine,mineSc),s);saved=s}catch(e){}beat()};
 // 同一棒開在兩個分頁:別頁存的草稿跟這頁最後讀寫的(saved)不同,就先換成那張再畫,不會蓋掉
-function follow(){if(demo||!mine||sent||down)return;try{const s=localStorage.getItem(dk(mine,mineSc));if(s&&s!==saved&&s.length===W*H){saved=s;cur=Uint8Array.from(s,c=>parseInt(c,16));hist=[];redo=[];paint()}}catch(e){}}
+function follow(){if(demo||!mine||sent||down)return;try{const s=localStorage.getItem(dk(mine,mineSc));if(s&&s!==saved&&s.length===W*H){saved=s;if(cur.some(v=>v))hist.push(cur.slice());else hist=[];cur=Uint8Array.from(s,c=>parseInt(c,16));redo=[];paint()}}catch(e){}}
 addEventListener('storage',follow);document.addEventListener('visibilitychange',follow);
 function beat(){if(demo||!live()||Date.now()-lastBeat<BEAT)return;lastBeat=Date.now();db.doc('slots/s'+mine).update({scroll:mineSc,lastAt:lastBeat}).catch(()=>{})}
 const vp=$('#vp'),ptr=new Map(),hov=$('#hov');let gest=null,penSeen=false;
@@ -623,7 +623,7 @@ async function send(){
  }catch(e){sent=false;msg(translate("relay.submit_failed_tap_submit_this_leg_again"));sync()}
 }
 // 先切畫面再寫訊息:show('G') 會清掉訊息
-function handedIn(n,sc){undraft(n,sc);sent=true;mine=0;if(tab==='D'){sel=n;show('G')}else rG();msg(translate("relay.leg_submitted", {valueA: (n)}))}
+function handedIn(n,sc){undraft(n,sc);sent=true;mine=0;if(tab==='D'){sel=n;show('G')}else rG();scrollTo(0,0);msg(translate("relay.leg_submitted", {valueA: (n)}))}
 // 伺服器說我手上沒有棒了:可能是交出去了但沒收到回應,查清楚才說讓給別人;查不到就過5秒再查,草稿先留著
 let asking=false;
 async function gone(){

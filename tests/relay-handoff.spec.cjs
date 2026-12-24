@@ -9,7 +9,9 @@
 // C. 交稿等待中不能進試畫，交稿失敗後畫布和草稿原封不動。
 // D. 同一人開兩個分頁，後畫的那頁先跟上比較新的草稿，不會蓋掉。
 // E. 領棒的回應慢，畫布先開了：回應到的時候不能把已經畫的清掉。
-// F. 交稿或讀狀態的請求一直沒有回應：等 12 秒就去查紀錄，不會永遠卡住。
+// F. 交稿或讀狀態的請求一直沒有回應：交稿等 25 秒、讀狀態等 12 秒，就去查紀錄，不會永遠卡住。
+// I. 別的分頁（例如還開著的舊版）把草稿換掉時，按復原回得到自己原本那張。
+// J. 桌機捲下去再交出，「已交出第N棒」也要在畫面裡。
 // H. 揭曉後的重播要跟畫布上那一棒是同一張，對不上就不顯示重播，其他結果照常。
 const { test, expect } = require('@playwright/test');
 const PAGE = '/relay-ai-guess/';
@@ -260,16 +262,16 @@ test('E 瀏覽器不讓存草稿、領棒回應又慢：回應到了也不清掉
   expect(inked(b.scrolls.get(1)[1].px)).toBe(3);
 });
 
-test('F 交稿存進去了但一直沒有回應：約 12 秒後顯示已交出', async ({ page }) => {
+test('F 交稿存進去了但一直沒有回應：約 25 秒後顯示已交出', async ({ page }) => {
   const b = backend({ 1: [[OTHER, 1], [ME, 0]] }); b.hang.relay_submit = 'after';
   await open(page, b); await page.locator('#goB').click(); await dot(page); await page.locator('#send').click();
-  await expect(page.locator('#msg')).toHaveText('已交出第2棒。', { timeout: 14000 });
+  await expect(page.locator('#msg')).toHaveText('已交出第2棒。', { timeout: 30000 });
   expect(b.count('relay_submit')).toBe(1); expect(await drafts(page)).toEqual([]);
 });
 test('F 沒存進去也沒有回應：說交出失敗，再按一次就好', async ({ page }) => {
   const b = backend({ 1: [[OTHER, 1], [ME, 0]] }); b.hang.relay_submit = 'before';
   await open(page, b); await page.locator('#goB').click(); await dot(page); await page.locator('#send').click();
-  await expect(page.locator('#msg')).toHaveText(FAIL, { timeout: 14000 });
+  await expect(page.locator('#msg')).toHaveText(FAIL, { timeout: 30000 });
   b.hang = {}; await page.locator('#send').click(); await expect(page.locator('#msg')).toHaveText('已交出第2棒。');
   expect(inked(b.scrolls.get(1)[1].px)).toBe(1);
 });
@@ -278,6 +280,23 @@ test('F 交稿成功、接著讀狀態卡住：照樣顯示已交出', async ({ 
   await open(page, b); await page.locator('#goB').click(); await dot(page);
   b.hang.relay_state = 'before'; await page.locator('#send').click();
   await expect(page.locator('#msg')).toHaveText('已交出第2棒。', { timeout: 14000 });
+});
+
+test('I 別的分頁把草稿換成比較空的，按復原回得到自己那張', async ({ page, context }) => {
+  const b = backend({ 1: [[OTHER, 1], [ME, 0]] }), old = await context.newPage();
+  await open(page, b); await page.locator('#goB').click(); await dot(page, .3); await dot(page, .7);
+  const mine = await draftOf(page, 1, 2); expect(inked(mine)).toBe(2);
+  await old.route(/supabase\.co|goatcounter|gc\.zgo/, r => r.abort()); await old.goto(PAGE + 'js/strokes.js');
+  await old.evaluate(k => localStorage.setItem(k, '7' + '0'.repeat(3071)), 'rl1_2' + ME);
+  await page.bringToFront(); await expect.poll(() => page.evaluate(() => document.querySelector('#cv').getContext('2d') && localStorage.length)).toBeGreaterThan(0);
+  await page.waitForTimeout(300); await page.keyboard.press('Control+z');
+  await expect.poll(async () => await draftOf(page, 1, 2)).toBe(mine);
+});
+test('J 桌機捲下去再交出：訊息在畫面裡', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const b = backend({ 1: [[OTHER, 1], [ME, 0]] });
+  await open(page, b); await page.locator('#goB').click(); await dot(page); await page.evaluate(() => scrollTo(0, 9999));
+  await page.locator('#send').click(); await expect(page.locator('#msg')).toHaveText('已交出第2棒。'); await expect(page.locator('#msg')).toBeInViewport();
 });
 
 for (const [name, change] of [['同一張：可以重播', null], ['畫布上是主辦方傳的圖：不顯示重播', px => 'a'.repeat(3072)], ['只差一格也不顯示', px => (px[0] === '1' ? '2' : '1') + px.slice(1)]]) test('H 揭曉後重播，' + name, async ({ page }) => {
