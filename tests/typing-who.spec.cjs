@@ -22,14 +22,14 @@ for (const [q, name] of [['?lang=zh', '阿哲'], ['?lang=en', 'Sam']])
     expect(await page.evaluate(() => [document.querySelector('#who span').textContent, JSON.stringify(ZHE)])).toEqual(list);
     expect(list[0]).toBe(name);
   });
-test('他打了又刪的話沒有臉；傳出來的才有；連著傳兩句只放一張', async ({ page }) => {
+test('他打了又刪的話沒有臉；傳出來的都有，連著傳兩句也一樣', async ({ page }) => {
   const errors = await open(page, '?lang=zh');
   expect(await until(page, 'document.querySelector("#log .d b")&&document.querySelector("#log .d b").textContent==="搬去哪"')).toBe(true);
   expect(await his(page)).toEqual([[false, '搬去哪']]);
   expect(await until(page, 'phase==="said"')).toBe(true);
   expect(await his(page)).toEqual([[true, '喔，這麼突然']]);
   await page.evaluate(() => line('還好你有講', 'y'));
-  expect(await his(page)).toEqual([[true, '喔，這麼突然'], [false, '還好你有講']]);
+  expect(await his(page)).toEqual([[true, '喔，這麼突然'], [true, '還好你有講']]);
   expect(errors).toEqual([]);
 });
 test('他最後真的傳出來：同一句從沒有臉變成有臉，字不會跳位置', async ({ page }) => {
@@ -45,6 +45,11 @@ for (const w of [320, 390, 1280]) for (const l of ['zh', 'en'])
     const [a, b, c] = await page.evaluate(() => ['#ck', '#who', '#st'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.right]; }));
     expect(b[0]).toBeGreaterThan(a[1] + 6); expect(c[0]).toBeGreaterThan(b[1] + 6);
   });
+test('320px：狀態字放大時，名字先讓開，不疊在一起', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 }); await open(page, '?lang=zh'); await page.evaluate(() => { __step(5); document.querySelector('#st').classList.add('big'); });
+  await expect(page.locator('#who')).toHaveCSS('opacity', '0');
+  await page.evaluate(() => document.querySelector('#st').classList.remove('big')); await expect(page.locator('#who')).toHaveCSS('opacity', '1');
+});
 test('畫面縮進他手上的手機時，他自己的臉和名字退掉；回來再出現', async ({ page }) => {
   await open(page, '?lang=zh'); await page.evaluate(() => { __step(4); run_++; wipe(); round = 2; phase = 'type'; line('還好', 'y'); const d = { s: S.R[2].d[2], g: 8, b: { g: 8 }, i: 0 }; dots = [d]; tt = -99; pull(d); });
   const wo = () => page.evaluate(() => document.querySelector('#ui').style.getPropertyValue('--wo'));
