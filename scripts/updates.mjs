@@ -1,4 +1,4 @@
-// 更新公告：把 devlog/updates.json 寫進日誌頁的「更新」區（中、英），和首頁的最近更新日期。
+// 更新公告：把 devlog/updates.json 寫進日誌頁的「開發資訊」區（中、英），和首頁的最近更新日期。
 // 用法：node scripts/updates.mjs 寫入；--check 只檢查有沒有漏跑。
 // 不在瀏覽器即時抓 GitHub：commit 是寫給開發用的，而且抓不到時這一區會空白。
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -13,12 +13,14 @@ export function render(updates, works, lang) {
   const name = r => esc(lang === 'zh' ? by.get(r).title : by.get(r).title_en);
   const link = r => path(by.get(r).url) + (lang === 'en' && by.get(r).lang_only !== 'zh' ? '?lang=en' : '');
   const sorted = updates.map((u, i) => ({ ...u, i })).sort((a, b) => b.date.localeCompare(a.date) || a.i - b.i);
+  // 第一則寫「公開」，之後寫「更新」
+  const title = u => lang === 'zh' ? (u.v === 1 ? '公開' : '更新') : (u.v === 1 ? 'released' : 'updated');
   const used = [...new Set(sorted.map(u => u.work))];
   const days = [...new Set(sorted.map(u => u.date))];
   return [
     `<p class="pick" hidden><a href="#updates" aria-current="true">${lang === 'zh' ? '全部' : 'All'}</a>${used.map(r => ` <a href="#updates-${r}">${name(r)}</a>`).join('')}</p>`,
     ...days.map(d => `<section class="day"><h3 class="date"><time datetime="${d}">${d}</time></h3>\n${sorted.filter(u => u.date === d).map(u =>
-      `<p class="up" data-w="${u.work}"><a href="${esc(link(u.work))}">${name(u.work)}</a> ${esc(u[lang])}</p>`).join('\n')}</section>`),
+      `<div class="up" data-w="${u.work}"><h4><a href="${esc(link(u.work))}">${name(u.work)} V${u.v} ${title(u)}</a></h4><p>${esc(u[lang])}</p></div>`).join('\n')}</section>`),
   ].join('\n');
 }
 
