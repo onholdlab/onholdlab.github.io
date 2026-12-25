@@ -7,12 +7,12 @@ for (const [path, all] of [['/devlog/', '全部'], ['/devlog/en/', 'All']]) {
     await page.goto(path);
     const total = await page.locator('.up').count();
     await page.locator('.pick a[href="#updates-ring-page"]').click();
+    await expect(page.locator('.pick [aria-current]')).toHaveAttribute('href', '#updates-ring-page');
     const shown = page.locator('.up:visible');
     expect(await shown.count()).toBeGreaterThan(0);
     expect(await shown.count()).toBeLessThan(total);
     for (const w of await shown.evaluateAll(e => e.map(x => x.dataset.w))) expect(w).toBe('ring-page');
     expect(await page.locator('.day:visible').count()).toBe(await shown.count());
-    await expect(page.locator('.pick [aria-current]')).toHaveAttribute('href', '#updates-ring-page');
     await page.locator('.pick').getByText(all, { exact: true }).click();
     await expect(page.locator('.up:visible')).toHaveCount(total);
     await page.goto('about:blank');
