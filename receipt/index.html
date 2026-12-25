@@ -63,6 +63,14 @@ button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{c
 #p{position:fixed;left:50%;top:0;bottom:0;width:min(88vw,400px);transform:translateX(-50%);background:linear-gradient(90deg,#f1ede4,#fdfbf6 12%,#fdfbf6 88%,#efeae0);padding:calc(34px + env(safe-area-inset-top)) 26px 0;font-family:"Courier New","Noto Sans TC","PingFang TC",monospace}#p h1{font:700 21px/1.4 "Noto Sans TC","PingFang TC",sans-serif;margin:0;text-align:center}#p .s{text-align:center;font-size:14px;color:#77716a;margin:0}
 .l{font:500 15px/1.4 "Noto Sans TC","PingFang TC",sans-serif;margin:4.4vh 0 6px;color:#5b5650}.d{display:flex;align-items:center;justify-content:space-between;font:700 min(11.4vw,48px)/1.25 "Courier New",monospace;height:1.25em}.d span{display:inline-block;width:1ch;text-align:center;transition:transform .3s cubic-bezier(.2,1.6,.4,1),color .2s;white-space:nowrap}.hit{color:#c22}.big{font-size:min(12.4vw,53px)}
 #w{position:relative;touch-action:none;cursor:grab;overflow:visible}#say{margin-top:5vh;font:700 23px/1.5 "Noto Sans TC","PingFang TC",sans-serif;min-height:104px}#say small{display:block;font-weight:500;font-size:15px;color:#77716a}#go{display:flex;gap:30px;opacity:0;pointer-events:none}#go.on{opacity:1;pointer-events:auto}#go button{font:700 18px "Noto Sans TC","PingFang TC",sans-serif;color:#a11c1c;padding:12px 0}#tr{position:absolute;left:26px;right:26px;bottom:calc(46px + env(safe-area-inset-bottom));font:500 12px/1.5 "Noto Sans TC",sans-serif;color:#9a938a;text-align:center}canvas#c{display:none!important}
+@media(max-height:680px){
+ #p{padding:calc(12px + env(safe-area-inset-top)) 16px 0}
+ .l{margin:2vh 0 3px}
+ #say{margin-top:2vh;font-size:19px;min-height:88px}
+ #go{gap:14px;justify-content:space-between}
+ #go button{font-size:16px;min-height:44px;padding:0}
+ #tr{left:12px;right:12px;bottom:calc(54px + env(safe-area-inset-bottom))}
+}
 </style>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>

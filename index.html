@@ -95,7 +95,7 @@ button{font:inherit;color:inherit}
 .ad b{display:block;padding:8px 12px;font:900 18px/1.25 var(--f-disp);text-wrap:balance;overflow-wrap:anywhere}
 /* 七種廣告形式，各有自己的版面；每一種都要看得出是什麼、點哪裡去玩（規格：tests/ad-forms.*）
    app 作品卡｜video 影片｜poster 海報｜pic 沒有字的圖｜chat 會動的對話｜window 文字視窗｜dialog 對話框 */
-.ad{overflow:hidden;grid-template-rows:1fr;min-height:0}
+.ad{overflow:hidden;grid-template-rows:1fr;min-height:0;max-width:var(--ad-limit,100%)}
 .ad .face{all:unset;box-sizing:border-box;display:block;cursor:pointer;width:100%;height:100%;overflow:hidden}
 .ad .face video,.ad .face img{display:block;width:100%;height:100%;object-fit:cover}
 .ad .cta{display:flex;align-items:center;justify-content:center;background:var(--ad-bar);color:#fff;font:700 14px/1.15 var(--f-body);cursor:pointer;text-align:center}
@@ -142,7 +142,7 @@ button{font:inherit;color:inherit}
 .ad.hit>*{visibility:hidden}.ad.hit>.bar{visibility:visible}.ad.hit::after{display:none!important}
 .hint a{color:var(--accent);font-weight:700}
 .ad.tgt{outline:3px dashed var(--hit);outline-offset:4px}
-.ad.pop{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.ad.pop{animation:pop .35s cubic-bezier(.2,1.17,.4,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .ad.hit{background:transparent;box-shadow:none;color:transparent}
 .ad.hit .bar{background:transparent;border-bottom:2px solid var(--ad-ink)}
@@ -658,8 +658,12 @@ const catSize=()=>({w:cat.offsetWidth,h:cat.offsetHeight});
 function floorY(){return stage.clientHeight-catSize().h-6}
 function layoutCat(){if(!stage)return;cy=ty=floorY()}
 function slots(){const W=stage.clientWidth,mobile=matchMedia('(max-width:760px)').matches;
+ // 最寬的對話廣告 304px，兩側各留 8px。先限制欄寬再量翻譯後的高度。
+ const gap=mobile?16:24,cols=!mobile&&W>=3*304+2*gap+16?3:2;
+ const limit=Math.max(0,Math.floor((W-16-gap*(cols-1))/cols))+'px';
+ if(stage.style.getPropertyValue('--ad-limit')!==limit)stage.style.setProperty('--ad-limit',limit);
  const elements=[...adsEl.children];
- const ah=Math.max(mobile?92:118,...elements.map(e=>e.offsetHeight)),top=mobile?66:74,cols=mobile?2:3,out=[];
+ const ah=Math.max(mobile?92:118,...elements.map(e=>e.offsetHeight)),top=mobile?66:74,out=[];
  // 廣告依翻譯文字自然長高，兩排保持間距，底部留給貓走動。
  if(stageW!==W){stageW=W;stageH=0}stageH=Math.max(stageH,mobile?556:634,top+ah*2+26+catSize().h*.5+12);stage.style.height=stageH+'px'; // 廣告換來換去，舞台只長高不縮回去，下面的內容才不會跳
  const bottom=stage.clientHeight-ah-catSize().h*.5-12;

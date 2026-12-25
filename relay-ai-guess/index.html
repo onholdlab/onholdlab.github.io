@@ -303,12 +303,12 @@ const CS=()=>(S&&S.my&&S.my.scroll)||(S&&S.scroll);
 const nudge=sc=>{nudged[sc]=Date.now();fetch(URL+'/functions/v1/relay-ai-draw',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({scroll:sc})}).catch(()=>{})};
 // 每一卷沒畫完的都一樣,每6分鐘再提醒一次(8號上次沒畫成的話,鎖5分鐘後過期);不挑哪一棒,從請求看不出誰是AI
 const remind=()=>(S&&S.scrolls||[]).forEach(x=>{if(!x.finished&&x.done>0&&!(Date.now()-nudged[x.id]<36e4))nudge(x.id)});
-let requestSeq=0;
- async function poll(){const seq=++requestSeq;let r;try{r=await rpc('relay_state',{p_device:dev,p_token:tok(),p_scroll:SC,p_v:ver},WAIT)}catch(e){return}if(seq!==requestSeq||!r)return;if(r.same){remind();return}S=r;ver=r.v;remind();
+let requestSeq=0, pendingPoll=false;
+ async function poll(){const seq=++requestSeq;pendingPoll=true;let r;try{r=await rpc('relay_state',{p_device:dev,p_token:tok(),p_scroll:SC,p_v:ver},WAIT)}catch(e){return}finally{if(seq===requestSeq)pendingPoll=false}if(seq!==requestSeq||!r)return;if(r.same){remind();return}S=r;ver=r.v;remind();
  const latest=(S.scrolls||[]).filter(x=>!x.finished).at(-1)||(S.scrolls||[]).at(-1);if(!window.__relayDrawView&&latest&&S.scroll!==latest.id){SC=latest.id;ver=null;return poll()}
  try{fire()}catch(e){console.error(e)}}
 const fresh=()=>{ver=null;return poll()};
-first=poll();setInterval(()=>{if(!document.hidden)poll()},5000);
+first=poll();setInterval(()=>{if(!document.hidden&&!pendingPoll)poll()},5000);
 function doc(p){const[c,id]=p.split('/'),n=+String(id).slice(1);return{
  acquire:async()=>({acquired:true}),
  get:async()=>{const x=S&&S.slots.find(y=>'s'+y.n===id);return{exists:!!x,data:()=>x?{n:x.n,px:x.px,claimedBy:x.mine?dev:(x.px||x.busy?'x':null),claimedAt:x.mineAt||0,lastAt:x.busy?Date.now():0}:null}},
