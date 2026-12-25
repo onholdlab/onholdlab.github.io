@@ -179,6 +179,7 @@ button{font:inherit;color:inherit}
 .news .ty{ font:500 12px/1 var(--f-body);padding:4px 7px }
 .news .tys{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .news .lo{ font:500 12px/1 var(--f-body);padding:4px 7px;white-space:nowrap }
+.news .upd{border:0}.news .upd a{display:flex;justify-content:center;min-height:44px;font:700 15px/1.4 var(--f-body)}.news .upd a:hover,.news .upd a:focus-visible{color:var(--accent)}
 .news .old{font:500 12px/1.4 var(--f-body);color:var(--muted);text-align:center;padding-top:8px;border:0}
 .qrow{ display:flex;align-items:center;gap:8px }
 .qrow input{flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:500 16px/1.4 var(--f-body);color:var(--ink);padding:0}
@@ -545,9 +546,10 @@ const NEWS=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 英文頁:作品有英文名稱/介紹就用,沒有就顯示中文 */
 const LO={zh:'中文限定',en:'Chinese only',ja:'中国語のみ',ko:'중국어 전용',es:'Solo en chino',de:'Nur Chinesisch',fr:'Chinois uniquement'};
+const UPDATED='2026-12-25'; // 由 scripts/updates.mjs 寫入，不要手改
 function drawNews(list){newsData=list;
  const pick=n=>{const tr=n.translations&&n.translations[lang];return tr?[tr.title,tr.blurb]:lang!=='zh'&&n.title_en?[n.title_en,n.blurb_en||'']:[n.title,n.blurb]};
- $('news').innerHTML=list.map((n,i)=>{const[ti,bl]=pick(n);return `<li><a href="${esc(n.url)}" target="_blank" rel="noopener"><span class="k">${String(list.length-i).padStart(2,'0')}</span><span class="t">${esc(ti)}${bl?`<small>${esc(bl)}</small>`:''}</span><span class="tys">${n.lang_only==='zh'?`<span class="lo">${esc(LO[lang]||LO.en)}</span>`:''}<span class="ty">${esc(t('types')[n.type]||n.type)}</span></span></a></li>`}).join('')+`<li class="old">${esc(t('older'))}</li>`;
+ $('news').innerHTML=list.map((n,i)=>{const[ti,bl]=pick(n);return `<li><a href="${esc(n.url)}" target="_blank" rel="noopener"><span class="k">${String(list.length-i).padStart(2,'0')}</span><span class="t">${esc(ti)}${bl?`<small>${esc(bl)}</small>`:''}</span><span class="tys">${n.lang_only==='zh'?`<span class="lo">${esc(LO[lang]||LO.en)}</span>`:''}<span class="ty">${esc(t('types')[n.type]||n.type)}</span></span></a></li>`}).join('')+`<li class="old">${esc(t('older'))}</li><li class="upd"><a href="${(lang==='zh'?'devlog/':'devlog/en/')+'#updates'}">${lang==='zh'?'最近更新':'Latest updates'} ${UPDATED.slice(5)} →</a></li>`;
  if(list[0]){$('latest').textContent=pick(list[0])[0];$('latest').href=list[0].url}}
 applyLangHooks.push(()=>{if(newsData)drawNews(newsData)});
 drawNews(NEWS);
