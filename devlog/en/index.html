@@ -42,19 +42,26 @@ h2{font-size:24px;line-height:1.35;margin:2px 0 14px}
 .note.text p{margin:0}
 figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin:-4px 0 10px}
 .play{display:inline-block;margin-top:6px;font-weight:700;color:var(--accent);min-height:44px;line-height:44px}
-.jump{display:flex;gap:20px;margin:14px 0 0;font-weight:700}
-.jump a,.pick a{min-height:44px;display:inline-flex;align-items:center}
-.pick [aria-current]{color:var(--ink);font-weight:700}
+.jump{display:flex;gap:28px;margin:22px 0 0;font-size:24px;font-weight:900}
+.jump a{min-height:48px;display:inline-flex;align-items:center;color:var(--muted);opacity:.72}
+.jump a[aria-current]{color:var(--ink);opacity:1}
 .part{margin:88px 0 0;font-size:26px;font-weight:900}
-.pick{display:flex;flex-wrap:wrap;gap:0 18px;margin:6px 0 0;font-size:15px;color:var(--muted)}
+.pick{position:relative;display:inline-flex;align-items:center;margin:14px 0 0;font-size:18px;font-weight:700}
+.pick select{appearance:none;-webkit-appearance:none;border:0;background:none;color:inherit;font:inherit;min-height:48px;padding:0 28px 0 0;margin:0;cursor:pointer;outline:none;max-width:88vw;field-sizing:content}
+.pick span{position:absolute;right:4px;pointer-events:none}
+.pick select:hover,.pick select:focus-visible{color:var(--accent)}
+.go{color:var(--muted);font-weight:700}
+.tabbed .part{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;margin:0}
+.tabbed #notes[hidden],.tabbed #updates[hidden]{display:none}
+.tabbed #notes article:first-child{margin-top:32px}
+.tabbed .day:first-of-type{margin-top:20px}
 .pick[hidden],.day[hidden],.up[hidden]{display:none}
-.pick a:hover{color:var(--accent)}
 .day{margin:44px 0 0}
 .day .date{margin:0 0 10px;color:var(--muted)}
 .up{margin:0 0 26px}
 .up h4{margin:0 0 2px;font-size:20px;line-height:1.45;font-weight:900}
 .up p{margin:0}
-.up a:hover,.jump a:hover,.pick a:focus-visible{color:var(--accent)}
+.up a:hover,.jump a:hover{color:var(--accent)}
 footer{margin-top:72px;color:var(--muted);font-size:14px}
 </style>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -89,66 +96,67 @@ footer{margin-top:72px;color:var(--muted);font-size:14px}
 <section id="updates">
 <h2 class="part">Release notes</h2>
 <!-- updates -->
-<p class="pick" hidden><a href="#updates" aria-current="true">All</a> <a href="#updates-typing-page">Still typing</a> <a href="#updates-relay-ai-guess">8-Leg Relay</a> <a href="#updates-ring-page">Make your mark</a> <a href="#updates-firework-page">Draw it, blow it up</a> <a href="#updates-crossroad">Crossroad</a> <a href="#updates-tool-twins">Tool Twins</a> <a href="#updates-wish-lamp">Wish Lamp</a> <a href="#updates-clapping-cat">Clapping Cat</a> <a href="#updates-midterm-sim">Midterm Sim</a> <a href="#updates-dodge-dog">Dodge Dog</a></p>
+<p class="pick" hidden><select aria-label="Choose a work"><option value="">All works</option><option value="typing-page">Still typing</option><option value="relay-ai-guess">8-Leg Relay</option><option value="ring-page">Make your mark</option><option value="firework-page">Draw it, blow it up</option><option value="crossroad">Crossroad</option><option value="tool-twins">Tool Twins</option><option value="wish-lamp">Wish Lamp</option><option value="clapping-cat">Clapping Cat</option><option value="midterm-sim">Midterm Sim</option><option value="dodge-dog">Dodge Dog</option></select><span aria-hidden="true">▾</span></p>
 <section class="day"><h3 class="date"><time datetime="2026-12-25">2026-12-25</time></h3>
-<div class="up" data-w="typing-page"><h4><a href="/chats/?lang=en">Still typing V1 released</a></h4><p>Now on the homepage. You can see their face in the chat, and which lines they never sent.</p></div>
-<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V5 updated</a></h4><p>Half-finished canvases and drafts no longer get wiped, and handing in no longer gets stuck. If another tab replaces your drawing, Undo brings it back.</p></div>
-<div class="up" data-w="ring-page"><h4><a href="/ring/?lang=en">Make your mark V8 updated</a></h4><p>Strokes after the 12th no longer disappear. Dragging down inside apps like Threads no longer closes the page.</p></div>
-<div class="up" data-w="firework-page"><h4><a href="/firework/?lang=en">Draw it, blow it up V3 updated</a></h4><p>The ends of your strokes are no longer cut off. If punctuation sticks to the end of your link, friends still see the whole firework. Dragging down inside apps like Threads no longer closes the page.</p></div></section>
+<div class="up" data-w="typing-page"><h4><a href="/chats/?lang=en">Still typing V1.0 released<span class="go" aria-hidden="true"> →</span></a></h4><p>Now on the homepage. You can see their face in the chat, and which lines they never sent.</p></div>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V1.4 fixed<span class="go" aria-hidden="true"> →</span></a></h4><p>Half-finished canvases and drafts no longer get wiped, and handing in no longer gets stuck. If another tab replaces your drawing, Undo brings it back.</p></div>
+<div class="up" data-w="ring-page"><h4><a href="/ring/?lang=en">Make your mark V7.1 fixed<span class="go" aria-hidden="true"> →</span></a></h4><p>Strokes after the 12th no longer disappear. Dragging down inside apps like Threads no longer closes the page.</p></div>
+<div class="up" data-w="firework-page"><h4><a href="/firework/?lang=en">Draw it, blow it up V1.2 fixed<span class="go" aria-hidden="true"> →</span></a></h4><p>The ends of your strokes are no longer cut off. If punctuation sticks to the end of your link, friends still see the whole firework. Dragging down inside apps like Threads no longer closes the page.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-12-24">2026-12-24</time></h3>
-<div class="up" data-w="ring-page"><h4><a href="/ring/?lang=en">Make your mark V7 updated</a></h4><p>Once it’s a ring, tap “Make it real” to see it made five different ways, and download a free 3D-print file.</p></div>
-<div class="up" data-w="firework-page"><h4><a href="/firework/?lang=en">Draw it, blow it up V2 updated</a></h4><p>Renamed in Chinese. The English title is still “Draw it, blow it up”.</p></div></section>
+<div class="up" data-w="ring-page"><h4><a href="/ring/?lang=en">Make your mark V7.0 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>Once it’s a ring, tap “Make it real” to see it made five different ways, and download a free 3D-print file.</p></div>
+<div class="up" data-w="firework-page"><h4><a href="/firework/?lang=en">Draw it, blow it up V1.1 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>Renamed in Chinese. The English title is still “Draw it, blow it up”.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-12-23">2026-12-23</time></h3>
-<div class="up" data-w="ring-page"><h4><a href="/ring/?lang=en">Make your mark V6 updated</a></h4><p>Now on the homepage, in seven languages. The light on the wall follows the marks you hammered.</p></div>
-<div class="up" data-w="firework-page"><h4><a href="/firework/?lang=en">Draw it, blow it up V1 released</a></h4><p>Now on the homepage, in seven languages.</p></div>
-<div class="up" data-w="crossroad"><h4><a href="/crossroad/?lang=en">Crossroad V3 updated</a></h4><p>Scores submitted on this site since Nov 16 now share one leaderboard with the rest. On an upright phone, the menu and buttons on the Bump start screen no longer overlap.</p></div></section>
+<div class="up" data-w="ring-page"><h4><a href="/ring/?lang=en">Make your mark V6.0 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>Now on the homepage, in seven languages. The light on the wall follows the marks you hammered.</p></div>
+<div class="up" data-w="firework-page"><h4><a href="/firework/?lang=en">Draw it, blow it up V1.0 released<span class="go" aria-hidden="true"> →</span></a></h4><p>Now on the homepage, in seven languages.</p></div>
+<div class="up" data-w="crossroad"><h4><a href="/crossroad/?lang=en">Crossroad V1.2 fixed<span class="go" aria-hidden="true"> →</span></a></h4><p>Scores submitted on this site since Nov 16 now share one leaderboard with the rest. On an upright phone, the menu and buttons on the Bump start screen no longer overlap.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-12-22">2026-12-22</time></h3>
-<div class="up" data-w="tool-twins"><h4><a href="/tool-twins/?lang=en">Tool Twins V3 updated</a></h4><p>Corrected two statements: some command-line tools also compare skills with each other, and this page does use GoatCounter to count visits. We had both wrong.</p></div></section>
+<div class="up" data-w="tool-twins"><h4><a href="/tool-twins/?lang=en">Tool Twins V1.2 fixed<span class="go" aria-hidden="true"> →</span></a></h4><p>Corrected two statements: some command-line tools also compare skills with each other, and this page does use GoatCounter to count visits. We had both wrong.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-11-14">2026-11-14</time></h3>
-<div class="up" data-w="wish-lamp"><h4><a href="/wish-lamp/?lang=en">Wish Lamp V3 updated</a></h4><p>Added English.</p></div></section>
+<div class="up" data-w="wish-lamp"><h4><a href="/wish-lamp/?lang=en">Wish Lamp V1.2 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>Added English.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-11-07">2026-11-07</time></h3>
-<div class="up" data-w="wish-lamp"><h4><a href="/wish-lamp/?lang=en">Wish Lamp V2 updated</a></h4><p>All 24 wishes rechecked so that what the caption says also happens on screen, with sound.</p></div></section>
+<div class="up" data-w="wish-lamp"><h4><a href="/wish-lamp/?lang=en">Wish Lamp V1.1 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>All 24 wishes rechecked so that what the caption says also happens on screen, with sound.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-11-06">2026-11-06</time></h3>
-<div class="up" data-w="wish-lamp"><h4><a href="/wish-lamp/?lang=en">Wish Lamp V1 released</a></h4><p>Three wishes, taken literally.</p></div></section>
+<div class="up" data-w="wish-lamp"><h4><a href="/wish-lamp/?lang=en">Wish Lamp V1.0 released<span class="go" aria-hidden="true"> →</span></a></h4><p>Three wishes, taken literally.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-11-05">2026-11-05</time></h3>
-<div class="up" data-w="clapping-cat"><h4><a href="/clapping-cat/?lang=en">Clapping Cat V2 updated</a></h4><p>The interface now switches between Chinese and English.</p></div></section>
+<div class="up" data-w="clapping-cat"><h4><a href="/clapping-cat/?lang=en">Clapping Cat V1.1 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>The interface now switches between Chinese and English.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-31">2026-10-31</time></h3>
-<div class="up" data-w="midterm-sim"><h4><a href="/midterm-sim/">Midterm Sim V1 released</a></h4><p>Chinese only. Mid-exam, you can dance with the teacher, make a pigeon backflip, or throw your phone at a classmate.</p></div></section>
+<div class="up" data-w="midterm-sim"><h4><a href="/midterm-sim/">Midterm Sim V1.0 released<span class="go" aria-hidden="true"> →</span></a></h4><p>Chinese only. Mid-exam, you can dance with the teacher, make a pigeon backflip, or throw your phone at a classmate.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-29">2026-10-29</time></h3>
-<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V4 updated</a></h4><p>Pick which scroll you want to draw on. Voting now opens after two legs are finished instead of one.</p></div>
-<div class="up" data-w="dodge-dog"><h4><a href="/dodge-dog/?lang=en">Dodge Dog V2 updated</a></h4><p>Fixed an occasional freeze on level-up. Character art is now prepared in advance instead of being redrawn as you play.</p></div></section>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V1.3 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>Pick which scroll you want to draw on. Voting now opens after two legs are finished instead of one.</p></div>
+<div class="up" data-w="dodge-dog"><h4><a href="/dodge-dog/?lang=en">Dodge Dog V1.1 fixed<span class="go" aria-hidden="true"> →</span></a></h4><p>Fixed an occasional freeze on level-up. Character art is now prepared in advance instead of being redrawn as you play.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-28">2026-10-28</time></h3>
-<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V3 updated</a></h4><p>The game’s start page was rebuilt from the hand-drawn sketch. Now in seven languages.</p></div></section>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V1.2 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>The game’s start page was rebuilt from the hand-drawn sketch. Now in seven languages.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-27">2026-10-27</time></h3>
-<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V2 updated</a></h4><p>Your turn now passes to someone else only after 24 hours without drawing (it was 30 minutes). When a scroll is full, you can start another.</p></div></section>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V1.1 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>Your turn now passes to someone else only after 24 hours without drawing (it was 30 minutes). When a scroll is full, you can start another.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-26">2026-10-26</time></h3>
-<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V1 released</a></h4><p>Guess which leg the AI drew.</p></div>
-<div class="up" data-w="crossroad"><h4><a href="/crossroad/?lang=en">Crossroad V2 updated</a></h4><p>Added an online leaderboard and English. In Bump multiplayer, players can enter names.</p></div></section>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/?lang=en">8-Leg Relay V1.0 released<span class="go" aria-hidden="true"> →</span></a></h4><p>Guess which leg the AI drew.</p></div>
+<div class="up" data-w="crossroad"><h4><a href="/crossroad/?lang=en">Crossroad V1.1 updated<span class="go" aria-hidden="true"> →</span></a></h4><p>Added an online leaderboard and English. In Bump multiplayer, players can enter names.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-24">2026-10-24</time></h3>
-<div class="up" data-w="crossroad"><h4><a href="/crossroad/?lang=en">Crossroad V1 released</a></h4><p>Bump into people, or get bumped.</p></div></section>
+<div class="up" data-w="crossroad"><h4><a href="/crossroad/?lang=en">Crossroad V1.0 released<span class="go" aria-hidden="true"> →</span></a></h4><p>Bump into people, or get bumped.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-23">2026-10-23</time></h3>
-<div class="up" data-w="dodge-dog"><h4><a href="/dodge-dog/?lang=en">Dodge Dog V1 released</a></h4><p>A survivors-like starring a dog.</p></div></section>
+<div class="up" data-w="dodge-dog"><h4><a href="/dodge-dog/?lang=en">Dodge Dog V1.0 released<span class="go" aria-hidden="true"> →</span></a></h4><p>A survivors-like starring a dog.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-22">2026-10-22</time></h3>
-<div class="up" data-w="clapping-cat"><h4><a href="/clapping-cat/?lang=en">Clapping Cat V1 released</a></h4><p>Say your words and the cat claps.</p></div></section>
+<div class="up" data-w="clapping-cat"><h4><a href="/clapping-cat/?lang=en">Clapping Cat V1.0 released<span class="go" aria-hidden="true"> →</span></a></h4><p>Say your words and the cat claps.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-21">2026-10-21</time></h3>
-<div class="up" data-w="tool-twins"><h4><a href="/tool-twins/?lang=en">Tool Twins V2 updated</a></h4><p>Tools with names like “constructor” no longer stop the analysis.</p></div></section>
+<div class="up" data-w="tool-twins"><h4><a href="/tool-twins/?lang=en">Tool Twins V1.1 fixed<span class="go" aria-hidden="true"> →</span></a></h4><p>Tools with names like “constructor” no longer stop the analysis.</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-20">2026-10-20</time></h3>
-<div class="up" data-w="tool-twins"><h4><a href="/tool-twins/?lang=en">Tool Twins V1 released</a></h4><p>Check whether your Claude skills and MCP tools compete for the same requests.</p></div></section>
+<div class="up" data-w="tool-twins"><h4><a href="/tool-twins/?lang=en">Tool Twins V1.0 released<span class="go" aria-hidden="true"> →</span></a></h4><p>Check whether your Claude skills and MCP tools compete for the same requests.</p></div></section>
 <!-- /updates -->
 </section>
 
 <footer>© 2026 onholdlab</footer>
 </main>
 <script>
-// 按作品看更新：網址 #updates-<作品> 帶得走；換語言時留在同一個作品
-(()=>{const pick=document.querySelector('.pick'),lang=document.querySelector('a.lang'),base=lang.getAttribute('href');pick.hidden=false;
-const apply=()=>{const h=location.hash,w=h.startsWith('#updates-')?h.slice(9):'',ok=w&&document.querySelector('.up[data-w="'+CSS.escape(w)+'"]');
-document.querySelectorAll('.up').forEach(e=>e.hidden=!!ok&&e.dataset.w!==w);
+// 筆記／開發資訊二選一；按作品看更新：網址 #updates-<作品> 帶得走；換語言時留在同一個作品
+(()=>{const $=s=>document.querySelector(s),pick=$('.pick'),sel=$('.pick select'),lang=$('a.lang'),base=lang.getAttribute('href');pick.hidden=false;$('main').classList.add('tabbed');
+const apply=()=>{const h=location.hash,up=h.startsWith('#updates'),w=h.startsWith('#updates-')?h.slice(9):'',ok=[...sel.options].some(o=>o.value&&o.value===w);
+$('#notes').hidden=up;$('#updates').hidden=!up;
+document.querySelectorAll('.jump a').forEach(a=>(a.getAttribute('href')==='#updates')===up?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+document.querySelectorAll('.up').forEach(e=>e.hidden=ok&&e.dataset.w!==w);
 document.querySelectorAll('.day').forEach(d=>d.hidden=!d.querySelector('.up:not([hidden])'));
-const on=ok?h:'#updates';pick.querySelectorAll('a').forEach(a=>a.getAttribute('href')===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
-lang.href=base+(h.startsWith('#updates')?h:'');
-if(h.startsWith('#updates'))document.getElementById('updates').scrollIntoView()};
-addEventListener('hashchange',apply);apply();addEventListener('load',apply)})();
+sel.value=ok?w:'';lang.href=base+(up?h:'')};
+sel.onchange=()=>{location.hash=sel.value?'updates-'+sel.value:'updates'};
+addEventListener('hashchange',apply);apply();if(location.hash.startsWith('#updates'))addEventListener('load',()=>$('.jump').scrollIntoView())})();
 </script>
 </body>
 </html>

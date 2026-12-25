@@ -5,21 +5,28 @@ import { readFileSync } from 'node:fs';
 // 規格（2026-12-25 20:16，onholdlab 本人）：這一區叫「開發資訊」；每則標題寫成「作品名 V1 公開」；不要每則都用紅字開頭、全部混在一起。
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const { updates } = JSON.parse(read('devlog/updates.json'));
-// 敲的 V1～V5 在 /strike/，貼文也這樣講過，所以這裡從 V6 開始
-const FROM = { 'ring-page': 6 };
+// 規格（2026-12-26 01:19，onholdlab 本人）：版本寫 V1.0、V1.1；大改直接跳下一個整數（V2.0），不用等到 1.9。
+// 敲的 V1～V5 在 /strike/，貼文也這樣講過，所以這裡從 V6.0 開始
+const FROM = { 'ring-page': '6.0' };
 
-test('每個作品的版本號照日期往上加一，不跳號', () => {
+test('版本號從 V1.0 開始，照日期每則加 0.1，或跳到下一個整數', () => {
   for (const w of new Set(updates.map(u => u.work))) {
     const vs = updates.filter(u => u.work === w).sort((a, b) => a.date.localeCompare(b.date)).map(u => u.v);
-    assert.deepEqual(vs, vs.map((_, i) => (FROM[w] || 1) + i), w);
+    assert.equal(vs[0], FROM[w] || '1.0', w);
+    for (let i = 1; i < vs.length; i++) {
+      const [big, small] = vs[i - 1].split('.').map(Number);
+      assert.ok([`${big}.${small + 1}`, `${big + 1}.0`].includes(vs[i]), `${w}: ${vs[i - 1]} → ${vs[i]}`);
+    }
   }
 });
 
-test('標題是「作品名 V 幾 公開／更新」，自成一行，說明另起一段', () => {
+test('標題是「作品名 V 幾 公開／更新／修正」，後面有箭頭看得出能點，說明另起一段', () => {
   const zh = read('devlog/index.html'), en = read('devlog/en/index.html');
-  assert.match(zh, /<h4><a href="\/wish-lamp\/">許願神燈 V1 公開<\/a><\/h4>/);
-  assert.match(zh, /<h4><a href="\/wish-lamp\/">許願神燈 V2 更新<\/a><\/h4>/);
-  assert.match(en, /<h4><a href="\/wish-lamp\/\?lang=en">Wish Lamp V1 released<\/a><\/h4>/);
+  const go = '<span class="go" aria-hidden="true"> →</span></a></h4>';
+  assert.ok(zh.includes('<h4><a href="/wish-lamp/">許願神燈 V1.0 公開' + go));
+  assert.ok(zh.includes('<h4><a href="/wish-lamp/">許願神燈 V1.1 更新' + go));
+  assert.ok(zh.includes('<h4><a href="/ring/">敲 V7.1 修正' + go));
+  assert.ok(en.includes('<h4><a href="/wish-lamp/?lang=en">Wish Lamp V1.0 released' + go));
   for (const h of [zh, en]) assert.equal((h.match(/class="up"/g)).length, updates.length);
 });
 
