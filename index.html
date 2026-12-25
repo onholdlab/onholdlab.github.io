@@ -549,7 +549,7 @@ const LO={zh:'中文限定',en:'Chinese only',ja:'中国語のみ',ko:'중국어
 const UPDATED='2026-12-25'; // 由 scripts/updates.mjs 寫入，不要手改
 function drawNews(list){newsData=list;
  const pick=n=>{const tr=n.translations&&n.translations[lang];return tr?[tr.title,tr.blurb]:lang!=='zh'&&n.title_en?[n.title_en,n.blurb_en||'']:[n.title,n.blurb]};
- $('news').innerHTML=list.map((n,i)=>{const[ti,bl]=pick(n);return `<li><a href="${esc(n.url)}" target="_blank" rel="noopener"><span class="k">${String(list.length-i).padStart(2,'0')}</span><span class="t">${esc(ti)}${bl?`<small>${esc(bl)}</small>`:''}</span><span class="tys">${n.lang_only==='zh'?`<span class="lo">${esc(LO[lang]||LO.en)}</span>`:''}<span class="ty">${esc(t('types')[n.type]||n.type)}</span></span></a></li>`}).join('')+`<li class="old">${esc(t('older'))}</li><li class="upd"><a href="${(lang==='zh'?'devlog/':'devlog/en/')+'#updates'}">${lang==='zh'?'最近更新':'Latest updates'} ${UPDATED.slice(5)} →</a></li>`;
+ $('news').innerHTML=list.map((n,i)=>{const[ti,bl]=pick(n);return `<li><a href="${esc(n.url)}" target="_blank" rel="noopener"><span class="k">${String(list.length-i).padStart(2,'0')}</span><span class="t">${esc(ti)}${bl?`<small>${esc(bl)}</small>`:''}</span><span class="tys">${n.lang_only==='zh'?`<span class="lo">${esc(LO[lang]||LO.en)}</span>`:''}<span class="ty">${esc(t('types')[n.type]||n.type)}</span></span></a></li>`}).join('')+`<li class="old">${esc(t('older'))}</li><li class="upd"><a href="${(lang==='zh'?'devlog/':'devlog/en/')+'#updates'}">${lang==='zh'?'開發資訊・最近更新':'Release notes, last updated'} ${UPDATED.slice(5)} →</a></li>`;
  if(list[0]){$('latest').textContent=pick(list[0])[0];$('latest').href=list[0].url}}
 applyLangHooks.push(()=>{if(newsData)drawNews(newsData)});
 drawNews(NEWS);

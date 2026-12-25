@@ -43,16 +43,17 @@ figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin:-4px 0 10px}
 .play{display:inline-block;margin-top:6px;font-weight:700;color:var(--accent);min-height:44px;line-height:44px}
 .jump{display:flex;gap:20px;margin:14px 0 0;font-weight:700}
 .jump a,.pick a{min-height:44px;display:inline-flex;align-items:center}
-.jump a,.pick [aria-current],.up a{color:var(--accent)}
+.pick [aria-current]{color:var(--ink);font-weight:700}
 .part{margin:88px 0 0;font-size:26px;font-weight:900}
 .pick{display:flex;flex-wrap:wrap;gap:0 18px;margin:6px 0 0;font-size:15px;color:var(--muted)}
 .pick[hidden],.day[hidden],.up[hidden]{display:none}
 .pick a:hover{color:var(--accent)}
-.day{margin:28px 0 0}
-.day .date{margin:0 0 4px;color:var(--muted)}
-.up{margin:0 0 12px}
-.up a{font-weight:700;margin-right:6px}
-.up a:hover,.up a:focus-visible,.pick [aria-current]:focus-visible,.jump a:focus-visible{color:var(--ink)}
+.day{margin:44px 0 0}
+.day .date{margin:0 0 10px;color:var(--muted)}
+.up{margin:0 0 26px}
+.up h4{margin:0 0 2px;font-size:20px;line-height:1.45;font-weight:900}
+.up p{margin:0}
+.up a:hover,.jump a:hover,.pick a:focus-visible{color:var(--accent)}
 footer{margin-top:72px;color:var(--muted);font-size:14px}
 </style>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -64,7 +65,7 @@ footer{margin-top:72px;color:var(--muted);font-size:14px}
 <p class="series">DEVLOG</p>
 <h1>開發日誌</h1>
 <p class="lede">做遊戲時的筆記和手繪草稿，還有每個作品改了什麼。</p>
-<nav class="jump"><a href="#notes">筆記</a><a href="#updates">更新</a></nav>
+<nav class="jump"><a href="#notes">筆記</a><a href="#updates">開發資訊</a></nav>
 
 <div id="notes">
 <article id="relay-ai-guess">
@@ -85,53 +86,53 @@ footer{margin-top:72px;color:var(--muted);font-size:14px}
 </div>
 
 <section id="updates">
-<h2 class="part">更新</h2>
+<h2 class="part">開發資訊</h2>
 <!-- updates -->
 <p class="pick" hidden><a href="#updates" aria-current="true">全部</a> <a href="#updates-typing-page">對方正在輸入</a> <a href="#updates-relay-ai-guess">8棒接力</a> <a href="#updates-ring-page">敲</a> <a href="#updates-firework-page">畫煙火：綻放城市</a> <a href="#updates-crossroad">十字路口</a> <a href="#updates-tool-twins">工具雙胞胎</a> <a href="#updates-wish-lamp">許願神燈</a> <a href="#updates-clapping-cat">拍手貓</a> <a href="#updates-midterm-sim">期中考模擬</a> <a href="#updates-dodge-dog">閃身犬</a></p>
 <section class="day"><h3 class="date"><time datetime="2026-12-25">2026-12-25</time></h3>
-<p class="up" data-w="typing-page"><a href="/chats/">對方正在輸入</a> 放上首頁了。聊天室裡看得到他的臉，也看得出哪一句他沒有傳出去。</p>
-<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/">8棒接力</a> 畫到一半的畫布和草稿不會再被清掉，交稿時也不再卡住。開兩個分頁畫同一棒，被另一頁換掉的畫可以按復原找回來。</p>
-<p class="up" data-w="ring-page"><a href="/ring/">敲</a> 圖案畫超過 12 筆，後面的不會再消失。在 Threads 這類 App 裡往下拖，頁面也不會被關掉。</p>
-<p class="up" data-w="firework-page"><a href="/firework/">畫煙火：綻放城市</a> 筆畫的尾端不會再被切掉。連結後面黏到標點，朋友還是看得到完整的煙火。在 Threads 這類 App 裡往下拖，頁面也不會被關掉。</p></section>
+<div class="up" data-w="typing-page"><h4><a href="/chats/">對方正在輸入 V1 公開</a></h4><p>放上首頁了。聊天室裡看得到他的臉，也看得出哪一句他沒有傳出去。</p></div>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/">8棒接力 V5 更新</a></h4><p>畫到一半的畫布和草稿不會再被清掉，交稿時也不再卡住。開兩個分頁畫同一棒，被另一頁換掉的畫可以按復原找回來。</p></div>
+<div class="up" data-w="ring-page"><h4><a href="/ring/">敲 V8 更新</a></h4><p>圖案畫超過 12 筆，後面的不會再消失。在 Threads 這類 App 裡往下拖，頁面也不會被關掉。</p></div>
+<div class="up" data-w="firework-page"><h4><a href="/firework/">畫煙火：綻放城市 V3 更新</a></h4><p>筆畫的尾端不會再被切掉。連結後面黏到標點，朋友還是看得到完整的煙火。在 Threads 這類 App 裡往下拖，頁面也不會被關掉。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-12-24">2026-12-24</time></h3>
-<p class="up" data-w="ring-page"><a href="/ring/">敲</a> 彎成戒指後按「做成真的」，可以看五種做法做出來的樣子，也能免費下載 3D 列印檔。</p>
-<p class="up" data-w="firework-page"><a href="/firework/">畫煙火：綻放城市</a> 改名叫「畫煙火：綻放城市」，原本是「畫什麼，炸什麼」。</p></section>
+<div class="up" data-w="ring-page"><h4><a href="/ring/">敲 V7 更新</a></h4><p>彎成戒指後按「做成真的」，可以看五種做法做出來的樣子，也能免費下載 3D 列印檔。</p></div>
+<div class="up" data-w="firework-page"><h4><a href="/firework/">畫煙火：綻放城市 V2 更新</a></h4><p>改名叫「畫煙火：綻放城市」，原本是「畫什麼，炸什麼」。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-12-23">2026-12-23</time></h3>
-<p class="up" data-w="ring-page"><a href="/ring/">敲</a> 放上首頁了，有七種語言。牆上的光會跟著你敲出來的痕跡變。</p>
-<p class="up" data-w="firework-page"><a href="/firework/">畫煙火：綻放城市</a> 放上首頁了，有七種語言。</p>
-<p class="up" data-w="crossroad"><a href="/crossroad/">十字路口</a> 11/16 之後在官網上傳的成績，跟其他成績排進同一張榜了。撞人賽的開始畫面，手機直著拿時選單和按鈕不再疊在一起。</p></section>
+<div class="up" data-w="ring-page"><h4><a href="/ring/">敲 V6 更新</a></h4><p>放上首頁了，有七種語言。牆上的光會跟著你敲出來的痕跡變。</p></div>
+<div class="up" data-w="firework-page"><h4><a href="/firework/">畫煙火：綻放城市 V1 公開</a></h4><p>放上首頁了，有七種語言。</p></div>
+<div class="up" data-w="crossroad"><h4><a href="/crossroad/">十字路口 V3 更新</a></h4><p>11/16 之後在官網上傳的成績，跟其他成績排進同一張榜了。撞人賽的開始畫面，手機直著拿時選單和按鈕不再疊在一起。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-12-22">2026-12-22</time></h3>
-<p class="up" data-w="tool-twins"><a href="/tool-twins/">工具雙胞胎</a> 更正兩處說明：有些命令列工具也會互相比對 skills；頁面會用 GoatCounter 計算造訪次數。原本都寫錯了。</p></section>
+<div class="up" data-w="tool-twins"><h4><a href="/tool-twins/">工具雙胞胎 V3 更新</a></h4><p>更正兩處說明：有些命令列工具也會互相比對 skills；頁面會用 GoatCounter 計算造訪次數。原本都寫錯了。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-11-14">2026-11-14</time></h3>
-<p class="up" data-w="wish-lamp"><a href="/wish-lamp/">許願神燈</a> 加了英文版。</p></section>
+<div class="up" data-w="wish-lamp"><h4><a href="/wish-lamp/">許願神燈 V3 更新</a></h4><p>加了英文版。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-11-07">2026-11-07</time></h3>
-<p class="up" data-w="wish-lamp"><a href="/wish-lamp/">許願神燈</a> 24 個願望全部重新對過，字幕說了什麼，畫面和聲音就跟著發生什麼。</p></section>
+<div class="up" data-w="wish-lamp"><h4><a href="/wish-lamp/">許願神燈 V2 更新</a></h4><p>24 個願望全部重新對過，字幕說了什麼，畫面和聲音就跟著發生什麼。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-11-06">2026-11-06</time></h3>
-<p class="up" data-w="wish-lamp"><a href="/wish-lamp/">許願神燈</a> 第一次公開。</p></section>
+<div class="up" data-w="wish-lamp"><h4><a href="/wish-lamp/">許願神燈 V1 公開</a></h4><p>三個願望，字面意思也算。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-11-05">2026-11-05</time></h3>
-<p class="up" data-w="clapping-cat"><a href="/clapping-cat/">拍手貓</a> 介面可以切換中文和英文。</p></section>
+<div class="up" data-w="clapping-cat"><h4><a href="/clapping-cat/">拍手貓 V2 更新</a></h4><p>介面可以切換中文和英文。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-31">2026-10-31</time></h3>
-<p class="up" data-w="midterm-sim"><a href="/midterm-sim/">期中考模擬</a> 第一次公開。考試中可以跟老師跳舞、叫鴿子後空翻、拿手機丟同學。</p></section>
+<div class="up" data-w="midterm-sim"><h4><a href="/midterm-sim/">期中考模擬 V1 公開</a></h4><p>考試中可以跟老師跳舞、叫鴿子後空翻、拿手機丟同學。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-29">2026-10-29</time></h3>
-<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/">8棒接力</a> 可以自己選要畫哪一卷。投票改成兩棒畫完才開放，原本一棒就能投。</p>
-<p class="up" data-w="dodge-dog"><a href="/dodge-dog/">閃身犬</a> 修好升級時偶爾卡住的問題。角色圖改成事先做好，玩的時候不用每次重畫。</p></section>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/">8棒接力 V4 更新</a></h4><p>可以自己選要畫哪一卷。投票改成兩棒畫完才開放，原本一棒就能投。</p></div>
+<div class="up" data-w="dodge-dog"><h4><a href="/dodge-dog/">閃身犬 V2 更新</a></h4><p>修好升級時偶爾卡住的問題。角色圖改成事先做好，玩的時候不用每次重畫。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-28">2026-10-28</time></h3>
-<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/">8棒接力</a> 遊戲的開頭頁照手繪草稿重做，語言加到七種。</p></section>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/">8棒接力 V3 更新</a></h4><p>遊戲的開頭頁照手繪草稿重做，語言加到七種。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-27">2026-10-27</time></h3>
-<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/">8棒接力</a> 停筆多久會讓給別人，從 30 分鐘改成 24 小時。一卷畫滿可以再開下一卷。</p></section>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/">8棒接力 V2 更新</a></h4><p>停筆多久會讓給別人，從 30 分鐘改成 24 小時。一卷畫滿可以再開下一卷。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-26">2026-10-26</time></h3>
-<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/">8棒接力</a> 第一次公開。</p>
-<p class="up" data-w="crossroad"><a href="/crossroad/">十字路口</a> 加了線上排行榜和英文版。撞人賽多人玩的時候可以取名字。</p></section>
+<div class="up" data-w="relay-ai-guess"><h4><a href="/relay-ai-guess/">8棒接力 V1 公開</a></h4><p>猜哪一棒是AI畫的。</p></div>
+<div class="up" data-w="crossroad"><h4><a href="/crossroad/">十字路口 V2 更新</a></h4><p>加了線上排行榜和英文版。撞人賽多人玩的時候可以取名字。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-24">2026-10-24</time></h3>
-<p class="up" data-w="crossroad"><a href="/crossroad/">十字路口</a> 第一次公開。</p></section>
+<div class="up" data-w="crossroad"><h4><a href="/crossroad/">十字路口 V1 公開</a></h4><p>去撞人來被撞。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-23">2026-10-23</time></h3>
-<p class="up" data-w="dodge-dog"><a href="/dodge-dog/">閃身犬</a> 第一次公開。</p></section>
+<div class="up" data-w="dodge-dog"><h4><a href="/dodge-dog/">閃身犬 V1 公開</a></h4><p>倖存割草。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-22">2026-10-22</time></h3>
-<p class="up" data-w="clapping-cat"><a href="/clapping-cat/">拍手貓</a> 第一次公開。</p></section>
+<div class="up" data-w="clapping-cat"><h4><a href="/clapping-cat/">拍手貓 V1 公開</a></h4><p>聽到你指令就clappingcat。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-21">2026-10-21</time></h3>
-<p class="up" data-w="tool-twins"><a href="/tool-twins/">工具雙胞胎</a> 工具取名叫 constructor 這類字時，分析不會再停住。</p></section>
+<div class="up" data-w="tool-twins"><h4><a href="/tool-twins/">工具雙胞胎 V2 更新</a></h4><p>工具取名叫 constructor 這類字時，分析不會再停住。</p></div></section>
 <section class="day"><h3 class="date"><time datetime="2026-10-20">2026-10-20</time></h3>
-<p class="up" data-w="tool-twins"><a href="/tool-twins/">工具雙胞胎</a> 第一次公開。</p></section>
+<div class="up" data-w="tool-twins"><h4><a href="/tool-twins/">工具雙胞胎 V1 公開</a></h4><p>查看你的 skills 會不會互相搶觸發。</p></div></section>
 <!-- /updates -->
 </section>
 
