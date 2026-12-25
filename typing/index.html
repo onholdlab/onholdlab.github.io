@@ -331,10 +331,12 @@ function light(dt,t,src){const q=LT,{bx,by,M,G}=q,[pv,pd,pp,pg_,pe]=PV,asp=W/H;d
  for(let y=0;y<by;y++)for(let x=0;x<bx;x++){const a=y*bx+x;for(const[dx,dy]of[[1,0],[0,1],[1,1],[-1,1]]){const X=x+dx,Y=y+dy;if(X<0||X>=bx||Y>=by)continue;const b=Y*bx+X,sa=M[a]-T[a],sb=M[b]-T[b];if(sa*sb<0){const v=Math.min(Math.abs(sa),Math.abs(sb))*(sa>0?1:-1);M[a]-=v;M[b]+=v}}}
  let sum=0,lit_=0;for(let a=0;a<bx*by;a++){const s=M[a]-T[a];let g=0,d=0;if(s>0){if(s>.35)g=clamp(s/Math.max(M[a],.6),0,1);M[a]=T[a]}else if(-s>.05*T[a]+.3){d=clamp(-s/14,0,1);M[a]+=-s*(1-Math.exp(-dt*(RM?9:2.5)))}else M[a]=T[a];G[a]=mix(G[a],d,.35);lit_+=T[a];q.q[a*4]=T[a]>.05?clamp(M[a]/T[a],0,1)*255:255;q.q[a*4+1]=g*255;q.q[a*4+2]=G[a]*255}
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,q.qt);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,bx,by,gl.RGBA,gl.UNSIGNED_BYTE,q.q);
+ // 每格都推，所以按時間算（以一秒 30 格為準），120Hz 的手機才不會亮四倍
+ const kt=dt/.0333,steady=(x,y,vx,vy,o,sp,l,w,r,rl)=>push(x,y,vx*kt,vy*kt,o*kt,sp*kt,l*kt,w,r,rl);
  // 兩股一直都在的光：他的暖，從左上；你的白，從右下。慢慢走，讓畫面不會空掉
  const full=clamp(lit_/(cols*rows*.10),0,1),am=(1-.75*full)*(blk?0:1);
- push(.10+.12*Math.sin(t*.17),.74+.13*Math.sin(t*.23+1),.030+.012*Math.sin(t*.9),-.030+.016*Math.sin(t*.7),0,.010*Math.sin(t*.4),.055*am*(iA>.3||dE?1.5:1),.95,.10,.045);push(.92+.08*Math.sin(t*.19+2),.20+.14*Math.sin(t*.21),-.032+.012*Math.sin(t*.8),.026+.014*Math.sin(t*.6),0,.010*Math.cos(t*.37),.055*am*(me?1.6:1),0,.10,.045);
- const f=focus();if(f)push(f[0],f[1]-.02,0,-.004,-.006,.010*(me?-1:1),0,0,.13);
+ steady(.10+.12*Math.sin(t*.17),.74+.13*Math.sin(t*.23+1),.030+.012*Math.sin(t*.9),-.030+.016*Math.sin(t*.7),0,.010*Math.sin(t*.4),.055*am*(iA>.3||dE?1.5:1),.95,.10,.045);steady(.92+.08*Math.sin(t*.19+2),.20+.14*Math.sin(t*.21),-.032+.012*Math.sin(t*.8),.026+.014*Math.sin(t*.6),0,.010*Math.cos(t*.37),.055*am*(me?1.6:1),0,.10,.045);
+ const f=focus();if(f)steady(f[0],f[1]-.02,0,-.004,-.006,.010*(me?-1:1),0,0,.13);
  const N=q.Q.splice(0,6),A=new Float32Array(24),B=new Float32Array(24),C=new Float32Array(24);N.forEach((n,i)=>{A.set(n.slice(0,4),i*4);B.set(n.slice(4,8),i*4);C.set([n[8],n[9]],i*4)});for(let i=N.length;i<6;i++)A.set([-9,-9,.01,.01],i*4);
  const V=q.V,E=q.E,sw=a=>a.reverse();
  pass_(pv,V[1],u=>{gl.uniform2f(u.R,V[0].w,V[0].h);gl.uniform1f(u.dt,dt);gl.uniform1f(u.asp,asp);gl.uniform1f(u.T,ct);gl.uniform1f(u.rain,Math.min(1,U.rain));gl.uniform4fv(u['a[0]'],A);gl.uniform4fv(u['b[0]'],B)},{V:V[0].t,Q:q.qt});sw(V);
