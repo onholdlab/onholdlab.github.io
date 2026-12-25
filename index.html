@@ -119,13 +119,16 @@ button{font:inherit;color:inherit}
 .ad.pic .cta{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#ffe45c}
 .ad.pic .cta::before{content:"";border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#12302a;margin-left:5px}
 .ad.pic .cta:hover,.ad.pic .cta:focus-visible{background:#fff}
-.ad.chat{width:236px;height:216px;grid-template-rows:auto 1fr auto;background:#0b0b0c}
-.ad.chat .cta{min-height:44px;font-size:15px}
-.ad .head{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 9px;background:#eceff0;color:#1a1a1a;cursor:default}
-.ad .head::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;background:#0b0b0c}
+.ad.chat{width:236px;height:248px;grid-template-rows:1fr auto;background:#000;color:#f2f2f2}
+.ad.chat .head{position:absolute;z-index:1;left:0;right:0;top:0;min-height:0;padding:9px 12px 0;background:none;color:#f2f2f2;pointer-events:none;text-shadow:0 0 6px #000,0 0 12px #000}
+.ad.chat .head .who i{color:#a9b1b5}
+.ad.chat .face{position:relative;padding:52px 13px 7px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font:500 16px/1.4 var(--f-body);text-shadow:0 0 5px #000,0 0 10px #000,0 0 14px #000}
+.ad.chat .face video{position:absolute;inset:0}
+.ad.chat .face>span{display:block;position:relative}.ad.chat .me{align-self:flex-end;color:#fff}.ad.chat .him{min-height:22px;color:#ffc061}.ad.chat .st{min-height:17px;color:#a9b1b5;font-size:12px}
+.ad.chat .cta{min-height:44px;font-size:15px;background:#000;color:#ffc061;border-top:1px solid #33291a}
+.ad.chat .cta:hover,.ad.chat .cta:focus-visible{background:#ffc061;color:#000}
+.ad .head{display:flex;align-items:center;gap:8px}
 .ad .head .who{flex:1}.ad .soon{flex:none;padding:6px 7px;background:#ffe45c;color:#1a1a1a;font:700 12px/1.1 var(--f-body)}
-.ad.chat .face{padding:10px 14px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;color:#f2f2f2;font:500 16px/1.4 var(--f-body)}
-.ad.chat .face>span{display:block}.ad.chat .me{align-self:flex-end;color:#9ad1ff}.ad.chat .him{min-height:22px}.ad.chat .st{min-height:17px;color:#8d9592;font-size:12px}
 .ad.window,.ad.dialog{grid-template-rows:22px 1fr auto;min-height:118px}
 .ad .face small{display:block;padding:0 12px 10px;font:500 12px/1.45 var(--f-body);overflow-wrap:anywhere}
 .ad.window .cta{min-height:40px;padding:0 12px}
@@ -238,9 +241,9 @@ button{font:inherit;color:inherit}
   .stage{height:330px}
   .low{grid-template-columns:1fr;grid-template-areas:"news" "ask" "show";gap:26px}
   .ad,.ad.app,.ad.video,.ad.poster,.ad.pic,.ad.chat{width:calc(50% - 16px)}
-  .ad.app{height:178px}.ad.chat{height:204px}.ad.video,.ad.pic{height:166px}.ad.poster{height:188px}
-  .ad .head::before{display:none}.ad .head{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:6px 8px}.ad .head .who{flex:none;align-self:flex-start}.ad .soon{padding:4px 6px}
-  .ad.chat .face{font-size:14px;padding:8px 10px;gap:5px}
+  .ad.app{height:178px}.ad.chat{height:214px}.ad.video,.ad.pic{height:166px}.ad.poster{height:188px}
+  .ad.chat .head{padding:7px 10px 0}.ad .head .who{flex:none;align-self:flex-start}.ad .soon{padding:4px 6px}
+  .ad.chat .face{font-size:14px;padding:44px 10px 5px;gap:3px}
   .ad .foot{min-height:44px;padding-left:8px;gap:4px}.ad .who{font-size:12.5px}.ad .who i{font-size:10.5px}.ad .foot .cta{padding:0 9px;font-size:13px}
   .ad.poster b{font-size:18px;left:10px;right:8px;top:10px}.ad.video .cta{left:8px;right:8px;bottom:11px;font-size:14px}
   .ad.window,.ad.dialog{min-height:92px;grid-template-rows:18px 1fr auto}
@@ -602,7 +605,7 @@ const AD_POOL=[
  {k:'video',id:'ring',mov:'ring',url:'https://onholdlab.com/ring/'},
  {k:'window',id:'slot',url:'#q'},
  {k:'app',id:'firework',mov:'firework',url:'https://onholdlab.com/firework/'},
- {k:'chat',id:'typing',url:'https://onholdlab.com/chats/'},
+ {k:'chat',id:'typing',mov:'typing',url:'https://onholdlab.com/chats/'},
  {k:'poster',id:'lamp',img:'wish-lamp',url:'https://onholdlab.com/wish-lamp/'},
  {k:'dialog',id:'bro',url:'#works'},
  {k:'pic',id:'firework',img:'firework-pair',url:'https://onholdlab.com/firework/'}];
@@ -625,7 +628,7 @@ const AD_FORM=(()=>{
  video:(P,A,[n],l)=>face(vid,l)+`<span class="tag">${esc(A.game)}</span>`+cta(P,A.go(n)),
  poster:(P,A,[n,s],l)=>face(img+`<b>${esc(s)}</b>`,l)+cta(P,A.go(n)),
  pic:(P,A,[n],l)=>face(img,l)+cta(P,'',A.go(n)),
- chat:(P,A,[n],l)=>`<span class="head">${who(n,A.story)}${P.url?'':`<span class="soon">${esc(A.soon)}</span>`}</span>`+face(`<span class="me">${esc(A.chat[0])}</span><span class="him"></span><span class="st">${esc(A.chat[3])}</span>`,l)+(P.url?cta(P,A.play+' →',A.go(n)):''),
+ chat:(P,A,[n],l)=>`<span class="head">${who(n,A.story)}${P.url?'':`<span class="soon">${esc(A.soon)}</span>`}</span>`+face((P.mov?vid:'')+`<span class="me">${esc(A.chat[0])}</span><span class="him"></span><span class="st">${esc(A.chat[3])}</span>`,l)+(P.url?cta(P,A.play+' →',A.go(n)):''),
  window:(P,A,[b,s,c],l)=>bar+face(`<b>${esc(b)}</b><small>${esc(s)}</small>`,l)+cta(P,c),
  dialog:(P,A,[b,y,no],l)=>bar+face(`<b>${esc(b)}</b>`,l)+`<span class="two">${cta(P,y)}<button type="button" class="no">${esc(no)}</button></span>`}})();
 /* 對話那張：打一句、刪掉、傳另一句，台詞取自作品本身 */
