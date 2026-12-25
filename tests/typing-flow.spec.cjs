@@ -24,7 +24,7 @@ for (const [name, want, talk, title, last] of [['接到「那天我話講太重�
       await expect(page.locator('#map .d')).toHaveCount(23); await expect(page.locator('#map .d.c')).toHaveText(['那天我話講太重', '不要搬']);
       await page.evaluate(() => { document.querySelector('#map [data-r="2"]').click(); __step(2500); });
       expect(await page.evaluate(() => [round, phase, said.join()])).toEqual([2, 'type', '']); await expect(page.locator('#fin')).not.toHaveClass(/on/);
-      await expect(page.locator('#log')).toContainText('去啊，又不關我的事');
+      await expect(page.locator('#old')).toContainText('去啊，又不關我的事');
     }
     expect(errors).toEqual([]);
   });
@@ -38,4 +38,12 @@ test('連貫：光一直在動、不會整個螢幕突然跳亮或全黑（「�
     return { still: S.filter(s => s[0] < .15).length / S.length, dark: S.filter(s => s[1] < 1.2).length / S.length, jump: S.filter(s => s[0] > 26).length };
   });
   expect(v.still).toBeLessThan(.05); expect(v.dark).toBeLessThan(.05); expect(v.jump).toBeLessThanOrEqual(2);
+});
+
+test('開場先看得到 9/14 那幾句；他開始打字，舊的往上捲走，今晚從最上面開始', async ({ page }) => {
+  await open(page, '?lang=zh', true);
+  await expect(page.locator('#old .py').first()).toBeInViewport();
+  await page.evaluate(() => { for (let i = 0; i < 40 && phase !== 'type'; i++) __step(500); });
+  await expect(page.locator('#old .py').first()).not.toBeInViewport();
+  await expect.poll(() => page.evaluate(() => document.querySelector('#log .m').getBoundingClientRect().top)).toBeLessThan(120);
 });
