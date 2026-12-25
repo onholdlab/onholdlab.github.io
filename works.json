@@ -2,6 +2,38 @@
  "updated": "2026-10-31T13:02:27.368Z",
  "works": [
   {
+   "title": "對方正在輸入",
+   "blurb": "他打了又刪掉的話，你看得到",
+   "title_en": "Still typing",
+   "blurb_en": "You can see what they type and delete",
+   "type": "遊戲",
+   "url": "https://onholdlab.com/chats/",
+   "repo": "typing-page",
+   "created": "2026-12-25T09:30:00Z",
+   "translations": {
+    "ja": {
+     "title": "入力中",
+     "blurb": "打っては消した言葉が、あなたには見える"
+    },
+    "ko": {
+     "title": "입력 중",
+     "blurb": "썼다 지운 말이 당신에게는 보여요"
+    },
+    "es": {
+     "title": "Escribiendo",
+     "blurb": "Tú ves lo que escribe y borra"
+    },
+    "de": {
+     "title": "Schreibt noch",
+     "blurb": "Du siehst, was er tippt und wieder löscht"
+    },
+    "fr": {
+     "title": "En train d'écrire",
+     "blurb": "Tu vois ce qu'il tape puis efface"
+    }
+   }
+  },
+  {
    "title": "畫煙火：綻放城市",
    "blurb": "用仙女棒畫，在天上炸開，傳給朋友接著畫",
    "title_en": "Draw it, blow it up",
