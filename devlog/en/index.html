@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Devlog｜onholdlab</title>
-<meta name="description" content="Notes and hand-drawn sketches from making games.">
+<meta name="description" content="Notes, hand-drawn sketches and updates from making games.">
 <link rel="canonical" href="https://onholdlab.com/devlog/en/">
 <link rel="alternate" hreflang="zh-Hant" href="https://onholdlab.com/devlog/">
 <link rel="alternate" hreflang="en" href="https://onholdlab.com/devlog/en/">
@@ -42,6 +42,18 @@ h2{font-size:24px;line-height:1.35;margin:2px 0 14px}
 .note.text p{margin:0}
 figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin:-4px 0 10px}
 .play{display:inline-block;margin-top:6px;font-weight:700;color:var(--accent);min-height:44px;line-height:44px}
+.jump{display:flex;gap:20px;margin:14px 0 0;font-weight:700}
+.jump a,.pick a{min-height:44px;display:inline-flex;align-items:center}
+.jump a,.pick [aria-current],.up a{color:var(--accent)}
+.part{margin:88px 0 0;font-size:26px;font-weight:900}
+.pick{display:flex;flex-wrap:wrap;gap:0 18px;margin:6px 0 0;font-size:15px;color:var(--muted)}
+.pick[hidden],.day[hidden],.up[hidden]{display:none}
+.pick a:hover{color:var(--accent)}
+.day{margin:28px 0 0}
+.day .date{margin:0 0 4px;color:var(--muted)}
+.up{margin:0 0 12px}
+.up a{font-weight:700;margin-right:6px}
+.up a:hover,.up a:focus-visible,.pick [aria-current]:focus-visible,.jump a:focus-visible{color:var(--ink)}
 footer{margin-top:72px;color:var(--muted);font-size:14px}
 </style>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -52,8 +64,10 @@ footer{margin-top:72px;color:var(--muted);font-size:14px}
 
 <p class="series">DEVLOG</p>
 <h1>Devlog</h1>
-<p class="lede">Notes and hand-drawn sketches from making games.</p>
+<p class="lede">Notes and hand-drawn sketches from making games, and what changed in each one.</p>
+<nav class="jump"><a href="#notes">Notes</a><a href="#updates">Updates</a></nav>
 
+<div id="notes">
 <article id="relay-ai-guess">
 <p class="date">2026-10-28</p>
 <h2>8-Leg Relay｜No time limit, so how come there’s still 24 hours?</h2>
@@ -69,8 +83,71 @@ footer{margin-top:72px;color:var(--muted);font-size:14px}
 <aside id="standard">
 <div class="note text" data-note="standard"><p>Making this little game was one way to hold on to something I liked at the time.</p></div>
 </aside>
+</div>
+
+<section id="updates">
+<h2 class="part">Updates</h2>
+<!-- updates -->
+<p class="pick" hidden><a href="#updates" aria-current="true">All</a> <a href="#updates-typing-page">Still typing</a> <a href="#updates-relay-ai-guess">8-Leg Relay</a> <a href="#updates-ring-page">Make your mark</a> <a href="#updates-firework-page">Draw it, blow it up</a> <a href="#updates-crossroad">Crossroad</a> <a href="#updates-tool-twins">Tool Twins</a> <a href="#updates-wish-lamp">Wish Lamp</a> <a href="#updates-clapping-cat">Clapping Cat</a> <a href="#updates-midterm-sim">Midterm Sim</a> <a href="#updates-dodge-dog">Dodge Dog</a></p>
+<section class="day"><h3 class="date"><time datetime="2026-12-25">2026-12-25</time></h3>
+<p class="up" data-w="typing-page"><a href="/chats/?lang=en">Still typing</a> Now on the homepage. You can see their face in the chat, and which lines they never sent.</p>
+<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/?lang=en">8-Leg Relay</a> Half-finished canvases and drafts no longer get wiped, and handing in no longer gets stuck. If another tab replaces your drawing, Undo brings it back.</p>
+<p class="up" data-w="ring-page"><a href="/ring/?lang=en">Make your mark</a> Strokes after the 12th no longer disappear. Dragging down inside apps like Threads no longer closes the page.</p>
+<p class="up" data-w="firework-page"><a href="/firework/?lang=en">Draw it, blow it up</a> The ends of your strokes are no longer cut off. If punctuation sticks to the end of your link, friends still see the whole firework. Dragging down inside apps like Threads no longer closes the page.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-12-24">2026-12-24</time></h3>
+<p class="up" data-w="ring-page"><a href="/ring/?lang=en">Make your mark</a> Once it’s a ring, tap “Make it real” to see it made five different ways, and download a free 3D-print file.</p>
+<p class="up" data-w="firework-page"><a href="/firework/?lang=en">Draw it, blow it up</a> Renamed in Chinese. The English title is still “Draw it, blow it up”.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-12-23">2026-12-23</time></h3>
+<p class="up" data-w="ring-page"><a href="/ring/?lang=en">Make your mark</a> Now on the homepage, in seven languages. The light on the wall follows the marks you hammered.</p>
+<p class="up" data-w="firework-page"><a href="/firework/?lang=en">Draw it, blow it up</a> Now on the homepage, in seven languages.</p>
+<p class="up" data-w="crossroad"><a href="/crossroad/?lang=en">Crossroad</a> Scores submitted on this site since Nov 16 now share one leaderboard with the rest. On an upright phone, the menu and buttons on the Bump start screen no longer overlap.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-12-22">2026-12-22</time></h3>
+<p class="up" data-w="tool-twins"><a href="/tool-twins/?lang=en">Tool Twins</a> Corrected two statements: some command-line tools also compare skills with each other, and this page does use GoatCounter to count visits. We had both wrong.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-11-14">2026-11-14</time></h3>
+<p class="up" data-w="wish-lamp"><a href="/wish-lamp/?lang=en">Wish Lamp</a> Added English.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-11-07">2026-11-07</time></h3>
+<p class="up" data-w="wish-lamp"><a href="/wish-lamp/?lang=en">Wish Lamp</a> All 24 wishes rechecked so that what the caption says also happens on screen, with sound.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-11-06">2026-11-06</time></h3>
+<p class="up" data-w="wish-lamp"><a href="/wish-lamp/?lang=en">Wish Lamp</a> First release.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-11-05">2026-11-05</time></h3>
+<p class="up" data-w="clapping-cat"><a href="/clapping-cat/?lang=en">Clapping Cat</a> The interface now switches between Chinese and English.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-31">2026-10-31</time></h3>
+<p class="up" data-w="midterm-sim"><a href="/midterm-sim/">Midterm Sim</a> First release (Chinese only). Mid-exam, you can dance with the teacher, make a pigeon backflip, or throw your phone at a classmate.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-29">2026-10-29</time></h3>
+<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/?lang=en">8-Leg Relay</a> Pick which scroll you want to draw on. Voting now opens after two legs are finished instead of one.</p>
+<p class="up" data-w="dodge-dog"><a href="/dodge-dog/?lang=en">Dodge Dog</a> Fixed an occasional freeze on level-up. Character art is now prepared in advance instead of being redrawn as you play.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-28">2026-10-28</time></h3>
+<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/?lang=en">8-Leg Relay</a> The game’s start page was rebuilt from the hand-drawn sketch. Now in seven languages.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-27">2026-10-27</time></h3>
+<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/?lang=en">8-Leg Relay</a> Your turn now passes to someone else only after 24 hours without drawing (it was 30 minutes). When a scroll is full, you can start another.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-26">2026-10-26</time></h3>
+<p class="up" data-w="relay-ai-guess"><a href="/relay-ai-guess/?lang=en">8-Leg Relay</a> First release.</p>
+<p class="up" data-w="crossroad"><a href="/crossroad/?lang=en">Crossroad</a> Added an online leaderboard and English. In Bump multiplayer, players can enter names.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-24">2026-10-24</time></h3>
+<p class="up" data-w="crossroad"><a href="/crossroad/?lang=en">Crossroad</a> First release.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-23">2026-10-23</time></h3>
+<p class="up" data-w="dodge-dog"><a href="/dodge-dog/?lang=en">Dodge Dog</a> First release.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-22">2026-10-22</time></h3>
+<p class="up" data-w="clapping-cat"><a href="/clapping-cat/?lang=en">Clapping Cat</a> First release.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-21">2026-10-21</time></h3>
+<p class="up" data-w="tool-twins"><a href="/tool-twins/?lang=en">Tool Twins</a> Tools with names like “constructor” no longer stop the analysis.</p></section>
+<section class="day"><h3 class="date"><time datetime="2026-10-20">2026-10-20</time></h3>
+<p class="up" data-w="tool-twins"><a href="/tool-twins/?lang=en">Tool Twins</a> First release.</p></section>
+<!-- /updates -->
+</section>
 
 <footer>© 2026 onholdlab</footer>
 </main>
+<script>
+// 按作品看更新：網址 #updates-<作品> 帶得走；換語言時留在同一個作品
+(()=>{const pick=document.querySelector('.pick'),lang=document.querySelector('a.lang'),base=lang.getAttribute('href');pick.hidden=false;
+const apply=()=>{const h=location.hash,w=h.startsWith('#updates-')?h.slice(9):'',ok=w&&document.querySelector('.up[data-w="'+CSS.escape(w)+'"]');
+document.querySelectorAll('.up').forEach(e=>e.hidden=!!ok&&e.dataset.w!==w);
+document.querySelectorAll('.day').forEach(d=>d.hidden=!d.querySelector('.up:not([hidden])'));
+const on=ok?h:'#updates';pick.querySelectorAll('a').forEach(a=>a.getAttribute('href')===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+lang.href=base+(h.startsWith('#updates')?h:'');
+if(h.startsWith('#updates'))document.getElementById('updates').scrollIntoView()};
+addEventListener('hashchange',apply);apply();addEventListener('load',apply)})();
+</script>
 </body>
 </html>

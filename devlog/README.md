@@ -12,3 +12,6 @@
 - Steam 專案的核心玩法不能出現在筆記裡（規則見 onholdlab/rules 的 `marketing/devlog-post-rules.md`，要一起檢查已發過的內容）。
 - 照 repo 根目錄 `AGENTS.md` 的設計規則：沒有任何框、沒有任何底線；鍵盤焦點用變色表示。
 - 文字盡量少。
+
+## 更新區
+正本是 `updates.json`，跑 `node scripts/updates.mjs` 產生，規則見 `AGENTS.md`〈更新公告〉。
