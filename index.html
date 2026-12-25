@@ -119,14 +119,18 @@ button{font:inherit;color:inherit}
 .ad.pic .cta{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#ffe45c}
 .ad.pic .cta::before{content:"";border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#12302a;margin-left:5px}
 .ad.pic .cta:hover,.ad.pic .cta:focus-visible{background:#fff}
-.ad.chat{width:236px;height:248px;grid-template-rows:1fr auto;background:#000;color:#f2f2f2}
-.ad.chat .head{position:absolute;z-index:1;left:0;right:0;top:0;min-height:0;padding:9px 12px 0;background:none;color:#f2f2f2;pointer-events:none;text-shadow:0 0 6px #000,0 0 12px #000}
-.ad.chat .head .who i{color:#a9b1b5}
-.ad.chat .face{position:relative;padding:52px 13px 7px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font:500 16px/1.4 var(--f-body);text-shadow:0 0 5px #000,0 0 10px #000,0 0 14px #000}
-.ad.chat .face video{position:absolute;inset:0}
-.ad.chat .face>span{display:block;position:relative}.ad.chat .me{align-self:flex-end;color:#fff}.ad.chat .him{min-height:22px;color:#ffc061}.ad.chat .st{min-height:17px;color:#a9b1b5;font-size:12px}
-.ad.chat .cta{min-height:44px;font-size:15px;background:#000;color:#ffc061;border-top:1px solid #33291a}
-.ad.chat .cta:hover,.ad.chat .cta:focus-visible{background:#ffc061;color:#000}
+.ad.chat{width:304px;height:262px;grid-template-rows:1fr auto;background:none;border:0;box-shadow:none;overflow:visible}
+.ad.chat .face{display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:0 0 8px;color:#000;overflow:visible}
+.ad.chat .face>span{display:block}.ad.chat .me{align-self:flex-end;padding:4px 10px;background:#12302a;color:#fff;font:600 15px/1.35 var(--f-body)}
+.ad.chat .say{min-height:50px;font:900 35px/1.42 var(--f-disp);overflow-wrap:anywhere}
+.ad.chat .him{padding:3px 0 5px 8px;background:#ffd400;-webkit-box-decoration-break:clone;box-decoration-break:clone}.ad.chat .him:empty{padding-left:0}
+.ad.chat .say i{display:inline-block;width:23px;height:46px;margin-left:0;background:#000;vertical-align:-11px;animation:caret 1s steps(1) infinite}
+.ad.chat .st{color:#12302a;font:600 12px/1.3 var(--f-body)}
+.ad.chat.sent .him{padding-right:9px}
+.ad.chat .cta{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:0 12px;background:#000;color:#fff;font-size:15px;text-align:left}.ad.chat .cta b{padding:0;font:700 15px/1.2 var(--f-body)}.ad.chat .cta span{flex:none;color:#ffd400}
+.ad.chat .cta:hover,.ad.chat .cta:focus-visible{background:#ffd400;color:#000}.ad.chat .cta:hover span,.ad.chat .cta:focus-visible span{color:#000}
+@media(min-width:761px){.ad.chat.lat .say{font-size:29px;min-height:42px}.ad.chat.lat .say i{width:19px;height:39px;vertical-align:-9px}}
+@keyframes caret{50%{opacity:0}}
 .ad .head{display:flex;align-items:center;gap:8px}
 .ad .head .who{flex:1}.ad .soon{flex:none;padding:6px 7px;background:#ffe45c;color:#1a1a1a;font:700 12px/1.1 var(--f-body)}
 .ad.window,.ad.dialog{grid-template-rows:22px 1fr auto;min-height:118px}
@@ -227,7 +231,7 @@ button{font:inherit;color:inherit}
 [data-d="a"] .shutter{display:none}
 [data-d="a"] .win.blink .num{animation:blink .18s steps(2) 4}
 @keyframes blink{50%{opacity:.15}}
-[data-d="a"] .ad{box-shadow:5px 5px 0 #12302a}
+[data-d="a"] .ad:not(.chat){box-shadow:5px 5px 0 #12302a}
 [data-d="a"] .ad.dialog{--ad-bg:#ff7a59}
 [data-d="a"] .ad.window{--ad-bg:#ffffff;--ad-bar:#1f6fd6}
 
@@ -242,8 +246,8 @@ button{font:inherit;color:inherit}
   .low{grid-template-columns:1fr;grid-template-areas:"news" "ask" "show";gap:26px}
   .ad,.ad.app,.ad.video,.ad.poster,.ad.pic,.ad.chat{width:calc(50% - 16px)}
   .ad.app{height:178px}.ad.chat{height:214px}.ad.video,.ad.pic{height:166px}.ad.poster{height:188px}
-  .ad.chat .head{padding:7px 10px 0}.ad .head .who{flex:none;align-self:flex-start}.ad .soon{padding:4px 6px}
-  .ad.chat .face{font-size:14px;padding:44px 10px 5px;gap:3px}
+  .ad .head .who{flex:none;align-self:flex-start}.ad .soon{padding:4px 6px}
+  .ad.chat .say{font-size:23px;min-height:34px}.ad.chat.lat .say{font-size:18px;line-height:1.38;min-height:27px}.ad.chat.lat .say i{height:24px;width:12px;vertical-align:-5px}.ad.chat .say i{width:15px;height:30px;vertical-align:-7px}.ad.chat .me{font-size:13px}.ad.chat .cta{padding:0 9px}.ad.chat .cta b,.ad.chat .cta{font-size:13px}
   .ad .foot{min-height:44px;padding-left:8px;gap:4px}.ad .who{font-size:12.5px}.ad .who i{font-size:10.5px}.ad .foot .cta{padding:0 9px;font-size:13px}
   .ad.poster b{font-size:18px;left:10px;right:8px;top:10px}.ad.video .cta{left:8px;right:8px;bottom:11px;font-size:14px}
   .ad.window,.ad.dialog{min-height:92px;grid-template-rows:18px 1fr auto}
@@ -605,18 +609,18 @@ const AD_POOL=[
  {k:'video',id:'ring',mov:'ring',url:'https://onholdlab.com/ring/'},
  {k:'window',id:'slot',url:'#q'},
  {k:'app',id:'firework',mov:'firework',url:'https://onholdlab.com/firework/'},
- {k:'chat',id:'typing',mov:'typing',url:'https://onholdlab.com/chats/'},
+ {k:'chat',id:'typing',url:'https://onholdlab.com/chats/'},
  {k:'poster',id:'lamp',img:'wish-lamp',url:'https://onholdlab.com/wish-lamp/'},
  {k:'dialog',id:'bro',url:'#works'},
  {k:'pic',id:'firework',img:'firework-pair',url:'https://onholdlab.com/firework/'}];
 const AD_TX={
- zh:{game:'網頁小遊戲',story:'文字遊戲',play:'玩',go:n=>`去玩「${n}」→`,soon:'即將推出',ring:['敲','畫一顆星星，敲進銀條，彎成戒指'],firework:['畫煙火：綻放城市','用手指畫一條魚，天上就炸出那條魚'],lamp:['許願神燈','三個願望，字面意思也算'],typing:['對方正在輸入','他打了又刪掉的話，你看得到'],slot:['這裡是廣告區','一張待 9 秒左右，沒人點，貓也會來打掉。同一張大約每 20 到 30 秒出現一次','問問怎麼放 ↓'],bro:['Bro 你認真的嗎居然還沒玩我的遊戲','現在玩','等等'],chat:['你最近好嗎','我也有東西沒還你','還好，老樣子','他正在輸入','他還在線上']},
- en:{game:'Web game',story:'Text game',play:'Play',go:n=>`Play "${n}" →`,soon:'Coming soon',ring:['Make your mark','Draw a star, hammer it into silver, bend it into a ring'],firework:['Draw it, blow it up','Draw a fish with your finger and that fish explodes in the sky'],lamp:['Wish Lamp','Three wishes, taken literally'],typing:['Still typing','You can see what they type and delete'],slot:['This is the ad space','Each ad stays about 9 seconds. If nobody taps it, the cat hits it anyway. The same one comes back every 20 to 30 seconds','Put yours here ↓'],bro:['Bro. You still haven\'t played my games?','Play now','Later'],chat:['how have you been','i have something of yours too','fine. same as always','typing','online']},
- ja:{game:'ブラウザゲーム',story:'テキストゲーム',play:'遊ぶ',go:n=>`「${n}」で遊ぶ →`,soon:'近日公開',ring:['しるしを描く','星を描いて、銀に打ち込んで、曲げて指輪にする'],firework:['描いたら花火','指で魚を描くと、空でその魚が開く'],lamp:['Wish Lamp','願いは三つ、文字どおりに'],typing:['入力中','打っては消した言葉が、あなたには見える'],slot:['ここは広告スペース','1枚は9秒ほど。誰も押さなくても猫がたたき落とします。同じ広告は20〜30秒ごとに出ます','載せ方を聞く ↓'],bro:['ねえ、まだ僕のゲーム遊んでないの？','今すぐ遊ぶ','あとで'],chat:['最近どう？','僕も返してないものがある','まあ、いつも通り','入力中','オンライン']},
- ko:{game:'웹 게임',story:'텍스트 게임',play:'하기',go:n=>`\'${n}\' 하러 가기 →`,soon:'곧 공개',ring:['나만의 표시','별을 그려 은에 새기고, 구부려 반지로 만들어요'],firework:['그리면 터져요','손가락으로 물고기를 그리면 하늘에서 그 물고기가 터져요'],lamp:['Wish Lamp','소원 세 개, 말 그대로'],typing:['입력 중','썼다 지운 말이 당신에게는 보여요'],slot:['여기는 광고 자리','한 장은 9초쯤 머물러요. 아무도 누르지 않아도 고양이가 쳐 내요. 같은 광고는 20~30초마다 나와요','싣는 법 묻기 ↓'],bro:['형, 아직도 내 게임 안 해 봤어?','지금 하기','나중에'],chat:['요즘 어때','나도 너한테 못 돌려준 게 있어','그냥, 똑같지 뭐','입력 중','온라인']},
- es:{game:'Juego web',story:'Juego de texto',play:'Jugar',go:n=>`Jugar a «${n}» →`,soon:'Próximamente',ring:['Deja tu marca','Dibuja una estrella, grábala en plata y dóblala hasta hacer un anillo'],firework:['Dibuja y explota','Dibuja un pez con el dedo y ese pez estalla en el cielo'],lamp:['Wish Lamp','Tres deseos, al pie de la letra'],typing:['Escribiendo','Tú ves lo que escribe y borra'],slot:['Este es el espacio de anuncios','Cada anuncio dura unos 9 segundos. Si nadie lo toca, el gato lo tira igual. El mismo vuelve cada 20 o 30 segundos','Pon el tuyo ↓'],bro:['Bro, ¿en serio aún no has jugado a mis juegos?','Jugar ya','Luego'],chat:['qué tal estás','yo también tengo algo tuyo','bien, como siempre','escribiendo','en línea']},
- de:{game:'Browserspiel',story:'Textspiel',play:'Spielen',go:n=>`»${n}« spielen →`,soon:'Kommt bald',ring:['Dein Zeichen','Mal einen Stern, präg ihn in Silber und bieg ihn zum Ring'],firework:['Mal es, zünd es','Mal einen Fisch mit dem Finger, und genau der explodiert am Himmel'],lamp:['Wish Lamp','Drei Wünsche, wörtlich genommen'],typing:['Schreibt noch','Du siehst, was er tippt und wieder löscht'],slot:['Hier ist die Werbefläche','Eine Anzeige bleibt etwa 9 Sekunden. Tippt niemand, haut die Katze sie trotzdem weg. Dieselbe kommt alle 20 bis 30 Sekunden wieder','Hier werben ↓'],bro:['Bro. Du hast meine Spiele immer noch nicht gespielt?','Jetzt spielen','Später'],chat:['wie geht\'s dir so','ich hab auch noch was von dir','gut. wie immer','schreibt','online']},
- fr:{game:'Jeu web',story:'Jeu de texte',play:'Jouer',go:n=>`Jouer à « ${n} » →`,soon:'Bientôt',ring:['Ta marque','Dessine une étoile, frappe-la dans l\'argent, plie-la en bague'],firework:['Dessine, ça explose','Dessine un poisson du doigt et ce poisson éclate dans le ciel'],lamp:['Wish Lamp','Trois vœux, pris au pied de la lettre'],typing:['En train d\'écrire','Tu vois ce qu\'il tape puis efface'],slot:['Ici, l\'espace pub','Une pub reste environ 9 secondes. Si personne ne la touche, le chat la fait tomber quand même. La même revient toutes les 20 à 30 secondes','Mettre la tienne ↓'],bro:['Sérieux, t\'as toujours pas joué à mes jeux ?','Jouer','Plus tard'],chat:['tu vas bien ?','moi aussi j\'ai un truc à toi','ça va, comme d\'habitude','écrit','en ligne']}};
+ zh:{game:'網頁小遊戲',story:'文字遊戲',play:'玩',go:n=>`去玩「${n}」→`,soon:'即將推出',ring:['敲','畫一顆星星，敲進銀條，彎成戒指'],firework:['畫煙火：綻放城市','用手指畫一條魚，天上就炸出那條魚'],lamp:['許願神燈','三個願望，字面意思也算'],typing:['對方正在輸入','他打了又刪掉的話，你看得到'],slot:['這裡是廣告區','一張待 9 秒左右，沒人點，貓也會來打掉。同一張大約每 20 到 30 秒出現一次','問問怎麼放 ↓'],bro:['Bro 你認真的嗎居然還沒玩我的遊戲','現在玩','等等'],chat:['你是廣告嗎',{any:'對 拜託點我',ring:'對 可是隔壁的戒指比我漂亮',firework:'對 隔壁的魚會發光 我輸了',lamp:'對 隔壁給三個願望 我給不起',slot:'對 隔壁那格聽說很貴',bro:'對 隔壁叫你 Bro 我不敢'},'不是','正在輸入','傳了']},
+ en:{game:'Web game',story:'Text game',play:'Play',go:n=>`Play "${n}" →`,soon:'Coming soon',ring:['Make your mark','Draw a star, hammer it into silver, bend it into a ring'],firework:['Draw it, blow it up','Draw a fish with your finger and that fish explodes in the sky'],lamp:['Wish Lamp','Three wishes, taken literally'],typing:['Still typing','You can see what they type and delete'],slot:['This is the ad space','Each ad stays about 9 seconds. If nobody taps it, the cat hits it anyway. The same one comes back every 20 to 30 seconds','Put yours here ↓'],bro:['Bro. You still haven\'t played my games?','Play now','Later'],chat:['are you an ad',{any:'yes please click me',ring:'yes but the ring next to me is prettier',firework:'yes and that fish glows. i lose',lamp:'yes but next door gives 3 wishes',slot:'yes i hear that spot is expensive',bro:'yes the other one calls you bro. i cant'},'no','typing','sent']},
+ ja:{game:'ブラウザゲーム',story:'テキストゲーム',play:'遊ぶ',go:n=>`「${n}」で遊ぶ →`,soon:'近日公開',ring:['しるしを描く','星を描いて、銀に打ち込んで、曲げて指輪にする'],firework:['描いたら花火','指で魚を描くと、空でその魚が開く'],lamp:['Wish Lamp','願いは三つ、文字どおりに'],typing:['入力中','打っては消した言葉が、あなたには見える'],slot:['ここは広告スペース','1枚は9秒ほど。誰も押さなくても猫がたたき落とします。同じ広告は20〜30秒ごとに出ます','載せ方を聞く ↓'],bro:['ねえ、まだ僕のゲーム遊んでないの？','今すぐ遊ぶ','あとで'],chat:['広告ですか',{any:'はい お願い 押して',ring:'はい でも隣の指輪のほうがきれい',firework:'はい 隣の魚は光る 負けた',lamp:'はい 隣は願いが三つ 無理',slot:'はい 隣の枠は高いらしい',bro:'はい 隣はなれなれしい 無理'},'違います','入力中','送信']},
+ ko:{game:'웹 게임',story:'텍스트 게임',play:'하기',go:n=>`\'${n}\' 하러 가기 →`,soon:'곧 공개',ring:['나만의 표시','별을 그려 은에 새기고, 구부려 반지로 만들어요'],firework:['그리면 터져요','손가락으로 물고기를 그리면 하늘에서 그 물고기가 터져요'],lamp:['Wish Lamp','소원 세 개, 말 그대로'],typing:['입력 중','썼다 지운 말이 당신에게는 보여요'],slot:['여기는 광고 자리','한 장은 9초쯤 머물러요. 아무도 누르지 않아도 고양이가 쳐 내요. 같은 광고는 20~30초마다 나와요','싣는 법 묻기 ↓'],bro:['형, 아직도 내 게임 안 해 봤어?','지금 하기','나중에'],chat:['너 광고야?',{any:'응 제발 눌러줘',ring:'응 근데 옆 반지가 더 예뻐',firework:'응 옆 물고기는 빛나 내가 졌어',lamp:'응 옆은 소원이 세 개래 난 못 해',slot:'응 옆자리는 비싸대',bro:'응 옆은 반말하던데 난 못 해'},'아니','입력 중','보냄']},
+ es:{game:'Juego web',story:'Juego de texto',play:'Jugar',go:n=>`Jugar a «${n}» →`,soon:'Próximamente',ring:['Deja tu marca','Dibuja una estrella, grábala en plata y dóblala hasta hacer un anillo'],firework:['Dibuja y explota','Dibuja un pez con el dedo y ese pez estalla en el cielo'],lamp:['Wish Lamp','Tres deseos, al pie de la letra'],typing:['Escribiendo','Tú ves lo que escribe y borra'],slot:['Este es el espacio de anuncios','Cada anuncio dura unos 9 segundos. Si nadie lo toca, el gato lo tira igual. El mismo vuelve cada 20 o 30 segundos','Pon el tuyo ↓'],bro:['Bro, ¿en serio aún no has jugado a mis juegos?','Jugar ya','Luego'],chat:['¿eres un anuncio?',{any:'sí, haz clic por favor',ring:'sí, pero el anillo de al lado es más bonito',firework:'sí, y ese pez brilla. yo pierdo',lamp:'sí, pero al lado dan 3 deseos',slot:'sí, dicen que ese hueco es caro',bro:'sí, el otro te llama bro. yo no puedo'},'no','escribiendo','enviado']},
+ de:{game:'Browserspiel',story:'Textspiel',play:'Spielen',go:n=>`»${n}« spielen →`,soon:'Kommt bald',ring:['Dein Zeichen','Mal einen Stern, präg ihn in Silber und bieg ihn zum Ring'],firework:['Mal es, zünd es','Mal einen Fisch mit dem Finger, und genau der explodiert am Himmel'],lamp:['Wish Lamp','Drei Wünsche, wörtlich genommen'],typing:['Schreibt noch','Du siehst, was er tippt und wieder löscht'],slot:['Hier ist die Werbefläche','Eine Anzeige bleibt etwa 9 Sekunden. Tippt niemand, haut die Katze sie trotzdem weg. Dieselbe kommt alle 20 bis 30 Sekunden wieder','Hier werben ↓'],bro:['Bro. Du hast meine Spiele immer noch nicht gespielt?','Jetzt spielen','Später'],chat:['bist du werbung',{any:'ja. bitte klick mich',ring:'ja, aber der ring da ist schöner',firework:'ja. der fisch da leuchtet. verloren',lamp:'ja, aber nebenan gibts 3 wünsche',slot:'ja. der platz da soll teuer sein',bro:'ja. der andere sagt bro. trau ich mich nicht'},'nein','schreibt','gesendet']},
+ fr:{game:'Jeu web',story:'Jeu de texte',play:'Jouer',go:n=>`Jouer à « ${n} » →`,soon:'Bientôt',ring:['Ta marque','Dessine une étoile, frappe-la dans l\'argent, plie-la en bague'],firework:['Dessine, ça explose','Dessine un poisson du doigt et ce poisson éclate dans le ciel'],lamp:['Wish Lamp','Trois vœux, pris au pied de la lettre'],typing:['En train d\'écrire','Tu vois ce qu\'il tape puis efface'],slot:['Ici, l\'espace pub','Une pub reste environ 9 secondes. Si personne ne la touche, le chat la fait tomber quand même. La même revient toutes les 20 à 30 secondes','Mettre la tienne ↓'],bro:['Sérieux, t\'as toujours pas joué à mes jeux ?','Jouer','Plus tard'],chat:['t\'es une pub ?',{any:'oui. clique stp',ring:'oui, mais la bague d\'à côté est plus belle',firework:'oui. le poisson d\'à côté brille. j\'ai perdu',lamp:'oui, mais à côté c\'est 3 vœux',slot:'oui. il paraît que cette place est chère',bro:'oui. l\'autre t\'appelle bro. j\'ose pas'},'non','écrit','envoyé']}};
 const adT=()=>AD_TX[lang]||AD_TX.en;
 const AD_FORM=(()=>{
  const bar='<span class="bar" aria-hidden="true"><i></i><i></i></span>',vid='<video muted loop playsinline></video>',img='<img alt="">';
@@ -628,20 +632,23 @@ const AD_FORM=(()=>{
  video:(P,A,[n],l)=>face(vid,l)+`<span class="tag">${esc(A.game)}</span>`+cta(P,A.go(n)),
  poster:(P,A,[n,s],l)=>face(img+`<b>${esc(s)}</b>`,l)+cta(P,A.go(n)),
  pic:(P,A,[n],l)=>face(img,l)+cta(P,'',A.go(n)),
- chat:(P,A,[n],l)=>`<span class="head">${who(n,A.story)}${P.url?'':`<span class="soon">${esc(A.soon)}</span>`}</span>`+face((P.mov?vid:'')+`<span class="me">${esc(A.chat[0])}</span><span class="him"></span><span class="st">${esc(A.chat[3])}</span>`,l)+(P.url?cta(P,A.play+' →',A.go(n)):''),
+ chat:(P,A,[n],l)=>face(`<span class="me">${esc(A.chat[0])}</span><span class="say"><span class="him"></span><i></i></span><span class="st">${esc(A.chat[3])}</span>`,l)+(P.url?`<a class="cta" href="${esc(P.url)}" target="_blank" rel="noopener" aria-label="${esc(A.go(n))}"><b>${esc(n)}</b><span>${esc(A.play)} →</span></a>`:`<span class="soon">${esc(A.soon)}</span>`),
  window:(P,A,[b,s,c],l)=>bar+face(`<b>${esc(b)}</b><small>${esc(s)}</small>`,l)+cta(P,c),
  dialog:(P,A,[b,y,no],l)=>bar+face(`<b>${esc(b)}</b>`,l)+`<span class="two">${cta(P,y)}<button type="button" class="no">${esc(no)}</button></span>`}})();
 /* 對話那張：打一句、刪掉、傳另一句，台詞取自作品本身 */
-function playChat(el,A){const h=el.querySelector('.him'),st=el.querySelector('.st'),a=[...A.chat[1]],b=A.chat[2];
- const end=()=>{h.textContent=b;st.textContent=A.chat[4]};if(RM){end();return}
- const v=a.length>14?55:130;let n=0;const q=a.map((_,i)=>[a.slice(0,i+1).join(''),v]).concat([[a.join(''),900]],a.map((_,i)=>[a.slice(0,a.length-1-i).join(''),v/2]),[['',500]]);
- const go=()=>{if(!el.isConnected||!h.isConnected)return;if(n>=q.length){end();return}h.textContent=q[n][0];setTimeout(go,q[n++][1])};setTimeout(go,500)}
+function playChat(el,A){const h=el.querySelector('.him'),st=el.querySelector('.st'),L=A.chat[1],b=A.chat[2];
+ // 它打的那句在講旁邊那張；旁邊是誰，開口的時候才看
+ let N=null;const near=()=>{const m=ads.find(x=>x.el===el),o=ads.filter(x=>x!==m&&!x.dead&&L[x.P.id]);if(!m||!o.length)return L.any;const c=m.el.offsetLeft,t=m.el.offsetTop;return N=o.sort((p,q)=>Math.hypot(p.el.offsetLeft-c,p.el.offsetTop-t)-Math.hypot(q.el.offsetLeft-c,q.el.offsetTop-t))[0],L[N.P.id]};
+ const end=()=>{h.textContent=b;st.textContent=A.chat[4];el.classList.add('sent')};if(RM){end();return}
+ let q=null,n=0,cut=0;const go=()=>{if(!el.isConnected||!h.isConnected)return;if(!q){const a=[...near()],v=a.length>18?48:105;q=a.map((_,i)=>[a.slice(0,i+1).join(''),v]).concat([[a.join(''),1000]],a.map((_,i)=>[a.slice(0,a.length-1-i).join(''),v/2.6]),[['',650]]);cut=a.length}
+  if(N&&N.dead&&n>0&&n<=cut){n=cut+1+cut-Math.min(n,cut);N=null} // 講到一半，隔壁被貓打掉了：馬上刪
+  if(n>=q.length){end();return}h.textContent=q[n][0];setTimeout(go,q[n++][1])};setTimeout(go,900)}
 /* 把一張廣告填好；換語言時再填一次 */
 function fillAd(a){const{el,P}=a,A=adT(),X=A[P.id],n=P.k==='window'||P.k==='dialog'?X[0]:X[0]+(lang==='zh'||lang==='ja'?'，':', ')+X[1];a.txt=n;
  el.innerHTML=AD_FORM[P.k](P,A,X,t('adAria')+n);
  if(P.img)el.querySelector('img').src='assets/ads/'+P.img+'.jpg';
  if(P.mov){const v=el.querySelector('video');v.muted=true;v.src='assets/ads/'+P.mov+'.mp4';if(RM)v.currentTime=99;else v.play().catch(()=>{})}
- if(P.k==='chat')playChat(el,A);
+ if(P.k==='chat'){el.classList.toggle('lat',!/^(zh|ja|ko)/.test(lang));playChat(el,A)}
  const hit=()=>{a.by=true;target(a)};el.querySelector('.face').addEventListener('click',hit);const no=el.querySelector('.no');if(no)no.addEventListener('click',hit);
  if(P.url==='#q')el.querySelector('.cta').addEventListener('click',e=>{e.preventDefault();$('q').focus()})}
 let ads=[],queue=[],adSeq=0,count=0,stageW=0,stageH=0;
