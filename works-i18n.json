@@ -152,5 +152,27 @@
       "title": "Ta marque",
       "blurb": "Frappe-la dans l’argent et fais tourner la bague."
     }
+  },
+  "typing-page": {
+    "ja": {
+      "title": "入力中",
+      "blurb": "打っては消した言葉が、あなたには見える"
+    },
+    "ko": {
+      "title": "입력 중",
+      "blurb": "썼다 지운 말이 당신에게는 보여요"
+    },
+    "es": {
+      "title": "Escribiendo",
+      "blurb": "Tú ves lo que escribe y borra"
+    },
+    "de": {
+      "title": "Schreibt noch",
+      "blurb": "Du siehst, was er tippt und wieder löscht"
+    },
+    "fr": {
+      "title": "En train d'écrire",
+      "blurb": "Tu vois ce qu'il tape puis efface"
+    }
   }
 }
