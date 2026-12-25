@@ -336,7 +336,7 @@ window.claude={use:async k=>k==='db'?db:k==='user'?{id:async()=>dev,isOwner:asyn
 </script>
 <script>OHLi18n.ready.then(()=>{
 
-const LANGS=[['zh',OHLi18n.t('language.traditionalChinese')],['en',OHLi18n.t('language.english')],['ja','日本語'],['ko','한국어'],['es','Español'],['de','Deutsch'],['fr','Français']];
+const LANGS=[['zh',OHLi18n.t('language.traditionalChinese')],['en',OHLi18n.t('language.english')],['ja','日本語'],['ko','한국어'],['es','Español'],['de','Deutsch'],['fr','Français'],['vi','Tiếng Việt']];
 const LANG=OHLi18n.language==='zh-Hant'?'zh':OHLi18n.language,EN=LANG!=='zh';
 if(!LANGS.some(([code])=>code===LANG)){const name=OHLi18n.t('language.name');LANGS.push([LANG,name==='language.name'?LANG:name])}
 function X(e){const D=(window.I18N||{})[LANG];if(!D)return e;const ns=[];let i=0;const k=e.replace(/\d+(?:\.\d+)?/g,m=>{ns.push(m);return'{'+(++i)+'}'});const t=D[k];return t==null?e:t.replace(/\{(\d+)\}/g,(_,j)=>ns[j-1])}

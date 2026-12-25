@@ -19,6 +19,10 @@
     "fr": {
       "title": "Relais à 8",
       "blurb": "Devine à quel tour l’IA a dessiné."
+    },
+    "vi": {
+      "title": "Tiếp sức 8 lượt",
+      "blurb": "Đoán xem lượt nào do AI vẽ."
     }
   },
   "crossroad": {
@@ -41,6 +45,10 @@
     "fr": {
       "title": "Carrefour",
       "blurb": "Bouscule les autres ou fais-toi bousculer."
+    },
+    "vi": {
+      "title": "Ngã tư",
+      "blurb": "Đâm vào người khác, hoặc để bị đâm."
     }
   },
   "dodge-dog": {
@@ -63,6 +71,10 @@
     "fr": {
       "title": "Chien esquiveur",
       "blurb": "Un jeu de survie avec un chien pour héros."
+    },
+    "vi": {
+      "title": "Chó né đòn",
+      "blurb": "Sinh tồn giữa bầy đông trong vai một chú chó."
     }
   },
   "clapping-cat": {
@@ -85,6 +97,10 @@
     "fr": {
       "title": "Chat qui applaudit",
       "blurb": "Dis tes mots et le chat applaudit."
+    },
+    "vi": {
+      "title": "Mèo vỗ tay",
+      "blurb": "Nói câu đó ra, mèo sẽ vỗ tay."
     }
   },
   "tool-twins": {
@@ -107,50 +123,62 @@
     "fr": {
       "title": "Outils jumeaux",
       "blurb": "Vérifie si tes skills Claude et outils MCP se déclenchent pour les mêmes demandes."
+    },
+    "vi": {
+      "title": "Công cụ song sinh",
+      "blurb": "Kiểm tra xem skills Claude và công cụ MCP có tranh nhau cùng một yêu cầu không."
     }
   },
   "firework-page": {
     "ja": {
       "title": "描いたら花火",
-      "blurb": "描いた絵が空で開く。友だちに送ってつなげる。"
+      "blurb": "手持ち花火で描いて空で開かせる。友だちに送ってつなげる。"
     },
     "ko": {
       "title": "그리면 터져요",
-      "blurb": "그린 그림이 하늘에서 터져요."
+      "blurb": "스파클러로 그려 하늘에서 터뜨리고, 친구에게 이어서 보내요."
     },
     "es": {
       "title": "Dibuja y explota",
-      "blurb": "Lo que dibujas estalla en el cielo."
+      "blurb": "Dibuja con una bengala, hazlo estallar en el cielo y pásaselo a un amigo."
     },
     "de": {
       "title": "Mal es, zünd es",
-      "blurb": "Was du malst, explodiert am Himmel."
+      "blurb": "Mal mit einer Wunderkerze, lass es am Himmel explodieren und schick es weiter."
     },
     "fr": {
       "title": "Dessine, ça explose",
-      "blurb": "Ton dessin éclate dans le ciel."
+      "blurb": "Dessine au cierge magique, fais-le éclater dans le ciel et passe-le à un ami."
+    },
+    "vi": {
+      "title": "Vẽ pháo hoa",
+      "blurb": "Vẽ bằng pháo bông cầm tay, cho nổ trên trời rồi gửi bạn bè vẽ tiếp."
     }
   },
   "ring-page": {
     "ja": {
       "title": "しるしを描く",
-      "blurb": "銀に打ち込んで、指輪を回すと踊り出す。"
+      "blurb": "自分で柄を描いて、銀に打ち込み、曲げて指輪にする。"
     },
     "ko": {
       "title": "나만의 표시",
-      "blurb": "은에 새기고 반지를 돌리면 춤을 춰요."
+      "blurb": "직접 그림을 그려 은에 새기고, 구부려 반지로 만들어요."
     },
     "es": {
       "title": "Deja tu marca",
-      "blurb": "Grábala en plata y haz girar el anillo."
+      "blurb": "Dibuja tu marca, grábala en plata y dóblala en un anillo."
     },
     "de": {
       "title": "Dein Zeichen",
-      "blurb": "Präg es in Silber und dreh den Ring."
+      "blurb": "Mal ein Muster, präg es in Silber und bieg es zum Ring."
     },
     "fr": {
       "title": "Ta marque",
-      "blurb": "Frappe-la dans l’argent et fais tourner la bague."
+      "blurb": "Dessine un motif, frappe-le dans l’argent et plie-le en bague."
+    },
+    "vi": {
+      "title": "Khắc dấu ấn",
+      "blurb": "Tự vẽ họa tiết, gõ lên thanh bạc rồi uốn thành nhẫn."
     }
   },
   "typing-page": {
@@ -168,11 +196,67 @@
     },
     "de": {
       "title": "Schreibt noch",
-      "blurb": "Du siehst, was er tippt und wieder löscht"
+      "blurb": "Du siehst, was getippt und wieder gelöscht wird"
     },
     "fr": {
       "title": "En train d'écrire",
-      "blurb": "Tu vois ce qu'il tape puis efface"
+      "blurb": "Tu vois ce qu’on tape puis efface"
+    },
+    "vi": {
+      "title": "Đang nhập",
+      "blurb": "Bạn thấy được những lời họ gõ rồi xóa"
+    }
+  },
+  "wish-lamp": {
+    "ja": {
+      "title": "願いのランプ",
+      "blurb": "願いは三つ、文字どおりに。"
+    },
+    "ko": {
+      "title": "소원 램프",
+      "blurb": "소원 세 개, 말 그대로."
+    },
+    "es": {
+      "title": "Lámpara de deseos",
+      "blurb": "Tres deseos, al pie de la letra."
+    },
+    "de": {
+      "title": "Wunderlampe",
+      "blurb": "Drei Wünsche, wörtlich genommen."
+    },
+    "fr": {
+      "title": "Lampe à vœux",
+      "blurb": "Trois vœux, pris au pied de la lettre."
+    },
+    "vi": {
+      "title": "Đèn Thần Ước",
+      "blurb": "Ba điều ước, hiểu theo nghĩa đen."
+    }
+  },
+  "midterm-sim": {
+    "ja": {
+      "title": "中間テストシミュレーション",
+      "blurb": "ハトに気が散る中間テスト。ヘッドホンを着ければ集中して勉強できる。"
+    },
+    "ko": {
+      "title": "중간고사 시뮬레이터",
+      "blurb": "비둘기에 자꾸 방해받는 중간고사. 헤드폰을 쓰면 집중해서 공부할 수 있어요."
+    },
+    "es": {
+      "title": "Simulador de parciales",
+      "blurb": "Un examen distraído por palomas: ponte los auriculares para estudiar de verdad."
+    },
+    "de": {
+      "title": "Klausur-Simulator",
+      "blurb": "Eine Prüfung voller Tauben – setz Kopfhörer auf, um wirklich zu lernen."
+    },
+    "fr": {
+      "title": "Simulateur de partiel",
+      "blurb": "Un examen perturbé par des pigeons : mets un casque pour vraiment réviser."
+    },
+    "vi": {
+      "title": "Mô phỏng giữa kỳ",
+      "blurb": "Lớp ôn thi giữa kỳ hay bị bồ câu làm phân tâm — đeo tai nghe vào để học thật."
     }
   }
 }
