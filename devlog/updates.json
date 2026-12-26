@@ -1,6 +1,7 @@
 {
  "說明": "官網「開發資訊」區的正本。改這裡，再跑 node scripts/updates.mjs。規則見 AGENTS.md〈開發資訊〉。work 是 works.json 的 repo；v 是版本號，小改加 0.1、大改跳下一個整數；fix 是修問題；src 是出處（PR 或 commit），不顯示在頁面上。",
  "updates": [
+  {"date": "2026-12-26", "work": "typing-page", "v": "1.1", "zh": "左上角多了返回鍵，故事看到哪裡都可以退回聊天列表。", "en": "There is now a back button in the top left. You can leave the story at any point and return to your chats.", "src": "#83"},
   {"date": "2026-12-25", "work": "typing-page", "v": "1.0", "zh": "放上首頁了。聊天室裡看得到他的臉，也看得出哪一句他沒有傳出去。", "en": "Now on the homepage. You can see their face in the chat, and which lines they never sent.", "src": "#70 #74"},
   {"date": "2026-12-25", "work": "relay-ai-guess", "v": "1.4", "fix": true, "zh": "畫到一半的畫布和草稿不會再被清掉，交稿時也不再卡住。開兩個分頁畫同一棒，被另一頁換掉的畫可以按復原找回來。", "en": "Half-finished canvases and drafts no longer get wiped, and handing in no longer gets stuck. If another tab replaces your drawing, Undo brings it back.", "src": "#72"},
   {"date": "2026-12-25", "work": "ring-page", "v": "7.1", "fix": true, "zh": "圖案畫超過 12 筆，後面的不會再消失。在 Threads 這類 App 裡往下拖，頁面也不會被關掉。", "en": "Strokes after the 12th no longer disappear. Dragging down inside apps like Threads no longer closes the page.", "src": "#69 #73"},
