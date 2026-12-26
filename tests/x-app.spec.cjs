@@ -54,7 +54,7 @@ for (const [os, userAgent] of Object.entries(UA)) for (const locale of ['zh-TW',
       await page.goto(`/${w}/` + (w === 'ring' ? '?dpr=0.4&tex=low' : w === 'strike' ? '#hgAPCAgAPCBe' : ''), { waitUntil: 'domcontentloaded' });
       expect(await page.evaluate(() => SAFE_B)).toBe(150);
       await check(page, '開頭');
-      if (/crossroad|midterm/.test(w) && !await page.evaluate(() => Boolean(window.THREE))) return; // 3D 程式庫載不到，後面進不去
+      if (/crossroad|midterm/.test(w) && !await page.evaluate(() => Boolean(window.THREE && document.createElement('canvas').getContext('webgl')))) return; // 沒有 3D（程式庫載不到，或 GitHub 的機器沒有 WebGL），後面進不去
       if (locale === 'zh-TW') return; // 英文字比較長，其他時刻只測英文
       for (const [k, go] of Object.entries(STATES[w] || {})) { await go(page); await check(page, k); }
     });
