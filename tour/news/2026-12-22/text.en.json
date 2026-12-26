@@ -1,0 +1,22 @@
+{
+ "g1.1": "Digital Bench is a game about wiring circuits. This is a chip, and the small tabs along its edges are pins. The chips are real models, and you wire them up pin by pin.",
+ "g1.2": "The first puzzle is small: use a single chip to light one LED, a tiny lamp.",
+ "g1.3": "Once it’s wired, press Check. The game sends in signals to test your circuit, then tells you which part failed and why.",
+ "g1.4": "It checks four things: correct outputs, signal timing, pins left unconnected, and whether you used too many chips. So correct outputs alone may not be enough to pass.",
+ "g1.5": "The circuits keep getting bigger. An ALU is the part that does the math. In the end you build an 8-bit CPU, which runs a program step by step. There are 78 puzzles in all.",
+ "g1.6": "Chinese is Simplified only.",
+ "g1.7": "It came out December 19 and had two reviews when we wrote this. We worked from the store page and haven’t played it.",
+ "g2.1": "9.8 is a game about building your own rockets. The big circle is a planet, and the small one is its moon.",
+ "g2.2": "The small triangle in the middle is your rocket. The dashed line is the path it flies.",
+ "g2.3": "Out here, the planet and the moon both pull on it. The game adds up the gravity of several bodies, not just the one you orbit. That’s called N-body gravity.",
+ "g2.4": "You design the rocket, and all five of these limit you. TWR is thrust compared with weight. Staging means building it in sections and dropping each one once it’s burned out.",
+ "g2.5": "There’s a free demo, so you can start there.",
+ "g2.6": "Chinese is Simplified only.",
+ "g2.7": "Early access began on December 15, so it’s open before it’s finished. We put this together from the store page and haven’t played it.",
+ "g3.1": "Stargazer Simulator takes you through stargazing with a telescope, step by step. First, you set up the tripod, attach the telescope and accessories, and balance it all.",
+ "g3.2": "Next, you line up with the celestial pole, the point the stars seem to circle around. That’s what lets the telescope follow the stars later.",
+ "g3.3": "Faint targets are hard to spot, so you start at a bright star and hop across. Star positions use real astronomical data, and the place and time you pick decide what’s visible.",
+ "g3.4": "To photograph nebulae and galaxies, the camera gathers light for a long time. Earth’s spin makes the stars drift, so the telescope turns with them to cancel that out.",
+ "g3.5": "The store page lists Traditional Chinese.",
+ "g3.6": "You can’t play it yet. It’s planned for 2027, and a new gameplay video came out December 16. We worked from the store page and official info, and haven’t played it."
+}

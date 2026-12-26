@@ -1,0 +1,22 @@
+{
+ "g1.1": "STEEL GULLET is a factory game about sorting scrap. This is the scrap, and it arrives all mixed together. No single filter can sort it for you.",
+ "g1.2": "You link machines together with conveyor belts. This one grinds the scrap into dust, so any iron in it turns into iron dust.",
+ "g1.3": "As the belt passes under a magnet, the iron dust gets pulled up and the rest stays on the belt. Now the iron is separated.",
+ "g1.4": "Some materials are separated with heat, like melting down a rubber tire. Each material has its own melting point, so you have to control the temperature.",
+ "g1.5": "Once it’s liquid, it can drain out the bottom. The sorted materials then get made into the products you’ve been told to deliver.",
+ "g1.6": "The full game has Traditional Chinese. The demo doesn’t list it.",
+ "g1.7": "There’s a free demo, so you can start there. We put this together from the store page and official info, and we haven’t played it.",
+ "g2.1": "IT THINKS! is a game about building chips from the smallest part up. This is your first part, a NAND gate. It looks at two inputs and decides what to output.",
+ "g2.2": "Read this from the top. You use small parts to build a circuit that does arithmetic, then memory, then a processor you can program. You can reuse any circuit you finish.",
+ "g2.3": "Next come parallel cores, which all run the same program at once. After that is matrix multiplication, a way of doing math on whole tables of numbers.",
+ "g2.4": "The final goal is a chip that can recognize shapes. You draw a shape, and the chip has to work out what it is.",
+ "g2.5": "It has Traditional Chinese, translated with help from AI.",
+ "g2.6": "There’s a free demo, and your progress carries over to the full game. We put this together from the store page and official info, and we haven’t played it.",
+ "g3.1": "Backseat Champions is a racing strategy game. This is a track, and the dots are cars. You don’t drive. You manage one driver through the whole race.",
+ "g3.2": "AI drivers do the driving. The store page says they were trained inside this game. Having a computer learn from data like that is called machine learning.",
+ "g3.3": "The store page says races aren’t scripted and all the drivers are equally skilled. So the difference mostly comes down to what you decide.",
+ "g3.4": "Random upgrades come up during the race, and you pick from them. If you max one out all at once, your engine might fail and force you into the pits.",
+ "g3.5": "There are seven kinds of tires, and each has others it beats or loses to. You also decide whether to pit early or bet that your tires will hold.",
+ "g3.6": "There’s a free demo, and you can play it with other people.",
+ "g3.7": "Early access began on November 13, so it’s open before it’s finished. We put this together from the store page and official info, and we haven’t played it."
+}
