@@ -69,7 +69,7 @@ h1{margin:0;padding:16px 16px 10px;font-size:30px;font-weight:700;line-height:1.
    頁面語言：網址 ?lang= → 親手選過的（ohl_lang；這頁沒有那個語言時看 ohl_lang_alt）→ 瀏覽器 → 英文。
    圖示：Google Material Symbols「translate」（Apache 2.0）。 */
 function OhlLang(list, opt) {
-  var NAME = { zh: '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', de: 'Deutsch', fr: 'Français' };
+  var NAME = { zh: '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', de: 'Deutsch', fr: 'Français', vi: 'Tiếng Việt' };
   function ok(v) { v = String(v || '').toLowerCase().slice(0, 2); return list.indexOf(v) < 0 ? '' : v; }
   function first(a) { for (var i = 0; i < a.length; i++) if (ok(a[i])) return ok(a[i]); return ''; }
   function read(k) { try { var v = localStorage.getItem(k); try { v = JSON.parse(v); } catch (e) {} v = String(v || '').toLowerCase().slice(0, 2); return NAME[v] ? v : ''; } catch (e) { return ''; } }

@@ -85,7 +85,7 @@ canvas#w{position:fixed;inset:0;width:100%;height:100%;display:block}canvas#c{z-
    頁面語言：網址 ?lang= → 親手選過的（ohl_lang；這頁沒有那個語言時看 ohl_lang_alt）→ 瀏覽器 → 英文。
    圖示：Google Material Symbols「translate」（Apache 2.0）。 */
 function OhlLang(list, opt) {
-  var NAME = { zh: '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', de: 'Deutsch', fr: 'Français' };
+  var NAME = { zh: '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', de: 'Deutsch', fr: 'Français', vi: 'Tiếng Việt' };
   function ok(v) { v = String(v || '').toLowerCase().slice(0, 2); return list.indexOf(v) < 0 ? '' : v; }
   function first(a) { for (var i = 0; i < a.length; i++) if (ok(a[i])) return ok(a[i]); return ''; }
   function read(k) { try { var v = localStorage.getItem(k); try { v = JSON.parse(v); } catch (e) {} v = String(v || '').toLowerCase().slice(0, 2); return NAME[v] ? v : ''; } catch (e) { return ''; } }
@@ -573,6 +573,12 @@ run((dt,t)=>{P_=[];DT=dt;NOW+=dt;per=Math.exp(-dt/.022);typeMe(dt);rollT(dt);
    let c=0;f.T=[...f.s].map((q,i)=>{const v=c;c+=(zh?.115:.05)*(.55+((i*37+f.g*13)%10)/10*.95)+(/[，,]/.test(q)?.26:0);return v});f.pre=a.text?0:clamp(c-f.s.length/(zh?13:24),0,1.1)}
   const flat=!ok&&[7,9,12,13,17].includes(f.g),need=a.film||NF[f.g];const wait_=ok&&need&&!TX[need]&&f.u-f.pre>=(a.at||0)-.2&&(f.lag=f.lag||0)<5;if(need&&!TX[need])load(need);if(wait_)f.lag+=dt;else f.u+=dt;
   const u=f.u-f.pre,n=f.s.length;f.D0=f.D0||f.pre+(ok||!need&&!flat?(a.dur&&a.dur(f))||a.d:Math.max((a.at||.7)+1,1.6))*(round||a.film?1:.86); // 第一輪還沒進故事，節奏緊一點
+  // 無 3D 的開場不必等特效尾段。保留整句閱讀與搶答時間。
+  if(!ok&&!round&&!a.text&&!a.film&&!f.D){
+    const readUntil=(f.T.at(-1)||0)+1.15;
+    const offerUntil=Math.max(f.pre+1.1,(a.at||.5)+1.3)+.65;
+    f.D0=Math.min(f.D0,Math.max(readUntil,offerUntil));
+  }
   // 同一口氣的下一句：畫面不收，直接接過去
   if(f.auto&&a.keep!==undefined&&!f.D&&f.u>f.D0-.2&&fly.length===1&&dots[0]&&dots[0].g===a.keep){pull(dots[0]);fly[1].auto=fly[1].chain=1}
   const D_=f.D||f.D0,kept=a.keep!==undefined&&fly[1]&&fly[1].g===a.keep;if(f.no)f.X=0;else if(f.u<=D_)f.X=ok?(kept?0:a.x||0):Math.min(a.x||0,.3);

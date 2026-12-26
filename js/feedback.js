@@ -21,7 +21,7 @@ window.OHLFeedback = (function () {
       kind: kinds.indexOf(o.kind) >= 0 ? o.kind : 'message',
       message: msg,
       contact: o.contact ? String(o.contact).trim().slice(0, 200) || null : null,
-      page: String(location.href).slice(0, 300),
+      page: String(location.href).split(/[?#]/, 1)[0].slice(0, 300),
       ua: String(navigator.userAgent).slice(0, 200)
     };
     var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
