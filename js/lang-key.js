@@ -16,11 +16,11 @@ function OhlLang(list, opt) {
   if (list.length < 2) return api;
 
   var css = document.createElement('style');
-  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:env(safe-area-inset-bottom);font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
+  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:var(--safe-b,env(safe-area-inset-bottom,0px));font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
     + '#lg.off{opacity:0;pointer-events:none}'
     + '#lg button{all:unset;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
     + '#lg svg{width:20px;height:20px;fill:currentColor;opacity:.62}#lg button:focus-visible{color:#ffb84d}'
-    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
+    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + var(--safe-b,env(safe-area-inset-bottom,0px))) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
     + '#lg .l button{flex:none;width:auto;height:48px;min-width:120px;justify-content:flex-start;color:#fff;filter:none}#lg .l button:first-child{margin-top:auto}#lg .l button[aria-current]{color:#ffb84d}#lg .l+.k{position:relative;color:#fff;filter:none}#lg .l+.k svg{opacity:1}'
     + '@media(max-height:430px){#lg .l button{height:44px;min-width:0}#lg .l{flex-wrap:wrap;align-content:flex-start;gap:0 28px}#lg .l button:first-child{margin-top:0}}@media(prefers-reduced-motion:reduce){#lg{transition:none}}';
   document.head.append(css);

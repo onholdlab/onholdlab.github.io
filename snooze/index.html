@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script id="x-app">
+/* 在 X 的內建瀏覽器裡：它自己的按鈕和貼文面板蓋在網頁底部，剛打開時最多蓋住 142px，網頁量不到（使用者 2026-12-26 19:44 截圖）。
+   做法：把底部的安全區當成 150px，要按的、要讀的都跟著往上讓。正本 js/x-app.js，每個作品的 <head> 整段照抄（規格：tests/x-app.*）。
+   用法：樣式一律寫 var(--safe-b,env(safe-area-inset-bottom,0px))，不直接寫 env(safe-area-inset-bottom)；程式要算底部時用 window.SAFE_B（X 裡是 150，其他地方是 0）。 */
+window.SAFE_B = /TwitterAndroid|Twitter for i/.test(navigator.userAgent) ? 150 : 0;
+if (window.SAFE_B) { document.documentElement.classList.add('in-x'); document.documentElement.style.setProperty('--safe-b', '150px'); }
+</script>
 <title>再五分鐘 · Five more minutes</title>
 <!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
 <meta property="og:type" content="website">
@@ -62,9 +69,13 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#ffd34d}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none}#clk{text-align:center;margin-top:calc(7vh + env(safe-area-inset-top));font:300 min(25vw,124px)/1 "Helvetica Neue",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#day{text-align:center;font-size:17px;margin-top:8px;min-height:27px}
 #n{flex:1;min-height:0;overflow:hidden;margin:20px auto 0;width:100%;max-width:480px;padding:0 28px;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}#n div{overflow:hidden;max-height:0;opacity:0;transform:translateY(-14px);transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1)}#n div.on{max-height:120px;opacity:1;transform:none}#n b{font-size:14px;font-weight:600;opacity:.72;display:block;padding-top:13px}#n p{margin:0;font-size:18.5px;line-height:1.45;font-weight:500}
-#ui{text-shadow:0 1px 14px rgba(0,0,0,.38)}body{--lang-lift:drop-shadow(0 1px 3px rgba(0,0,0,.6))}#b{pointer-events:auto;box-sizing:border-box;width:100%;height:max(calc(21vh - 44px - env(safe-area-inset-bottom)),48px);margin-bottom:calc(44px + env(safe-area-inset-bottom));text-align:center;line-height:18vh;font-size:32px;font-weight:700;letter-spacing:.06em;transition:transform .12s}#b:active{transform:scale(.95)}
+#ui{text-shadow:0 1px 14px rgba(0,0,0,.38)}body{--lang-lift:drop-shadow(0 1px 3px rgba(0,0,0,.6))}#b{pointer-events:auto;box-sizing:border-box;width:100%;height:max(calc(21vh - 44px - var(--safe-b,env(safe-area-inset-bottom,0px))),48px);margin-bottom:calc(44px + var(--safe-b,env(safe-area-inset-bottom,0px)));text-align:center;line-height:18vh;font-size:32px;font-weight:700;letter-spacing:.06em;transition:transform .12s}#b:active{transform:scale(.95)}
 </style>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+/* 在 X 裡（見 x-app）：底部讓出 150px 之後，把畫面收緊，互相不疊到 */
+.in-x #b{line-height:48px;font-size:28px}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas><div id="ui"><div id="clk"></div><div id="day"></div><div id="n" aria-live="polite"></div><button id="b" type="button"></button></div>
@@ -87,11 +98,11 @@ function OhlLang(list, opt) {
   if (list.length < 2) return api;
 
   var css = document.createElement('style');
-  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:env(safe-area-inset-bottom);font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
+  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:var(--safe-b,env(safe-area-inset-bottom,0px));font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
     + '#lg.off{opacity:0;pointer-events:none}'
     + '#lg button{all:unset;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
     + '#lg svg{width:20px;height:20px;fill:currentColor;opacity:.62}#lg button:focus-visible{color:#ffb84d}'
-    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
+    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + var(--safe-b,env(safe-area-inset-bottom,0px))) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
     + '#lg .l button{flex:none;width:auto;height:48px;min-width:120px;justify-content:flex-start;color:#fff;filter:none}#lg .l button:first-child{margin-top:auto}#lg .l button[aria-current]{color:#ffb84d}#lg .l+.k{position:relative;color:#fff;filter:none}#lg .l+.k svg{opacity:1}'
     + '@media(max-height:430px){#lg .l button{height:44px;min-width:0}#lg .l{flex-wrap:wrap;align-content:flex-start;gap:0 28px}#lg .l button:first-child{margin-top:0}}@media(prefers-reduced-motion:reduce){#lg{transition:none}}';
   document.head.append(css);
@@ -142,7 +153,7 @@ function OhlMore(LK) {
   var WORD = { zh: '看別的作品', en: 'More like this', ja: 'ほかの作品', ko: '다른 작품', es: 'Más así', de: 'Mehr davon', fr: 'D’autres', vi: 'Tác phẩm khác' };
   var a = document.createElement('a'), css = document.createElement('style'), api = { show: show };
   if (window.top !== window) return api;
-  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
+  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:var(--safe-b,env(safe-area-inset-bottom,0px));height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
     + '#more.off{opacity:0;pointer-events:none;visibility:hidden}#more:focus-visible{outline:none;color:#ffb84d;opacity:1}@media(prefers-reduced-motion:reduce){#more{transition:none}}';
   document.head.append(css);
   a.id = 'more'; a.className = 'off';

@@ -5,7 +5,7 @@ function OhlMore(LK) {
   var WORD = { zh: '看別的作品', en: 'More like this', ja: 'ほかの作品', ko: '다른 작품', es: 'Más así', de: 'Mehr davon', fr: 'D’autres', vi: 'Tác phẩm khác' };
   var a = document.createElement('a'), css = document.createElement('style'), api = { show: show };
   if (window.top !== window) return api;
-  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
+  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:var(--safe-b,env(safe-area-inset-bottom,0px));height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
     + '#more.off{opacity:0;pointer-events:none;visibility:hidden}#more:focus-visible{outline:none;color:#ffb84d;opacity:1}@media(prefers-reduced-motion:reduce){#more{transition:none}}';
   document.head.append(css);
   a.id = 'more'; a.className = 'off';

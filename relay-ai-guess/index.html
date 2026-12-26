@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><script id="own-domain">if(location.hostname==="onholdlab.github.io"){location.replace("https://onholdlab.com/relay-ai-guess/"+location.search+location.hash)}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script id="x-app">
+/* 在 X 的內建瀏覽器裡：它自己的按鈕和貼文面板蓋在網頁底部，剛打開時最多蓋住 142px，網頁量不到（使用者 2026-12-26 19:44 截圖）。
+   做法：把底部的安全區當成 150px，要按的、要讀的都跟著往上讓。正本 js/x-app.js，每個作品的 <head> 整段照抄（規格：tests/x-app.*）。
+   用法：樣式一律寫 var(--safe-b,env(safe-area-inset-bottom,0px))，不直接寫 env(safe-area-inset-bottom)；程式要算底部時用 window.SAFE_B（X 裡是 150，其他地方是 0）。 */
+window.SAFE_B = /TwitterAndroid|Twitter for i/.test(navigator.userAgent) ? 150 : 0;
+if (window.SAFE_B) { document.documentElement.classList.add('in-x'); document.documentElement.style.setProperty('--safe-b', '150px'); }
+</script>
 <title></title>
 <!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
 <meta property="og:type" content="website">
@@ -22,7 +29,7 @@
 <style>
 @font-face{font-family:"Cubic11";src:url(fonts/Cubic_11.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Galmuri11";src:url(fonts/Galmuri11.woff2) format("woff2");font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7AF,U+D7B0-D7FF}
-:root{--bg:#EEF1F4;--panel:#fff;--ink:#16202C;--mute:#5E6B7A;--chip:#DFE5EC;--line:#CBD3DC;--acc:#2F4BFF;--on:#fff;--mark:#FFB400;--bad:#C2255C;--stage:#DDE3EA;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#EEF1F4;--panel:#fff;--ink:#16202C;--mute:#5E6B7A;--chip:#DFE5EC;--line:#CBD3DC;--acc:#2F4BFF;--on:#fff;--mark:#FFB400;--bad:#C2255C;--stage:#DDE3EA;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--safe-b,env(safe-area-inset-bottom,0px))}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151C;--panel:#18202A;--ink:#E8EDF2;--mute:#97A3B0;--chip:#232D3A;--line:#2B3644;--acc:#8C9BFF;--on:#0B1020;--mark:#FFC53D;--bad:#FF7AA8;--stage:#8E9AA8}}
 :root[data-theme="dark"]{--bg:#10151C;--panel:#18202A;--ink:#E8EDF2;--mute:#97A3B0;--chip:#232D3A;--line:#2B3644;--acc:#8C9BFF;--on:#0B1020;--mark:#FFC53D;--bad:#FF7AA8;--stage:#8E9AA8}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -130,7 +137,7 @@ button{touch-action:manipulation}
 @media(pointer:coarse){.tch{display:inline}button{min-height:44px}.sw{min-height:40px}}
 @media(max-width:640px){
 main:has(#dBody:not([hidden]))>h1{display:none}
-.dock{position:sticky;bottom:0;margin:0 -16px;padding:8px 16px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.dock{position:sticky;bottom:0;margin:0 -16px;padding:8px 16px calc(6px + var(--safe-b,env(safe-area-inset-bottom,0px)));background:var(--bg)}
 .dock .pal{display:flex;overflow-x:auto;margin:0 0 6px}
 .dock .sw{flex:0 0 40px}
 #tools,#opts{flex-wrap:nowrap;overflow-x:auto;margin:6px 0}
@@ -162,7 +169,7 @@ textarea{font:inherit;color:var(--ink);background:var(--chip);border:0;padding:8
 .nt{padding:6px 0;margin:0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .nt+.nt{box-shadow:0 -1px 0 var(--chip)}
 @media(max-width:640px){
-.dr{display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:0}
+.dr{display:flex;flex-direction:column;height:calc(100vh - env(safe-area-inset-top,0px) - var(--safe-b,env(safe-area-inset-bottom,0px)));height:calc(100dvh - env(safe-area-inset-top,0px) - var(--safe-b,env(safe-area-inset-bottom,0px)));padding:0}
 .dr>.top{display:none}
 .dr>#msg{position:fixed;left:8px;right:8px;top:52px;z-index:5;margin:0;padding:4px 10px;background:var(--panel)}
 .dr #vD{display:flex;flex-direction:column;flex:1;min-height:0}
@@ -174,7 +181,7 @@ textarea{font:inherit;color:var(--ink);background:var(--chip);border:0;padding:8
 .dr #dBody>.sub{display:none}
 .dr #dBody .vp{flex:1;min-height:0;max-height:none;display:flex}
 .dr .cvw{flex:none;margin:auto}
-.dr .dock{position:relative;margin:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
+.dr .dock{position:relative;margin:0;padding:4px 8px calc(4px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
 .dr #send{display:none}
 .dr #opts button.history-action{background:#d5d9de;color:#27313a;border-color:#aeb5bd}
 .dr .trow{display:flex;gap:6px;overflow-x:auto}
@@ -216,6 +223,10 @@ textarea{font:inherit;color:var(--ink);background:var(--chip);border:0;padding:8
 .locale-trigger:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style><script data-goatcounter="https://onholdlab.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+<style>
+/* 在 X 裡（見 x-app）：底部讓出 150px 之後，把畫面收緊，互相不疊到 */
+@media(max-width:640px){.in-x .dr .dock{padding-bottom:4px}}
+</style>
 </head>
 <body><main>
 <h1 id="i0"></h1>
@@ -271,7 +282,7 @@ textarea{font:inherit;color:var(--ink);background:var(--chip);border:0;padding:8
  </div>
 </section>
 </main>
-<p id="moreP" style="max-width:1080px;margin:0 auto;padding:28px 16px calc(40px + env(safe-area-inset-bottom))"><a id="moreA" href="https://onholdlab.com/#works" style="color:var(--acc);text-decoration:none"></a></p>
+<p id="moreP" style="max-width:1080px;margin:0 auto;padding:28px 16px calc(40px + var(--safe-b,env(safe-area-inset-bottom,0px)))"><a id="moreA" href="https://onholdlab.com/#works" style="color:var(--acc);text-decoration:none"></a></p>
 <script>(function(){var l,w={zh:"看別的作品",en:"More like this",ja:"ほかの作品",ko:"다른 작품",es:"Más así",de:"Mehr davon",fr:"D’autres"},a=document.getElementById("moreA");function put(){l=document.documentElement.lang.slice(0,2);if(!w[l])l="en";a.textContent=w[l];a.href="https://onholdlab.com/?lang="+l+"#works"}put();new MutationObserver(put).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})})()</script>
 <script src="js/strokes.js"></script>
 <script src="js/i18n.js"></script>
