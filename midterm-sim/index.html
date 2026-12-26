@@ -4,9 +4,16 @@
 <meta charset="utf-8">
 <script id="own-domain">if(location.hostname==="onholdlab.github.io"){location.replace("https://onholdlab.com/midterm-sim/"+location.search+location.hash)}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script id="x-app">
+/* 在 X 的內建瀏覽器裡：它自己的按鈕和貼文面板蓋在網頁底部，剛打開時最多蓋住 142px，網頁量不到（使用者 2026-12-26 19:44 截圖）。
+   做法：把底部的安全區當成 150px，要按的、要讀的都跟著往上讓。正本 js/x-app.js，每個作品的 <head> 整段照抄（規格：tests/x-app.*）。
+   用法：樣式一律寫 var(--safe-b,env(safe-area-inset-bottom,0px))，不直接寫 env(safe-area-inset-bottom)；程式要算底部時用 window.SAFE_B（X 裡是 150，其他地方是 0）。 */
+window.SAFE_B = /TwitterAndroid|Twitter for i/.test(navigator.userAgent) ? 150 : 0;
+if (window.SAFE_B) { document.documentElement.classList.add('in-x'); document.documentElement.style.setProperty('--safe-b', '150px'); }
+</script>
 <title>期中考模擬：抽離視角</title>
 <style>
-:root{--bg:#e3ece6;--cd:#fcfcf7;--ink:#17261f;--mu:#5d6f66;--ac:#1f6f5c;--ok:#2a9d5c;--bd:#d63a2f;--ln:#c4d3ca;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#e3ece6;--cd:#fcfcf7;--ink:#17261f;--mu:#5d6f66;--ac:#1f6f5c;--ok:#2a9d5c;--bd:#d63a2f;--ln:#c4d3ca;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--safe-b,env(safe-area-inset-bottom,0px))}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a16;--cd:#18251f;--ink:#e8f1ec;--mu:#92a69b;--ac:#5fd3b0;--ok:#4cd387;--bd:#ff7b6e;--ln:#2a3d34}}
 :root[data-theme=dark]{--bg:#101a16;--cd:#18251f;--ink:#e8f1ec;--mu:#92a69b;--ac:#5fd3b0;--ok:#4cd387;--bd:#ff7b6e;--ln:#2a3d34}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -83,6 +90,10 @@ html{height:calc(100% + 2px)!important}
 <script src="https://onholdlab.com/js/feedback.js" defer></script>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+<style>
+/* 在 X 裡（見 x-app）：底部讓出 150px 之後，把畫面收緊，互相不疊到 */
+.in-x #app{height:calc(100% - 150px)}
+</style>
 </head>
 <body>
 <div id="app">

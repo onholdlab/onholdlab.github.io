@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script id="x-app">
+/* 在 X 的內建瀏覽器裡：它自己的按鈕和貼文面板蓋在網頁底部，剛打開時最多蓋住 142px，網頁量不到（使用者 2026-12-26 19:44 截圖）。
+   做法：把底部的安全區當成 150px，要按的、要讀的都跟著往上讓。正本 js/x-app.js，每個作品的 <head> 整段照抄（規格：tests/x-app.*）。
+   用法：樣式一律寫 var(--safe-b,env(safe-area-inset-bottom,0px))，不直接寫 env(safe-area-inset-bottom)；程式要算底部時用 window.SAFE_B（X 裡是 150，其他地方是 0）。 */
+window.SAFE_B = /TwitterAndroid|Twitter for i/.test(navigator.userAgent) ? 150 : 0;
+if (window.SAFE_B) { document.documentElement.classList.add('in-x'); document.documentElement.style.setProperty('--safe-b', '150px'); }
+</script>
 <title>講到哪，指到哪 · Point while you talk</title>
 <!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
 <meta property="og:type" content="website">
@@ -60,15 +67,19 @@ html,body{overflow:hidden;overscroll-behavior:none}
 html,body{margin:0;height:100%;background:#f6f3ec;color:#22252b;font:500 17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 button{all:unset;cursor:pointer;touch-action:manipulation}button:focus-visible{color:#d6451f}
-[hidden]{display:none!important}canvas#c{display:none!important}html,body{user-select:auto;-webkit-user-select:auto;overflow-x:hidden}#app{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 0 calc(124px + env(safe-area-inset-bottom))}h1{font-size:24px;line-height:1.35;margin:0 20px 2px}p.i{margin:0 20px 14px;font-size:15px;color:#686d76}
+[hidden]{display:none!important}canvas#c{display:none!important}html,body{user-select:auto;-webkit-user-select:auto;overflow-x:hidden}#app{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 0 calc(124px + var(--safe-b,env(safe-area-inset-bottom,0px)))}h1{font-size:24px;line-height:1.35;margin:0 20px 2px}p.i{margin:0 20px 14px;font-size:15px;color:#686d76}
 #sl{position:sticky;top:0;z-index:3;background:#f6f3ec;padding-bottom:6px}#im{position:relative;width:100%;aspect-ratio:16/9;background:#fff;overflow:hidden;touch-action:manipulation}#im img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}#lt{position:absolute;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;box-shadow:0 0 0 200vmax rgba(20,22,28,.52);transition:left .45s cubic-bezier(.3,.9,.3,1),top .45s cubic-bezier(.3,.9,.3,1),opacity .3s;opacity:0}#lt.on{opacity:1}
 .pin{position:absolute;transform:translate(-50%,-50%);font:800 15px/1 system-ui;color:#fff;width:26px;height:26px;line-height:26px;text-align:center;background:#d6451f;border-radius:50%;pointer-events:none}.pin.o{background:#8d929b;opacity:.75;transform:translate(-50%,-50%) scale(.72)}.ht{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:rgba(214,69,31,.62);mix-blend-mode:multiply;pointer-events:none}
 .pg{display:flex;justify-content:space-between;align-items:center;padding:6px 20px;font-size:16px}button{color:#d6451f;font-weight:700;padding:9px 0}button:disabled{opacity:.25}#ls{margin:8px 20px;padding:0;list-style:none}#ls li{padding:10px 0;font-size:18px;line-height:1.55;cursor:pointer;color:#8a8f98;display:flex;gap:12px}#ls li b{min-width:20px;color:#b9bdc4;font-weight:800}#ls li.p b{color:#d6451f}#ls li.on{color:#22252b;font-weight:700}
-textarea{display:block;width:calc(100% - 40px);margin:8px 20px;min-height:200px;border:0;outline:0;background:none;font:500 18px/1.7 inherit;font-family:inherit;color:#22252b;caret-color:#d6451f;resize:vertical}#bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(rgba(246,243,236,0),#f6f3ec 28%);padding:26px 20px calc(44px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 30px;font-size:19px;z-index:4}#bar .m{font-size:22px}
-#pr{position:fixed;inset:0;background:#15171c;color:#fff;z-index:9;display:none;flex-direction:column}#pr.on{display:flex}body:has(#pr.on){--lang-ink:#fff}#pr #hold{width:100%;max-width:min(100%,calc(52vh*16/9));margin:calc(44px + env(safe-area-inset-top)) auto 0;position:relative}#top{position:absolute;left:20px;right:20px;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;font-size:15px;color:#a9afba}#top button{color:#ffb39c;padding:2px 0}#now{padding:24px 22px 0;font-size:min(7vw,34px);line-height:1.45;font-weight:700;max-width:900px;margin:0 auto;width:100%}#nx{padding:14px 22px 0;font-size:17px;color:#7c828e;max-width:900px;margin:0 auto;width:100%}#au{position:absolute;left:22px;right:22px;bottom:calc(46px + env(safe-area-inset-bottom));text-align:center;font-size:16px;color:#ffcf7d;min-height:26px;transition:opacity .4s}
+textarea{display:block;width:calc(100% - 40px);margin:8px 20px;min-height:200px;border:0;outline:0;background:none;font:500 18px/1.7 inherit;font-family:inherit;color:#22252b;caret-color:#d6451f;resize:vertical}#bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(rgba(246,243,236,0),#f6f3ec 28%);padding:26px 20px calc(44px + var(--safe-b,env(safe-area-inset-bottom,0px)));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 30px;font-size:19px;z-index:4}#bar .m{font-size:22px}
+#pr{position:fixed;inset:0;background:#15171c;color:#fff;z-index:9;display:none;flex-direction:column}#pr.on{display:flex}body:has(#pr.on){--lang-ink:#fff}#pr #hold{width:100%;max-width:min(100%,calc(52vh*16/9));margin:calc(44px + env(safe-area-inset-top)) auto 0;position:relative}#top{position:absolute;left:20px;right:20px;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;font-size:15px;color:#a9afba}#top button{color:#ffb39c;padding:2px 0}#now{padding:24px 22px 0;font-size:min(7vw,34px);line-height:1.45;font-weight:700;max-width:900px;margin:0 auto;width:100%}#nx{padding:14px 22px 0;font-size:17px;color:#7c828e;max-width:900px;margin:0 auto;width:100%}#au{position:absolute;left:22px;right:22px;bottom:calc(46px + var(--safe-b,env(safe-area-inset-bottom,0px)));text-align:center;font-size:16px;color:#ffcf7d;min-height:26px;transition:opacity .4s}
 #re{margin:16px 20px}#re h2{font-size:21px;margin:18px 0 4px}#re p{margin:4px 0;font-size:17px}#re p span{color:#d6451f;font-weight:800;display:inline-block;min-width:66px}.sm{font-size:14px;color:#686d76}input[type=file]{display:none}
 </style>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+/* 在 X 裡（見 x-app）：底部讓出 150px 之後，把畫面收緊，互相不疊到 */
+.in-x #pr #hold{max-width:min(100%,calc(26vh*16/9))}.in-x #now{padding-top:12px;font-size:min(6.2vw,30px)}.in-x #nx{padding-top:8px}.in-x #bar{background:linear-gradient(rgba(246,243,236,0),#f6f3ec 14px);padding:14px 10px 150px 50px;flex-wrap:nowrap;gap:0 14px;font-size:15px;white-space:nowrap}.in-x #bar .m{font-size:17px}.in-x #app{padding-top:calc(8px + env(safe-area-inset-top))}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas><div id="app"><h1 id="h"></h1><p class="i" id="sub"></p><div id="sl"><div id="im"><img alt=""><div id="lt"></div></div><div class="pg"><button type="button" id="pv"></button><span id="no"></span><button type="button" id="nt"></button></div></div><ol id="ls"></ol><textarea id="tx" hidden></textarea><div id="re" hidden></div></div>
@@ -93,11 +104,11 @@ function OhlLang(list, opt) {
   if (list.length < 2) return api;
 
   var css = document.createElement('style');
-  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:env(safe-area-inset-bottom);font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
+  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:var(--safe-b,env(safe-area-inset-bottom,0px));font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
     + '#lg.off{opacity:0;pointer-events:none}'
     + '#lg button{all:unset;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
     + '#lg svg{width:20px;height:20px;fill:currentColor;opacity:.62}#lg button:focus-visible{color:#ffb84d}'
-    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
+    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + var(--safe-b,env(safe-area-inset-bottom,0px))) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
     + '#lg .l button{flex:none;width:auto;height:48px;min-width:120px;justify-content:flex-start;color:#fff;filter:none}#lg .l button:first-child{margin-top:auto}#lg .l button[aria-current]{color:#ffb84d}#lg .l+.k{position:relative;color:#fff;filter:none}#lg .l+.k svg{opacity:1}'
     + '@media(max-height:430px){#lg .l button{height:44px;min-width:0}#lg .l{flex-wrap:wrap;align-content:flex-start;gap:0 28px}#lg .l button:first-child{margin-top:0}}@media(prefers-reduced-motion:reduce){#lg{transition:none}}';
   document.head.append(css);
@@ -148,7 +159,7 @@ function OhlMore(LK) {
   var WORD = { zh: '看別的作品', en: 'More like this', ja: 'ほかの作品', ko: '다른 작품', es: 'Más así', de: 'Mehr davon', fr: 'D’autres', vi: 'Tác phẩm khác' };
   var a = document.createElement('a'), css = document.createElement('style'), api = { show: show };
   if (window.top !== window) return api;
-  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
+  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:var(--safe-b,env(safe-area-inset-bottom,0px));height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
     + '#more.off{opacity:0;pointer-events:none;visibility:hidden}#more:focus-visible{outline:none;color:#ffb84d;opacity:1}@media(prefers-reduced-motion:reduce){#more{transition:none}}';
   document.head.append(css);
   a.id = 'more'; a.className = 'off';

@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script id="x-app">
+/* 在 X 的內建瀏覽器裡：它自己的按鈕和貼文面板蓋在網頁底部，剛打開時最多蓋住 142px，網頁量不到（使用者 2026-12-26 19:44 截圖）。
+   做法：把底部的安全區當成 150px，要按的、要讀的都跟著往上讓。正本 js/x-app.js，每個作品的 <head> 整段照抄（規格：tests/x-app.*）。
+   用法：樣式一律寫 var(--safe-b,env(safe-area-inset-bottom,0px))，不直接寫 env(safe-area-inset-bottom)；程式要算底部時用 window.SAFE_B（X 裡是 150，其他地方是 0）。 */
+window.SAFE_B = /TwitterAndroid|Twitter for i/.test(navigator.userAgent) ? 150 : 0;
+if (window.SAFE_B) { document.documentElement.classList.add('in-x'); document.documentElement.style.setProperty('--safe-b', '150px'); }
+</script>
 <title>聊天 · Chats</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="點進一個聊天，就是一個故事。 Every chat is a story. Tap one to open it.">
@@ -79,11 +86,11 @@ function OhlLang(list, opt) {
   if (list.length < 2) return api;
 
   var css = document.createElement('style');
-  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:env(safe-area-inset-bottom);font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
+  css.textContent = '#lg{position:fixed;z-index:9;left:calc(4px + env(safe-area-inset-left));bottom:var(--safe-b,env(safe-area-inset-bottom,0px));font:600 20px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;transition:opacity .4s}'
     + '#lg.off{opacity:0;pointer-events:none}'
     + '#lg button{all:unset;box-sizing:border-box;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;white-space:nowrap}'
     + '#lg svg{width:20px;height:20px;fill:currentColor;opacity:.62}#lg button:focus-visible{color:#ffb84d}'
-    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
+    + '#lg .l{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;box-sizing:border-box;padding:16px 16px calc(52px + var(--safe-b,env(safe-area-inset-bottom,0px))) calc(16px + env(safe-area-inset-left));overflow:auto;background:rgba(8,9,12,.8);touch-action:manipulation}'
     + '#lg .l button{flex:none;width:auto;height:48px;min-width:120px;justify-content:flex-start;color:#fff;filter:none}#lg .l button:first-child{margin-top:auto}#lg .l button[aria-current]{color:#ffb84d}#lg .l+.k{position:relative;color:#fff;filter:none}#lg .l+.k svg{opacity:1}'
     + '@media(max-height:430px){#lg .l button{height:44px;min-width:0}#lg .l{flex-wrap:wrap;align-content:flex-start;gap:0 28px}#lg .l button:first-child{margin-top:0}}@media(prefers-reduced-motion:reduce){#lg{transition:none}}';
   document.head.append(css);

@@ -193,3 +193,14 @@ input#nick, input.nick { font: 500 16px var(--body); color: var(--paper); backgr
 .friends li small { opacity: 0.65; font-size: 12px; margin-left: 6px; }
 .friends li b { font-size: 16px !important; }
 #friendsWrap { margin-top: 14px; }
+
+/* 在 X 裡（js/x-app.js）：底部讓出 150px 之後畫面矮很多。標題縮成小字，角落按鈕排成一列，選單在那一列上方捲動，互相不疊到。 */
+@media (orientation: portrait) {
+  .in-x .overlay { padding-top: max(16px, var(--safe-t)); }
+  .in-x .overlay h1 { font-size: 25px; }
+  .in-x .panel { gap: 9px; }
+  .in-x .seg button { padding: 9px 10px; font-size: 13px; }
+  .in-x #sStart, .in-x #sOver, .in-x #bOver { bottom: calc(var(--safe-b) + 56px); padding-bottom: 12px; touch-action: pan-y; }
+  .in-x .stage:has(.overlay:not([hidden])) .corner { flex-direction: row; gap: 8px; }
+  .in-x .stage:has(.overlay:not([hidden])) .foot { display: none; }
+}

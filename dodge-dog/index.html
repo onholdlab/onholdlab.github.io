@@ -1,4 +1,11 @@
 <!doctype html><html><head><meta charset=utf8><script id="own-domain">if(location.hostname==="onholdlab.github.io"){location.replace("https://onholdlab.com/dodge-dog/"+location.search+location.hash)}</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script id="x-app">
+/* 在 X 的內建瀏覽器裡：它自己的按鈕和貼文面板蓋在網頁底部，剛打開時最多蓋住 142px，網頁量不到（使用者 2026-12-26 19:44 截圖）。
+   做法：把底部的安全區當成 150px，要按的、要讀的都跟著往上讓。正本 js/x-app.js，每個作品的 <head> 整段照抄（規格：tests/x-app.*）。
+   用法：樣式一律寫 var(--safe-b,env(safe-area-inset-bottom,0px))，不直接寫 env(safe-area-inset-bottom)；程式要算底部時用 window.SAFE_B（X 裡是 150，其他地方是 0）。 */
+window.SAFE_B = /TwitterAndroid|Twitter for i/.test(navigator.userAgent) ? 150 : 0;
+if (window.SAFE_B) { document.documentElement.classList.add('in-x'); document.documentElement.style.setProperty('--safe-b', '150px'); }
+</script>
 <!-- share：由 scripts/covers.mjs 產生，要改文字或圖請改 cover.mjs -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="onholdlab">
@@ -16,7 +23,7 @@
 <link rel="icon" type="image/png" href="https://onholdlab.com/dodge-dog/icon.png">
 <link rel="apple-touch-icon" href="https://onholdlab.com/dodge-dog/icon.png">
 <!-- /share -->
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="inapp-lock">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--safe-b,env(safe-area-inset-bottom,0px))}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="inapp-lock">
 /* Threads / IG / FB 內建瀏覽器:鎖住整頁,手勢全部交給遊戲 */
 html,body{height:100%;overflow:hidden!important;overscroll-behavior:none}
 body{position:fixed;inset:0}
@@ -87,7 +94,7 @@ body{
 }
 #stage{
   position:fixed;inset:0;
-  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));
+  padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) var(--safe-b,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
   background:var(--ink);
   touch-action:none;
 }
@@ -132,7 +139,7 @@ function OhlMore(LK) {
   var WORD = { zh: '看別的作品', en: 'More like this', ja: 'ほかの作品', ko: '다른 작품', es: 'Más así', de: 'Mehr davon', fr: 'D’autres', vi: 'Tác phẩm khác' };
   var a = document.createElement('a'), css = document.createElement('style'), api = { show: show };
   if (window.top !== window) return api;
-  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
+  css.textContent = '#more{position:fixed;z-index:9;right:calc(14px + env(safe-area-inset-right));bottom:var(--safe-b,env(safe-area-inset-bottom,0px));height:44px;display:flex;align-items:center;font:600 15px/1 system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;letter-spacing:0;color:var(--lang-ink,inherit);filter:var(--lang-lift,none);opacity:.72;text-decoration:none;white-space:nowrap;transition:opacity .4s;-webkit-tap-highlight-color:transparent}'
     + '#more.off{opacity:0;pointer-events:none;visibility:hidden}#more:focus-visible{outline:none;color:#ffb84d;opacity:1}@media(prefers-reduced-motion:reduce){#more{transition:none}}';
   document.head.append(css);
   a.id = 'more'; a.className = 'off';
@@ -1293,7 +1300,7 @@ function drawPick(){
   cam.x=anim*16;cam.y=Math.sin(anim*0.2)*60;camSX=0;camSY=0;
   drawGround();setScreen();
   g.fillStyle='rgba(8,20,15,.4)';g.fillRect(0,0,W,H);
-  const k=clamp(Math.min(H*0.46/140,(W/2-22)/76),1.0,3.4),feetY=H*0.64;
+  const VH=H-SAFE_B,k=clamp(Math.min(VH*0.46/140,(W/2-22)/76),1.0,3.4),feetY=VH*0.64;
   for(let i=0;i<2;i++){
     const kind=i?'black':'gold',col=DOGC[kind].acc,cx=W*(i?0.73:0.27),hv=hover===i;
     const R=k*46,hop=hv?-Math.abs(Math.sin(anim*8))*5:0;
