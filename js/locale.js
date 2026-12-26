@@ -39,5 +39,5 @@
   try { var requested = new URLSearchParams(location.search).get('lang'); if (!hasSavedLanguage && valid(requested)) language = normalize(requested); } catch (_) {}
   window.OHLi18n = { t: t, setLanguage: setLanguage, get language() { return language; },
     legacy: function (lookup) { legacy = lookup; },
-    load: load, ready: Promise.all(['en', 'zh-Hant'].concat(language === 'en' || language === 'zh-Hant' ? [] : [language]).map(load)) };
+    load: load, ready: Promise.all(['en', 'zh-Hant', 'vi'].concat(language === 'en' || language === 'zh-Hant' || language === 'vi' ? [] : [language]).map(load)) };
 })();

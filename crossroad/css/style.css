@@ -91,6 +91,15 @@ body { background: var(--ink); color: var(--paper); font-family: var(--body); }
 .snd[aria-pressed="true"] .off, .snd[aria-pressed="false"] .on { display: none; }
 .sw { min-height: 44px; padding: 0 16px; font: 700 15px var(--body); letter-spacing: 0.08em; color: var(--paper); background: transparent; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 10px; cursor: pointer; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
 .sw:hover { background: rgba(255, 255, 255, 0.08); }
+.cr-lang { position: relative; }
+.cr-lang > button { display: inline-flex; align-items: center; gap: 6px; }
+.cr-lang > button::after { content: ""; width: 6px; height: 6px; border-right: 2px solid; border-bottom: 2px solid; transform: translateY(-2px) rotate(45deg); opacity: 0.75; }
+.cr-lang > button[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+.cr-lang-list { position: absolute; right: 0; bottom: calc(100% + 6px); min-width: 148px; max-height: min(320px, 60dvh); overflow-y: auto; display: grid; background: rgba(13, 16, 32, 0.94); border: 1px solid rgba(255, 255, 255, 0.16); padding: 4px; z-index: 20; }
+.cr-lang-list[hidden] { display: none; }
+.cr-lang-list button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: inherit; font: 600 15px var(--body); text-align: left; cursor: pointer; white-space: nowrap; }
+.cr-lang-list button:hover, .cr-lang-list button:focus-visible { color: var(--player); outline: none; }
+.cr-lang-list button[aria-pressed="true"] { color: var(--player); font-weight: 800; }
 .back { position: relative; z-index: 1; transition: background 0.15s, border-color 0.15s; }
 .back.arm { background: var(--stop); border-color: #fff; color: #fff; }
 .icon:focus-visible, .sw:focus-visible, .btn:focus-visible { outline: 2px solid var(--player); outline-offset: 3px; }

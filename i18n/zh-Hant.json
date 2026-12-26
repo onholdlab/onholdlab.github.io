@@ -88,7 +88,7 @@
   "privacy.microphone.browserRecognition": "拍手貓要你允許麥克風,用瀏覽器內建的語音辨識聽觸發詞。我們不錄音、不存聲音。",
   "privacy.microphone.provider": "語音辨識由瀏覽器提供,例如 Chrome 會交給 Google 處理,適用瀏覽器業者的政策。",
   "privacy.services.heading": "其他服務",
-  "privacy.services.providers": "網站放在 GitHub Pages;部分頁面從 Google Fonts、cdnjs 載入字型與程式;部分遊戲也上架在 itch.io。這些服務會依它們自己的政策處理連線資料(例如 IP 位址)。",
+  "privacy.services.providers": "網站放在 Cloudflare Pages;部分頁面從 Google Fonts、cdnjs 載入字型與程式;部分遊戲也上架在 itch.io。這些服務會依它們自己的政策處理連線資料(例如 IP 位址)。",
   "privacy.deletion.heading": "想查詢或刪除你的資料",
   "privacy.deletion.contact": "用<a href=\"../\">首頁</a>的回饋表單,或私訊 <a href=\"https://ig.me/m/onholdlab\" target=\"_blank\" rel=\"noopener\">Instagram @onholdlab</a>,告訴我們要刪的留言或排行榜暱稱。",
   "privacy.deletion.updates": "這份政策有變動時,會更新這一頁和上面的日期。"

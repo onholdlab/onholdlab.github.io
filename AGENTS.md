@@ -62,6 +62,7 @@
 - 語言順序：網址 `?lang=` → 親手選過的（`ohl_lang`，全站共用）→ 瀏覽器 → 英文。貼文用的 `/en/` 頁也要讓親手選過的語言優先。
 - 按鈕和說明文字要讓出左下角，320px 寬也不能疊到；背景會變色的頁面用 `--lang-ink`、`--lang-lift` 讓鍵看得見。
 - 新作品：放好鍵，在 `tests/lang-key-pages.*` 加上自己那一頁（規格：`tests/lang-key.*`、`tests/lang-key-pages.*`）。
+- 新增語言時（onholdlab 本人 2026-12-26 定案）：官網首頁、隱私權頁、`crossroad` 與所有既有七語作品（`firework`、`ring`、`relay-ai-guess`）都必須同步更新；`js/lang-key.js`、`js/more-key.js` 同步補齊名稱後放回每一頁。其他尚未多語的作品與 ONHOLDNEWS 不強制。
 
 ## 封面、分享資料、分頁圖示（onholdlab 本人 2026-12-23 同意）
 

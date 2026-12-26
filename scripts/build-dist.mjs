@@ -12,7 +12,7 @@ import { dirname } from 'node:path';
 
 export const REQUIRED = [
   'index.html', '404.html', 'sitemap.xml', 'works.json', 'works-i18n.json',
-  'js/feedback.js', 'js/locale.js', 'i18n/en.json', 'i18n/zh-Hant.json',
+  'js/feedback.js', 'js/locale.js', 'i18n/en.json', 'i18n/zh-Hant.json', 'i18n/vi.json',
   'devlog/index.html', 'devlog/en/index.html', 'privacy/index.html',
   'weekly/index.html', 'weekly/news.css', 'weekly/editorial.css', 'weekly/news.js', 'weekly/feed.xml',
   'weekly/en/index.html', 'weekly/en/feed.xml',
