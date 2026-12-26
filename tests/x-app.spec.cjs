@@ -20,7 +20,7 @@ const STATES = {
   rehearse: { 練習: page => page.click('#st') },
   firework: { 畫好: async page => { await page.mouse.move(80, 200); await page.mouse.down(); for (let i = 0; i < 20; i++) await page.mouse.move(80 + i * 9, 200 + Math.sin(i / 3) * 60); await page.mouse.up(); } },
   'wish-lamp': { 選願望: js(() => showChoices()) },
-  'midterm-sim': { 考試: js(() => start()) },
+  'midterm-sim': { 考試: async page => { await page.waitForFunction(() => { try { return sel, document.readyState !== 'loading'; } catch { return false; } }); await page.evaluate(() => start()); } },
   'crossroad/survive': { 開始: js(() => document.querySelector('#sStart .btn').click()) },
   ring: { 做成戒指: js(() => { if (!__ring.ok) return; for (let i = 0; i < 7; i++) __ring.hit(-.2 + i * .09, (i % 3 - 1) * .3, .6); __ring.finish(); for (let i = 0; i < 900 && __ring.S.mode !== 'ring'; i++) __ring.tick(50, 1, false); __ring.tick(50, 110, false); }) },
 };
@@ -63,18 +63,19 @@ for (const [os, userAgent] of Object.entries(UA)) for (const locale of ['zh-TW',
 // 對方正在輸入：回覆的選項和結局。時間用假的快轉，不畫圖
 test.describe('X typing', () => {
   test.use({ userAgent: UA.android, viewport: { width: 360, height: 632 }, hasTouch: true, isMobile: true });
-  for (const lang of ['zh', 'en']) test(`對方正在輸入 ${lang}：每次出現的回覆選項和結局都不會被蓋住`, async ({ page }) => {
+  for (const [lang, wide] of [['zh', ''], ['en', ''], ['en', '字比較寬的手機']]) test(`對方正在輸入 ${lang}${wide}：每次出現的回覆選項和結局都不會被蓋住`, async ({ page }) => {
     test.setTimeout(240000); await page.route(/goatcounter|zgo\.at/, r => r.abort());
     await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return k === 'webgl2' ? null : g.call(this, k, ...a); }; });
     await page.addInitScript(() => { let now = 0, q = [], id = 0, tm = []; performance.now = () => now; window.requestAnimationFrame = f => { q.push(f); return ++id; }; window.setTimeout = (f, ms = 0, ...a) => { tm.push({ t: now + ms, f, a, id: ++id }); return id; }; window.clearTimeout = i => { tm = tm.filter(x => x.id !== i); };
       window.__step = (ms, h = 50) => { const e = now + ms; while (now < e) { now += h; tm.sort((a, b) => a.t - b.t); while (tm.length && tm[0].t <= now) { const x = tm.shift(); x.f(...x.a); } const r = q; q = []; r.forEach(f => f(now)); } }; });
-    await page.goto('/typing/?lang=' + lang); let seen = 0;
+    await page.goto('/typing/?lang=' + lang); if (wide) await page.addStyleTag({ content: '#say button{letter-spacing:.09em}' }); let seen = 0;
     for (let i = 0; i < 900; i++) {
       const r = await page.evaluate(() => { __step(500); const s = $('#say'), end = phase === 'end' && $('#fin').classList.contains('on') && s.classList.contains('on'), open = s.classList.contains('on') || s.classList.contains('now');
         const low = open ? [...s.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().bottom)) : [], fin = end ? $('#fin').getBoundingClientRect() : null, top = low.length ? s.getBoundingClientRect().top : 0;
         const b = s.querySelector('button'); if (!end && !me && b && s.classList.contains('on') && (phase === 'said' || wt)) begin(b, b._s, 0, 0); return { end, low, fin: fin && [fin.top, fin.bottom], top, h: innerHeight }; });
       for (const y of r.low) { seen++; expect(y).toBeLessThanOrEqual(r.h - COVER); }
-      if (r.end) { expect(r.fin[0]).toBeGreaterThan(40); expect(r.fin[1]).toBeLessThanOrEqual(r.top + 1); await page.screenshot({ path: test.info().outputPath('end.png') }); expect(seen).toBeGreaterThan(0); return; }
+      if (r.end) { await page.waitForTimeout(300); Object.assign(r, await page.evaluate(() => { const f = $('#fin').getBoundingClientRect(); return { fin: [f.top, f.bottom], top: $('#say').getBoundingClientRect().top }; })); // 等瀏覽器排一次版再量
+        expect(r.fin[0]).toBeGreaterThan(40); expect(r.fin[1]).toBeLessThanOrEqual(r.top + 1); await page.screenshot({ path: test.info().outputPath('end.png') }); expect(seen).toBeGreaterThan(0); return; }
     }
     throw new Error('沒有走到結局');
   });
