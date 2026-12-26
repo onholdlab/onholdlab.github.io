@@ -3,7 +3,7 @@ window.LAB=T=>{
 const src='/lab-notes/same-prompt-same-picture-2026-12/site/img/',pad=i=>String(i).padStart(2,'0');
 const pic=(t,g,i)=>`<img src="${src}${t}-${g}-${pad(i)}.webp" width="480" height="270" alt="">`;
 const wall=(t,g,n,c,skip)=>`<div class="wl" style="--c:${c}">${Array.from({length:n},(_,i)=>i+1).filter(i=>i!==skip).map(i=>pic(t,g,i)).join('')}</div>`;
-const big=(t,n,top,skip)=>{const r=Array.from({length:n},(_,i)=>i+1).filter(i=>i!==skip&&!top.includes(i));return `<div class="wl" style="--c:2">${top.map(i=>pic(t,'direct',i)).join('')}</div><div class="wl sm" style="--c:${n>9?7:5}">${r.map(i=>pic(t,'direct',i)).join('')}</div>`};
+const big=(t,n,top,skip)=>{const r=Array.from({length:n},(_,i)=>i+1).filter(i=>i!==skip&&!top.includes(i));return `<div class="wl bg" style="--c:2">${top.map(i=>pic(t,'direct',i)).join('')}</div><div class="wl sm" style="--c:${n>9?7:5}">${r.map(i=>pic(t,'direct',i)).join('')}</div>`};
 const tags=(k,cls='')=>`<p class="tg ${cls}" data-k="${k[0]}">${k.slice(1).map(x=>`<span>${x}</span>`).join('')}</p>`;
 const prompt=`<div class="pr"><small>${T('pr_cap')}</small><b>${T('pr')}</b></div>`;
 const bar=(cls,k,name,v,w)=>`<div class="${cls}" data-k="${k}"><b>${name}</b><span>${v}</span><u style="--w:${w}%"></u></div>`;

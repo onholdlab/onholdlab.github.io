@@ -7,3 +7,5 @@
 .pr small{display:block;font-size:15px;color:var(--mut);margin-bottom:8px}.pr b{font-size:clamp(24px,6.8vw,34px);line-height:1.5;font-weight:900}
 .flow{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr);gap:6px;text-align:center;font-size:16px;font-weight:700}.flow>div{display:grid;gap:8px;align-content:start}.flow em{font:900 44px/1.2 "Noto Sans TC",sans-serif}.flow>u{text-decoration:none;font-size:20px;line-height:52px;color:var(--mut)}
 .br{display:grid;gap:34px}.br>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end;font-size:18px}.br b{font-weight:900;line-height:1.4}.br span{font-size:28px;font-weight:900;line-height:1.2}.br u{grid-column:1/-1;text-decoration:none;height:22px;border-radius:11px;background:linear-gradient(90deg,var(--org) var(--w),#0000 var(--w)),light-dark(#0002,#fff2)}
+/* 矮畫面：大圖縮小，讓圖下面的字留在畫面裡 */
+.wl.bg,.wl.sm{max-width:max(200px,min(100%,calc((100dvh - 440px)*1.35)))}#tour.x .wl.bg,#tour.x .wl.sm{max-width:min(100%,calc(100dvh - 330px))}

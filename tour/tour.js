@@ -3,9 +3,11 @@ OHLTour.open({ui, chapters:[段名], scenes:[{ch:第幾段, html:圖, steps:[{q:
 (() => {
 const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
 let root, cur;
+/* X 的內建瀏覽器：底部有它自己的按鈕和貼文面板，蓋在網頁上面，網頁量不到。說明和按鈕改放圖的上面，底部留給它。 */
+const inX = /TwitterAndroid|Twitter for i/.test(navigator.userAgent), COVER = inX ? 150 : 0;
 function make(ui) {
   root = el(`<div id="tour" role="dialog" aria-modal="true" hidden><div class="bar"><div class="chs"></div><button class="x"></button></div><div class="stage"><div class="scene"></div><div class="veil"><div class="frame"></div></div></div><div class="say" role="status"><p></p></div><div class="ctl"><button class="pv"></button><button class="nx"></button></div></div>`);
-  document.body.append(root);
+  root.classList.toggle('x', inX); document.body.append(root);
   const $ = s => root.querySelector(s);
   $('.x').onclick = () => close(); $('.nx').onclick = () => go(1); $('.pv').onclick = () => go(-1);
   $('.stage').onclick = () => { if (cur.k < cur.S.length - 1) go(1); };
@@ -27,7 +29,7 @@ function place(jump) {
   if (jump) f.style.transition = 'none';
   Object.assign(f.style, { left: x1 + 'px', top: y1 + 'px', width: x2 - x1 + 'px', height: y2 - y1 + 'px' });
   $('.veil').style.height = Math.max(st.clientHeight, $('.scene').offsetHeight) + 'px';
-  let t = st.scrollTop; if (y2 + 10 > t + st.clientHeight) t = y2 + 10 - st.clientHeight; if (y1 - 10 < t) t = y1 - 10; st.scrollTop = Math.max(0, t);
+  const H = st.clientHeight - COVER; let t = st.scrollTop; if (y2 + 10 > t + H) t = y2 + 10 - H; if (y1 - 10 < t) t = y1 - 10; st.scrollTop = Math.max(0, t);
   if (jump) { f.offsetWidth; f.style.transition = ''; }
 }
 /* 說明區固定成最長那句的高度，換步時圖不會上下跳 */
@@ -92,7 +94,7 @@ window.OHLTour = { open, news };
 /* 週報頁：網址是 /weekly/<日期>/ 或 /weekly/en/<日期>/，照頁面語言抓 /tour/ 底下的字。抓不到就維持原本的文章。 */
 const issue = location.pathname.match(/\/weekly\/(?:[a-z-]+\/)?(\d{4}-\d\d-\d\d)\/(?:index\.html)?$/i)?.[1];
 if (issue) {
-  const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tour/tour.css?v=20261226' });
+  const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/tour/tour.css?v=20261226b' });
   const styled = new Promise((ok, no) => { css.onload = ok; css.onerror = no; }); document.head.append(css);
   const lang = document.documentElement.lang, get = f => fetch(`/tour/${f}.json`).then(r => { if (!r.ok) throw r.status; return r.json(); });
   Promise.all([get(`ui.${lang}`), get(`news/${issue}/layout`), get(`news/${issue}/text.${lang}`), styled]).then(([ui, layout, text]) => {
