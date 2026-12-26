@@ -56,6 +56,7 @@
 
 - 藍框是「不要有框」的例外（本人 2026-12-26 08:12 同意），只用在帶看裡，而且只有那一條藍線：不加底色格子、旁邊不變暗。入口是藍色的字，沒有底色。
 - 程式和框的位置只有一份，字每種語言一個檔、編號相同：`tour/tour.js`（引擎）、`tour/news/<日期>/layout.json`＋`text.<語言>.json`、`tour/labs/<實驗>/scene.js`＋`page.tmpl`＋`text.<語言>.json`。程式檔裡不寫要翻譯的字。
+- X 的內建瀏覽器底部有它自己的按鈕和貼文面板，剛打開時最多蓋住 142px，網頁量不到（使用者 2026-12-26 19:44 截圖）。在 X 裡帶看改成「說明、按鈕在上，圖在下」，底部留 150px；其他瀏覽器照舊（規格：`tests/tours-x-app.spec.cjs`）。英文的字用直引號，彎引號在手機上會變寬（規格：`tests/tours-quotes.test.mjs`）。
 - 加一種語言：`scripts/tours.mjs` 的 `LANGS` 加一列，補 `ui.<語言>.json` 和每個 `text.<語言>.json`；`node scripts/tours.mjs` 會列出漏翻、太長、框超出圖的地方。
 - 每一期週報都要有帶看，中英文頁的 `</head>` 前載入 `/tour/tour.js`（規格：`tests/tours.*`）。寫法見 onholdlab/rules 的 `library/data/ideation/2026-12-26-tours/BRIEF.md`。
 - 實驗的帶看頁在部署時產生：`/lab-notes/<資料夾>/tour/`（中文）、`tour/en/`（英文），文章頁標題下有連結。

@@ -14,6 +14,9 @@ position:fixed;inset:0;z-index:99;background:var(--bg);color:var(--ink);display:
 #tour .say{flex:none;background:var(--b);color:#fff}#tour .say p{max-width:720px;margin:0 auto;padding:14px 20px;min-height:118px;font-size:clamp(19px,5vw,23px);line-height:1.55;font-weight:500;display:grid;align-content:center;text-wrap:pretty}
 #tour .ctl{flex:none;display:flex;gap:10px;width:100%;max-width:720px;margin:0 auto;padding:10px 18px calc(12px + env(safe-area-inset-bottom,0px))}
 #tour .ctl button{min-height:54px;font-weight:700;font-size:18px;padding:0 14px}#tour .ctl .nx{flex:1;border-radius:15px;background:var(--b);color:#fff}#tour .nx small{font-size:14px;font-weight:400;opacity:.85;margin-left:10px}#tour .nx:focus-visible{color:#fff;filter:brightness(1.2)}#tour button:disabled{opacity:.35}
+/* 在 X 的內建瀏覽器裡：段落 → 說明 → 按鈕 → 圖；圖可以捲，底下留 150px 給 X 的面板 */
+#tour.x .say{order:1}#tour.x .ctl{order:2;padding:8px 18px}#tour.x .stage{order:3}#tour.x .scene{align-content:start;padding:12px 18px 150px}
+#tour.x .say p{font-size:17px;line-height:1.5;padding:10px 18px;min-height:0}#tour.x .ctl button{min-height:48px}
 /* News 的圖和「在哪玩」 */
 #tour .fig{margin:0;padding:0;max-width:none;background:none}#tour .fig svg{display:block;width:100%;height:auto;margin:auto;overflow:hidden}
 #tour .fig .f{fill:var(--tag)}#tour .fig.norect rect.s:not(.f),#tour .fig.nobox rect.s{stroke:none}#tour .fig.nobox rect.f{fill:none}

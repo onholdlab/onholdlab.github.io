@@ -9,7 +9,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const L = createRequire(import.meta.url)('../lab-notes/lab-notes.js');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const V = '20261226';
+const V = '20261226b';
 export const LANGS = {
   'zh-Hant': { weekly: 'weekly', path: '', back: '← 讀文章', max: 75 },
   en: { weekly: 'weekly/en', path: 'en/', back: '← Read the article', name: 'English', max: 190 },
