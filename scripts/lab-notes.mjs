@@ -30,7 +30,7 @@ async function walk(dir, base = '') {
   return out;
 }
 
-function articleDoc({ lang, slug, main, title, description, canonical, alternates }) {
+function articleDoc({ lang, slug, main, title, description, canonical, alternates, image }) {
   const esc = L.esc;
   const alt = alternates.map(a => `<link rel="alternate" hreflang="${a.lang}" href="https://onholdlab.com${a.href}">`).join('\n');
   return `<!doctype html>
@@ -47,7 +47,7 @@ ${alt}
 <meta property="og:title" content="${esc(title)}｜ONHOLDLAB LAB NOTES">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="https://onholdlab.com${canonical}">
-<meta property="og:image" content="https://onholdlab.com/assets/site/og.jpg">
+<meta property="og:image" content="https://onholdlab.com${esc(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -89,6 +89,17 @@ export async function renderLabNotes(dir, { shell, shellEn = null }) {
     const en = await first(folder, rel(src.en));
     const hasSite = existsSync(join(folder, 'site')) && (await lstat(join(folder, 'site'))).isDirectory();
     const base = `/lab-notes/${slug}/`;
+    if (hasSite) {
+      for (const rel of await walk(join(folder, 'site'))) {
+        const out = `lab-notes/${slug}/site/${rel}`;
+        if (isPublicPath(out)) files.set(out, await readFile(join(folder, 'site', rel)));
+      }
+    }
+    // Only link images included in the published files for this note.
+    const shareImage = lang => {
+      const path = site(lang === 'en' ? 'share-en.jpg' : 'share.jpg');
+      return path && files.has(path.slice(1)) ? path : '/assets/site/og.jpg';
+    };
     const pages = { '': '/lab-notes/', 'README.md': '/lab-notes/', 'README.zh-Hant.md': '/lab-notes/', [`${slug}/${zh.path}`]: base };
     if (en) pages[`${slug}/${en.path}`] = `${base}en/`;
     const site = sub => (hasSite ? `${base}site/${sub}` : null);
@@ -105,7 +116,7 @@ export async function renderLabNotes(dir, { shell, shellEn = null }) {
     const tour = tours.includes(slug) && en;
     const withLink = async (main, lang) => (tour ? main.replace('<article class="article-prose note-body">', await tourLink({ slug, lang }) + '<article class="article-prose note-body">') : main);
     files.set(`lab-notes/${slug}/index.html`, articleDoc({
-      lang: 'zh', slug, title: L.plain(zp.title || slug), description: summary || L.plain(zp.title), canonical: base, alternates,
+      lang: 'zh', slug, title: L.plain(zp.title || slug), description: summary || L.plain(zp.title), canonical: base, alternates, image: shareImage('zh'),
       main: await withLink(L.articleMain({ lang: 'zh', slug, parsed: zp, date, siteHref, otherHref: en ? `${base}en/` : '',
         link: L.makeLinker({ from: `${slug}/${zh.path}`, slug, pages, site }) }), 'zh-Hant'),
     }));
@@ -116,7 +127,7 @@ export async function renderLabNotes(dir, { shell, shellEn = null }) {
       enSummary = L.summaryFromIndex(indexEnMd, slug) || (zhHant != null ? L.parse(await read(join(folder, 'README.md'))).summary : '') || ep.summary;
       enTitle = L.plain(ep.title);
       files.set(`lab-notes/${slug}/en/index.html`, articleDoc({
-        lang: 'en', slug, title: enTitle || slug, description: ep.summary || enTitle, canonical: `${base}en/`, alternates,
+        lang: 'en', slug, title: enTitle || slug, description: ep.summary || enTitle, canonical: `${base}en/`, alternates, image: shareImage('en'),
         main: await withLink(L.articleMain({ lang: 'en', slug, parsed: ep, date, siteHref, otherHref: base,
           link: L.makeLinker({ from: `${slug}/${en.path}`, slug, pages, site }) }), 'en'),
       }));
@@ -124,13 +135,7 @@ export async function renderLabNotes(dir, { shell, shellEn = null }) {
     if (tour) for (const [lang, src2, sub] of [['zh-Hant', zh, ''], ['en', en, 'en/']]) {
       const p = L.parse(src2.text);
       const article = `<p><strong>${L.inline(p.title, x => x)}</strong></p>\n<p>ONHOLDLAB　${L.esc(date)}</p>\n` + L.render(p.body, L.makeLinker({ from: `${slug}/${src2.path}`, slug, pages, site })).replace(/<(\/?)h2>/g, '<$1h3>');
-      files.set(`lab-notes/${slug}/tour/${sub}index.html`, await tourPage({ slug, lang, article }));
-    }
-    if (hasSite) {
-      for (const rel of await walk(join(folder, 'site'))) {
-        const out = `lab-notes/${slug}/site/${rel}`;
-        if (isPublicPath(out)) files.set(out, await readFile(join(folder, 'site', rel)));
-      }
+      files.set(`lab-notes/${slug}/tour/${sub}index.html`, await tourPage({ slug, lang, article, image: shareImage(lang) }));
     }
     notes.push({ slug, date, title: zp.title, summary, href: base, en: en ? { title: enTitle, summary: enSummary, href: `${base}en/` } : null });
   }

@@ -74,7 +74,7 @@ export async function checkTours(root = ROOT) {
 }
 
 // 實驗的帶看頁。article＝公開文章轉好的 HTML（版面裡有 <!--ARTICLE--> 才會放進去）。
-export async function tourPage({ slug, lang, article = '', root = ROOT }) {
+export async function tourPage({ slug, lang, article = '', image = '/assets/site/og.jpg', root = ROOT }) {
   const d = join(root, 'tour/labs', slug), t = await json(join(d, `text.${lang}.json`)), ui = await json(join(root, 'tour', `ui.${lang}.json`));
   const base = `/lab-notes/${slug}/`, at = l => `${base}tour/${LANGS[l].path}`, esc = L.esc;
   let body = (await text(join(d, 'page.tmpl'))).replace(/\{\{(\w+)\}\}/g, (_, k) => t[k] ?? '');
@@ -95,7 +95,7 @@ ${Object.keys(LANGS).map(l => `<link rel="alternate" hreflang="${l}" href="https
 <meta property="og:title" content="${esc(t.title)}">
 <meta property="og:description" content="${esc(t.desc)}">
 <meta property="og:url" content="https://onholdlab.com${at(lang)}">
-<meta property="og:image" content="https://onholdlab.com/assets/site/og.jpg">
+<meta property="og:image" content="https://onholdlab.com${esc(image)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="/tour/lab.css?v=${V}">
