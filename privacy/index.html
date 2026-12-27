@@ -25,6 +25,8 @@ a{color:var(--accent);text-decoration:none}
 </style>
 <script data-goatcounter="https://onholdlab.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../js/site-picker.css">
+<script src="../js/site-picker.js"></script>
 </head>
 <body>
 <main>
@@ -395,6 +397,7 @@ for(const attr of ['aria-label','placeholder','alt','title','content'])document.
   apply();
  };
  apply();
+ if(window.sitePicker) sitePicker(document.getElementById('lang'));
 })();
 
 });
