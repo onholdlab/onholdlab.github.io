@@ -10,18 +10,19 @@
      cells：<名字>.json，每一格一個字、一個顏色 */
 (()=>{'use strict';
 const LOW=.12,GAP=8,H=72,MONO='ui-monospace,Menlo,"Roboto Mono","DejaVu Sans Mono",Consolas,monospace';
-const still=matchMedia('(prefers-reduced-motion:reduce)'),base=new URL('../assets/bands/',document.currentScript.src);
+const still=matchMedia('(prefers-reduced-motion:reduce)'),me=document.currentScript.src,
+ file=n=>new URL('../assets/bands/'+n+new URL(me).search,me); // 素材帶著和這支程式同一個版號，瀏覽器不會拿舊程式配新圖
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,noise=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
 /* ---------- 兩種素材：fit(空位左, 空位右, 解析度) 決定放哪裡、多大；回傳 [左, 上, 寬, 高]，空位不夠回傳 null ---------- */
 const load={
  /* 戒指：作品自己的程式算出來的每一格，透明底，排成一張 */
- async sheet(name){const u=new URL(name+'.webp',base),[m,img]=await Promise.all([fetch(new URL(name+'.json',base)).then(r=>r.json()),
+ async sheet(name){const u=file(name+'.webp'),[m,img]=await Promise.all([fetch(file(name+'.json')).then(r=>r.json()),
    fetch(u).then(r=>r.blob()).then(b=>createImageBitmap(b)).catch(()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}))]); // 先在背景解開，第一格才不會頓一下
   return()=>{let k=1;return{fps:m.fps,seq:m.seq,still:m.still,
    fit(l,r){const z=r-l;k=clamp(z/m.cssW);const c=r-clamp(z/2,m.cssW*k/2,64),w=m.cssW*k,h=m.cssH*k;return z<m.cssW*.6?null:[c-w/2,(H-h)/2,w,h]},
    draw(x,f,s){x.imageSmoothingQuality='high';x.drawImage(img,f%m.cols*m.w,(f/m.cols|0)*m.h,m.w,m.h,0,0,x.canvas.width,x.canvas.height)}}}},
  /* 鵝：不是圖片，是每一格一個字、一個顏色，在你的螢幕上真的畫成字。流光碰到空位的邊就一格一格散掉 */
- async cells(name){const D=await fetch(new URL(name+'.json',base)).then(r=>r.json()),bin=Uint8Array.from(atob(D.z),c=>c.charCodeAt(0));
+ async cells(name){const D=await fetch(file(name+'.json')).then(r=>r.json()),bin=Uint8Array.from(atob(D.z),c=>c.charCodeAt(0));
   const raw=new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()),{w,h}=D,N=w*h;
   const rgb=D.pal.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))),ink=rgb.map(v=>`rgb(${v.map(a=>Math.min(255,a*1.2|0))})`),bg=rgb.map(v=>{const k=.12+.5*Math.pow(Math.max(...v)/255,2.4);return`rgb(${v.map(a=>Math.max(4,a*k|0))})`});
   return()=>{let a=4,b=6,on=null,i0=0,i1=w;return{fps:D.fps,n:D.n,still:D.still,
