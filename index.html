@@ -179,6 +179,9 @@ button{font:inherit;color:inherit}
 .show{grid-area:show;margin:0;display:grid;gap:6px}
 .h3{font:700 14px/1.3 var(--f-body);color:var(--muted);margin:0}
 .news li a{ display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:56px;padding:8px 2px;text-decoration:none }
+/* 主推作品那一條的動態畫面（js/bands.js） */
+.news li a.has-band{position:relative;isolation:isolate;min-height:72px}
+.news .band{position:absolute;right:0;z-index:-1;pointer-events:none}
 .news li a:hover .t{ color:var(--accent) }
 .news .k{font:700 12px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--muted)}
 .news .t{font:700 17px/1.3 var(--f-disp);overflow-wrap:anywhere}
@@ -384,6 +387,7 @@ body{min-height:calc(100dvh + 2px)}
 
 <script src="js/feedback.js"></script>
 <script src="js/locale.js"></script>
+<script src="js/bands.js"></script>
 <script>OHLi18n.ready.then(()=>{
 
 (()=>{
@@ -452,7 +456,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),vi:localeView('vi'),ja:{
  orDm:'<a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">InstagramのDM</a>でもどうぞ。',
  notConfigured:'フィードバック機能はまだつながっていません。',rateLimited:'10分以内に送りすぎです。少し時間をおいてどうぞ。',invalid:'長すぎるか形式が違います。短くしてもう一度。',network:'送れませんでした。通信の問題かもしれません。',
  adAria:'広告をたたく：',numAria:'今日は新作ある？',newToday:'今日は新作あり！',noneToday:'今日はまだ新作なし',lastAgo:n=>'前回：'+n+'日前',privacy:'プライバシーポリシー',
- types:{'遊戲':'ゲーム','工具':'ツール','作品':'作品'}
+ types:{'遊戲':'ゲーム','工具':'ツール','作品':'インタラクティブ'}
 },ko:{
  title:'onholdlab 대기실',desc:'onholdlab 대기실: 혼자 AI로 아이디어를 작품으로 만드는 곳.',
  brandSub:'대기실',latestLab:'방금 완성',bellLab:'벨',bellAria:'벨을 눌러 창을 열고 최신 작품 보기',
@@ -464,7 +468,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),vi:localeView('vi'),ja:{
  orDm:' <a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">Instagram DM</a>으로도 괜찮아요.',
  notConfigured:'피드백 기능이 아직 연결되지 않았어요.',rateLimited:'10분 안에 너무 많이 보냈어요. 잠시 후 다시 해 주세요.',invalid:'너무 길거나 형식이 맞지 않아요. 줄여서 다시 보내 주세요.',network:'보내지 못했어요. 네트워크 문제일 수 있어요.',
  adAria:'광고 쳐 내기: ',numAria:'오늘 새 작품 있나요?',newToday:'오늘 새 작품 있어요!',noneToday:'오늘은 아직 새 작품 없음',lastAgo:n=>'지난 작품: '+n+'일 전',privacy:'개인정보 처리방침',
- types:{'遊戲':'게임','工具':'도구','作品':'작품'}
+ types:{'遊戲':'게임','工具':'도구','作品':'인터랙티브'}
 },es:{
  title:'onholdlab · La sala de espera',desc:'onholdlab, la sala de espera: una persona convirtiendo ideas en obras con IA.',
  brandSub:'La sala de espera',latestLab:'Recién terminado',bellLab:'Timbre',bellAria:'Toca el timbre para abrir la ventana y ver lo último',
@@ -476,7 +480,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),vi:localeView('vi'),ja:{
  orDm:' También puedes <a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">escribirnos por Instagram</a>.',
  notConfigured:'Las opiniones aún no están conectadas.',rateLimited:'Demasiados mensajes en 10 minutos. Prueba más tarde.',invalid:'Demasiado largo o con formato incorrecto. Acórtalo y vuelve a intentarlo.',network:'No se envió; puede ser un problema de red.',
  adAria:'Tirar anuncio: ',numAria:'¿Hay algo nuevo hoy?',newToday:'¡Obra nueva hoy!',noneToday:'Hoy aún no hay nada nuevo',lastAgo:n=>'La última: hace '+n+(n===1?' día':' días'),privacy:'Política de privacidad',
- types:{'遊戲':'Juego','工具':'Herramienta','作品':'Obra'}
+ types:{'遊戲':'Juego','工具':'Herramienta','作品':'Interactivo'}
 },de:{
  title:'onholdlab · Das Wartezimmer',desc:'onholdlab, das Wartezimmer: eine Person, die mit KI Ideen in Werke verwandelt.',
  brandSub:'Das Wartezimmer',latestLab:'Gerade fertig',bellLab:'Klingel',bellAria:'Klingeln, um das Fenster zu öffnen und das neueste Werk zu sehen',
@@ -488,7 +492,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),vi:localeView('vi'),ja:{
  orDm:' Du kannst uns auch <a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">auf Instagram schreiben</a>.',
  notConfigured:'Feedback ist noch nicht angeschlossen.',rateLimited:'Zu viele Nachrichten in 10 Minuten. Versuch es später noch einmal.',invalid:'Zu lang oder falsches Format. Kürzen und noch einmal senden.',network:'Hat nicht geklappt, vielleicht ein Netzwerkproblem.',
  adAria:'Anzeige weghauen: ',numAria:'Gibt es heute etwas Neues?',newToday:'Heute ein neues Werk!',noneToday:'Heute noch nichts Neues',lastAgo:n=>'Das letzte: vor '+n+(n===1?' Tag':' Tagen'),privacy:'Datenschutz',
- types:{'遊戲':'Spiel','工具':'Tool','作品':'Werk'}
+ types:{'遊戲':'Spiel','工具':'Tool','作品':'Interaktiv'}
 },fr:{
  title:'onholdlab · La salle d’attente',desc:'onholdlab, la salle d’attente : une personne qui transforme des idées en œuvres avec l’IA.',
  brandSub:'La salle d’attente',latestLab:'Tout juste fini',bellLab:'Sonnette',bellAria:'Sonne pour ouvrir la fenêtre et voir la dernière œuvre',
@@ -500,7 +504,7 @@ const T={zh:localeView('zh-Hant'),en:localeView('en'),vi:localeView('vi'),ja:{
  orDm:' Tu peux aussi <a href="https://ig.me/m/onholdlab" target="_blank" rel="noopener">nous écrire sur Instagram</a>.',
  notConfigured:'Le formulaire n’est pas encore activé.',rateLimited:'Trop de messages en 10 minutes. Réessaie plus tard.',invalid:'Trop long ou mauvais format. Raccourcis et réessaie.',network:'Ça n’est pas parti, peut-être un souci de réseau.',
  adAria:'Faire tomber la pub : ',numAria:'Du nouveau aujourd’hui ?',newToday:'Nouvelle œuvre aujourd’hui !',noneToday:'Rien de nouveau aujourd’hui',lastAgo:n=>'La dernière : il y a '+n+(n===1?' jour':' jours'),privacy:'Politique de confidentialité',
- types:{'遊戲':'Jeu','工具':'Outil','作品':'Œuvre'}
+ types:{'遊戲':'Jeu','工具':'Outil','作品':'Interactif'}
 }};
 const LANGS=[['zh',OHLi18n.t('language.traditionalChinese')],['en',OHLi18n.t('language.english')],['ja','日本語'],['ko','한국어'],['es','Español'],['de','Deutsch'],['fr','Français'],['vi','Tiếng Việt']],okL=k=>LANGS.some(x=>x[0]===k);
 let lang=OHLi18n.language==='zh-Hant'?'zh':OHLi18n.language;
@@ -554,9 +558,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* 英文頁:作品有英文名稱/介紹就用,沒有就顯示中文 */
 const LO={zh:'中文限定',en:'Chinese only',ja:'中国語のみ',ko:'중국어 전용',es:'Solo en chino',de:'Nur Chinesisch',fr:'Chinois uniquement',vi:'Chỉ tiếng Trung'};
 const UPDATED='2026-12-26'; // 由 scripts/updates.mjs 寫入，不要手改
+const BANDS={'/ring/':'ring'}; // 主推哪幾款、各用 assets/bands/ 的哪一段
 function drawNews(list){newsData=list;
  const pick=n=>{const tr=n.translations&&n.translations[lang];return tr?[tr.title,tr.blurb]:lang!=='zh'&&n.title_en?[n.title_en,n.blurb_en||'']:[n.title,n.blurb]};
  $('news').innerHTML=list.map((n,i)=>{const[ti,bl]=pick(n);return `<li><a href="${esc(n.url)}" target="_blank" rel="noopener"><span class="k">${String(list.length-i).padStart(2,'0')}</span><span class="t">${esc(ti)}${bl?`<small>${esc(bl)}</small>`:''}</span><span class="tys">${n.lang_only==='zh'?`<span class="lo">${esc(LO[lang]||LO.en)}</span>`:''}<span class="ty">${esc(t('types')[n.type]||n.type)}</span></span></a></li>`}).join('')+`<li class="old">${esc(t('older'))}</li><li class="upd"><a href="${(lang==='zh'?'devlog/':'devlog/en/')+'#updates'}">${lang==='zh'?'開發資訊・最近更新':'Release notes, last updated'} ${UPDATED.slice(5)} →</a></li>`;
+ if(window.OhlBands)OhlBands($('news'),BANDS);
  if(list[0]){$('latest').textContent=pick(list[0])[0];$('latest').href=list[0].url}}
 applyLangHooks.push(()=>{if(newsData)drawNews(newsData)});
 drawNews(NEWS);
