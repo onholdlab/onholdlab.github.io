@@ -21,9 +21,10 @@ test('每則都有日期、中文、英文、出處；同一作品同一天只�
   }
 });
 
-test('只寫首頁清單上的作品（存貨、Steam 遊戲不會出現），清單上每件都有', () => {
+test('收錄官網和首頁作品，排除未列出的遊戲', () => {
   const listed = works.map(w => w.repo);
-  for (const u of updates) assert.ok(listed.includes(u.work), `${u.work} 不在 works.json`);
+  assert.ok(updates.some(u => u.work === 'site'));
+  for (const u of updates) assert.ok(u.work === 'site' || listed.includes(u.work), `${u.work} 不在 works.json`);
   for (const r of listed) assert.ok(updates.some(u => u.work === r), `${r} 還沒有任何一則更新`);
 });
 
