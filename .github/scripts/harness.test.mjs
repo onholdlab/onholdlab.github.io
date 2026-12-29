@@ -28,11 +28,13 @@ function fixture(t) {
 
 for (const [name, change, status, labels = []] of [
   ['allows insertion in an existing test', ({ write }) => write(testPath, 'first\nnew\nsecond\n'), 0],
+  ['rejects new skip directive in an existing test', ({ write }) => write(testPath, original + 'test.skip("x");\n'), 1],
+  ['guards reviewer instructions', ({ write }) => write('AGENTS.md', 'different'), 1],
   ['allows a new test', ({ write }) => write(`${testDir}/new.test.mjs`, original), 0],
   ['rejects rewriting a Unicode test path', ({ write }) => write(testPath, 'first\nchanged\n'), 1],
   ['rejects moving a test out of the test folder', ({ cwd }) => renameSync(join(cwd, testPath), join(cwd, 'other.mjs')), 1],
   ['rejects a new harness file', ({ write }) => write('.github/workflows/new.yml', 'name: new\n'), 1],
-  ['allows a reviewed harness change', ({ write }) => write('.github/workflows/new.yml', 'name: new\n'), 0, ['harness-reviewed']]
+  ['rejects a label without commit-specific review', ({ write }) => write('.github/workflows/new.yml', 'name: new\n'), 1, ['harness-reviewed']]
 ]) {
   test(`CI guard ${name}`, (t) => {
     const repo = fixture(t);
@@ -86,4 +88,29 @@ test('local guard allows appending to a test file without a trailing newline', (
   }).stdout || '{}').hookSpecificOutput?.permissionDecision;
   assert.equal(run('first\nsecond\nthird\n'), undefined);
   assert.equal(run('first\nsecondX\n'), 'deny');
+});
+
+test('review decisions use the exact commit, role, current verdict and supporting evidence', async () => {
+  const { decide, needsSecond } = await import('./review.mjs');
+  const sha='a'.repeat(40);
+  const review=(id, verdict='approve', head=sha)=>({user:{id}, body:'guard-review '+head+' '+verdict+'\nspec: spec X\nchange: remove link\nevidence: tests/devlog'});
+  const run=(comments,level=1,ids='1,2,3,4')=>decide({comments,level,sha,ids,owner:1,author:2});
+  assert.equal(run([],0),true);
+  assert.equal(run([review(3)]),true);
+  assert.equal(run([review(3)],1,''),false);
+  for(const c of [review(1),review(2),review(5),review(3,'approve','b'.repeat(40)),{...review(3),body:'guard-review '+sha+' approve'}]) assert.equal(run([c]),false);
+  assert.equal(run([review(3),review(3)],2),false);
+  assert.equal(run([review(3),review(4)],2),true);
+  assert.equal(run([review(3),review(4,'escalate')]),false);
+  assert.equal(run([review(3),review(4,'reject')]),false);
+  assert.equal(run([review(3),review(3,'reject')]),false);
+  assert.equal(run([review(3),review(4)],3),false);
+  assert.equal(run([review(3,'owner-approve')],3),false);
+  assert.equal(run([review(1,'owner-approve')],3),true);
+  assert.equal(run([review(1,'owner-approve'),review(1,'owner-reject')]),false);
+  assert.equal(run([review(1,'owner-approve','b'.repeat(40))],3),false);
+  assert.equal(needsSecond('+test.skip("x", fn)'),true);
+  assert.equal(needsSecond('-assert.equal(x,1)\n+return;'),true);
+  assert.equal(needsSecond('-expect(width).toBeLessThan(320)\n+expect(width).toBeLessThan(420)'),true);
+  assert.equal(needsSecond('-assert.equal(a,b)\n+assert.equal(a,c)'),false);
 });

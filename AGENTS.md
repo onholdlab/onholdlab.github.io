@@ -14,18 +14,17 @@
 - 不算純視覺（照上面 1→2→3 走）：會改到資料、計數、儲存、連結或跳轉、能不能點、文字內容或翻譯、版面在手機上會不會壞掉的改動。
 - 純視覺調整仍要：既有測試全部通過，並實際截圖看過改動後的畫面；PR 描述註明「純視覺調整，未加新測試」。
 
-## 測試只能新增
+## 測試與規格一起審查
 
-- 既有測試不能改寫或刪除。測試沒過要修的是程式碼，不是測試。
-- 如果認為測試本身寫錯了，停下來說明是哪一條、為什麼錯、規格該怎麼改，由使用者決定。
-- CI 的 test-guard 會擋：PR 改寫、刪除或搬移既有測試，或新增、修改 harness 檔案（`.claude/hooks/`、`.claude/settings.json`、`.github/workflows/`、`.github/scripts/`、`playwright.config.cjs`、`tests/server.cjs`），都要使用者在 PR 加上 `harness-reviewed` 標籤才會通過。
-- 要檢查的頁面清單與 inapp-lock 規則在 `.claude/hooks/config.json` 的 `site`（harness 檔案）。新增頁面時請使用者加進去。
+- 既有規格仍有效時，測試失敗要修程式碼。不得為了變綠放寬規格。只新增測試照常跑 CI。
+- 已確認的需求變更若牴觸舊測試，先列出舊保障與替代驗證，再調整測試。由獨立審查者核對本次提交。移除或放寬保障須兩位獨立審查者。看不出需求是否改變，先問使用者。
+- 詳見 [.github/scripts/REVIEW.md](.github/scripts/REVIEW.md)。實作者不能代審查者送出結論。改檢查器或這份規則、出現爭議，交給使用者本人。舊標籤不再代表批准。
 
 ## 自動檢查（harness）
 
 - 每個 PR 都會在 GitHub Actions 跑 `test`：harness 自我測試 → 靜態規則（`tests/site-rules.test.mjs`：本機檔案不 404、不用 100vh、og:image 絕對網址、inapp-lock）→ 既有測試 → Playwright 煙霧測試（每頁手機與桌面寬度都能開、沒有 JS 錯誤）。
 - `test-guard` 要等它合併進 `main` 之後，才會檢查之後送往 `main` 的 PR。有紅叉就不要合併；要讓紅叉真的擋住合併，需在 GitHub 另設分支保護。
-- `test-guard` 由 `guard-trigger`（`pull_request`，空工作、無權限）跑完後以 `workflow_run` 啟動，程式與設定一律來自 `main`（2026-12-22 起；之前的 `pull_request_target` 自 2026-12-02 被 GitHub 在公開 repo 預設封鎖，12-19 起每次 startup_failure）。改 `test-guard.yml` 的 PR 本身不會被新版檢查到，要合併後才生效。
+- `test-guard` 由 `guard-trigger`（`pull_request`，空工作、無權限）跑完後以 `workflow_run` 啟動，也會在審查留言變動時重跑，程式與設定一律來自 `main`（2026-12-22 起；之前的 `pull_request_target` 自 2026-12-02 被 GitHub 在公開 repo 預設封鎖，12-19 起每次 startup_failure）。改 `test-guard.yml` 的 PR 本身不會被新版檢查到，要合併後才生效。
 - 本機第一次跑：在專案資料夾執行 `npm i --no-save @playwright/test@1.56.1`，之後 `node --test && node i18n/check.mjs && npx playwright test`。需要電腦上有 Google Chrome。
 
 ## 部署（onholdlab.com）
