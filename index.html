@@ -564,7 +564,7 @@ const NEWS=[
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 英文頁:作品有英文名稱/介紹就用,沒有就顯示中文 */
 const LO={zh:'中文限定',en:'Chinese only',ja:'中国語のみ',ko:'중국어 전용',es:'Solo en chino',de:'Nur Chinesisch',fr:'Chinois uniquement',vi:'Chỉ tiếng Trung'};
-const UPDATED='2026-12-26'; // 由 scripts/updates.mjs 寫入，不要手改
+const UPDATED='2026-12-28'; // 由 scripts/updates.mjs 寫入，不要手改
 const BANDS={'/chats/':['cells','goose'],'/ring/':['sheet','ring']}; // 主推哪幾款、各用 assets/bands/ 的哪一段
 function drawNews(list){newsData=list;
  const pick=n=>{const tr=n.translations&&n.translations[lang];return tr?[tr.title,tr.blurb]:lang!=='zh'&&n.title_en?[n.title_en,n.blurb_en||'']:[n.title,n.blurb]};

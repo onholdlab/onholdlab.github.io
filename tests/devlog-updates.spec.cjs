@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 // 規格：更新可以按作品看，網址帶得走；首頁入口連到更新區；窄手機不超出畫面。
-for (const [path, all] of [['/devlog/', '全部作品'], ['/devlog/en/', 'All works']]) {
+for (const [path, all] of [['/devlog/', '全部更新'], ['/devlog/en/', 'All updates']]) {
   test(`${path} 按作品看、看回全部、網址直接打開`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(path);
@@ -49,3 +49,21 @@ test('筆記和開發資訊一次只看一區，切得回來', async ({ page }) 
   await expect(page.locator('#notes')).toBeVisible();
   await expect(page.locator('#updates')).toBeHidden();
 });
+
+for (const path of ['/devlog/', '/devlog/en/']) {
+  test(path + ' 官網可單獨篩選，作品標題無連結，三段字有層次', async ({page}) => {
+    await page.setViewportSize({width:320,height:640});
+    await page.goto(path + '#updates-site');
+    await expect(page.locator('.up:visible').first()).toHaveAttribute('data-w','site');
+    await expect(page.locator('.up:not([data-w="site"]):visible')).toHaveCount(0);
+    await expect(page.locator('.up h4 a')).toHaveCount(0);
+    await page.locator('.picker-key').click();
+    await page.locator('.picker-options button[value="ring-page"]').click();
+    const heading = page.locator('.up:visible h4').first();
+    await expect(heading.locator('.version')).toBeVisible();
+    const sizes = await heading.locator('span').evaluateAll(els => els.map(e=>parseFloat(getComputedStyle(e).fontSize)));
+    expect(sizes[0]).toBeGreaterThan(sizes[2]);
+    expect(sizes[2]).toBeGreaterThan(sizes[1]);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+}
