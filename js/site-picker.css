@@ -15,3 +15,7 @@ select.picker-source{position:absolute!important;width:1px;height:1px;min-height
 .picker-options button[aria-pressed=true]::after{content:"✓";margin-left:auto}
 .picker button:hover,.picker button:focus-visible{color:var(--accent)}
 .picker button:focus-visible{outline:none;font-weight:800}
+.pick{width:100%}
+.pick .picker{width:100%;max-width:100%}
+.pick .picker-options:not([hidden]){display:flex;flex-wrap:wrap;column-gap:24px;width:100%;max-width:100%;max-height:none;overflow:visible;overscroll-behavior:auto}
+.pick .picker-options button{width:auto;max-width:100%;padding:6px 0;overflow-wrap:anywhere}
