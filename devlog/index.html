@@ -56,10 +56,14 @@ figcaption{font-size:14px;line-height:1.6;color:var(--muted);margin:-4px 0 10px}
 .tabbed .day:first-of-type{margin-top:20px}
 .pick[hidden],.day[hidden],.up[hidden]{display:none}
 .day{margin:44px 0 0}
-.day .date{margin:0 0 10px;color:var(--muted)}
+.day .date{margin:0 0 12px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
 .up{margin:0 0 26px}
-.up h4{margin:0 0 2px;font-size:20px;line-height:1.45;font-weight:900}
-.up p{margin:0}
+.up h4{margin:0 0 6px;font-size:21px;line-height:1.45;font-weight:900}
+.up .release{white-space:nowrap;margin-inline-start:.24em;font-size:16px}
+.up .version{font:500 14px/1.5 ui-monospace,Consolas,monospace;color:var(--muted)}
+.up .status{font-weight:700;margin-inline-start:.32em;color:color-mix(in srgb,var(--ink) 55%,var(--muted))}
+.up a:is(:hover,:focus-visible) .release *{color:inherit}
+.up p{margin:0;color:var(--muted);font-size:16px;line-height:1.75}
 .up a:hover,.jump a:hover,.jump a:focus-visible{color:var(--accent)}
 footer{margin-top:72px;color:var(--muted);font-size:14px}
 </style>
@@ -169,6 +173,7 @@ sel.value=ok?w:'';lang.href=base+(up?h:'')};
 sel.onchange=()=>{location.hash=sel.value?'updates-'+sel.value:'updates'};
 addEventListener('hashchange',apply);apply();if(location.hash.startsWith('#updates'))addEventListener('load',()=>$('.jump').scrollIntoView())})();
 </script>
+<script src="headings.js"></script>
 <script>if(window.sitePicker) sitePicker(document.querySelector('.pick select'));</script>
 </body>
 </html>
