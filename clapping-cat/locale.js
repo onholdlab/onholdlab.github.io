@@ -21,7 +21,7 @@ if(root.matches('meta[name="description"],meta[property^="og:"],meta[name^="twit
 document.addEventListener('DOMContentLoaded',()=>{
 document.title=tr(document.title);walk(document.documentElement);
 const b=document.createElement('button');b.type='button';b.id='ohl-language';b.textContent=lang==='en'?'中文':'English';b.setAttribute('aria-label',lang==='en'?'Switch to Traditional Chinese':'Switch to English');
-b.style.cssText='position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:10000;min-height:44px;max-width:120px;padding:8px 12px;border:1px solid currentColor;border-radius:12px;background:var(--bg,#fff);color:var(--fg,#222);font:14px sans-serif;cursor:pointer';
+b.style.cssText='position:fixed;right:12px;bottom:calc(82px + var(--safe-b,env(safe-area-inset-bottom,0px)));z-index:10000;min-height:44px;max-width:120px;padding:8px 12px;border:1px solid currentColor;border-radius:12px;background:var(--bg,#fff);color:var(--fg,#222);font:14px sans-serif;cursor:pointer';
 b.onclick=e=>{e.stopPropagation();const next=lang==='en'?'zh':'en';try{localStorage.setItem('ohl_ui_lang',next)}catch(e){}const u=new URL(location.href);u.searchParams.set('lang',next);location.href=u.href};b.addEventListener('pointerdown',e=>e.stopPropagation());document.body.appendChild(b);
 const observer=new MutationObserver(records=>{for(const r of records){if(r.type==='characterData')walk(r.target);else if(r.type==='attributes')walk(r.target);else for(const n of r.addedNodes)walk(n)}});
 observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title','placeholder','alt']});

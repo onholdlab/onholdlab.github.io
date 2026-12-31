@@ -65,7 +65,7 @@
           '<section class="board" id="friendsWrap"><div class="label">' + tr('這台裝置的戰績', 'Record on this device') + '</div><ol class="friends" id="friends"></ol></section>' +
           '<p class="small" id="friendsHint"></p></div>' +
         '<div class="btns"><button class="btn" id="bAgain" type="button">' + tr('再來一次', 'Play again') + '</button><button class="btn ghost" id="bMenu" type="button">' + tr('回選單', 'Menu') + '</button></div>' +
-        '<a class="priv" href="https://onholdlab.com/?lang=' + tr('zh', 'en') + '#works">' + tr('看別的作品', 'More like this') + '</a>' +
+        '<a class="priv" href="https://onholdlab.com/?lang=' + OHL_LANG + '#works">' + tr('看別的作品', 'More like this') + '</a>' +
         '<section class="board" id="boardOverWrap"><div class="label">' + tr('單人排行榜', 'Solo leaderboard') + '</div><ol id="boardOver"></ol><a class="priv" href="https://onholdlab.com/privacy/" target="_blank" rel="noopener">' + tr('排行榜會公開暱稱與分數 · 隱私權政策', 'Nicknames and scores are public · Privacy policy') + '</a></section>' +
       '</div></div>'
   };

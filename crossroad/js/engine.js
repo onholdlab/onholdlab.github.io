@@ -27,7 +27,7 @@
     '<div class="cd" id="cd" hidden></div>' +
     '<div class="foot"><div class="hint" id="hint"></div></div>' +
     '<div id="sticks"></div>' +
-    '<div class="corner" id="corner"><button class="sw" id="langBtn" type="button" lang="' + tr('en', 'zh-Hant') + '">' + tr('English', '中文') + '</button><button class="sw" id="swBtn" type="button"></button>' +
+    '<div class="corner" id="corner"><div class="cr-lang" id="langBtn"><button type="button" class="sw" id="langToggle" aria-expanded="false" aria-controls="langList" lang="' + (OHL_LANG === 'zh' ? 'zh-Hant' : OHL_LANG) + '" aria-label="Language">' + (OHL_LANGS.find(function (x) { return x[0] === OHL_LANG; }) || ['', 'English'])[1] + '</button><div class="cr-lang-list" id="langList" role="group" aria-label="Language" hidden>' + OHL_LANGS.map(function (x) { return '<button type="button" data-lang="' + x[0] + '" lang="' + (x[0] === 'zh' ? 'zh-Hant' : x[0]) + '"' + (x[0] === OHL_LANG ? ' aria-pressed="true"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div><button class="sw" id="swBtn" type="button"></button>' +
       '<button class="icon snd" id="snd" type="button" aria-label="' + tr('音效', 'Sound') + '" aria-pressed="true">' + ICON_SND + '</button></div>' +
     '</div>');
 
@@ -717,8 +717,18 @@
 
   /* ───────── 模式切換 ───────── */
   var swBtn = el('swBtn');
-  var langBtn = el('langBtn');
-  langBtn.addEventListener('click', function () { OHL_setLang(OHL_LANG === 'en' ? 'zh' : 'en'); });
+  var langBtn = el('langBtn'), langToggle = el('langToggle'), langList = el('langList');
+  function closeLang(focus) { langList.hidden = true; langToggle.setAttribute('aria-expanded', 'false'); if (focus) langToggle.focus(); }
+  langToggle.addEventListener('click', function () { var open = langList.hidden; langList.hidden = !open; langToggle.setAttribute('aria-expanded', String(open)); });
+  langList.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-lang]');
+    if (!b) return;
+    closeLang(false);
+    var next = b.getAttribute('data-lang');
+    if (next && next !== OHL_LANG) OHL_setLang(next);
+  });
+  document.addEventListener('click', function (e) { if (!langList.hidden && !langBtn.contains(e.target)) closeLang(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !langList.hidden) closeLang(true); });
   function otherMode() { for (var k in CR.modes) if (k !== CR.mode.name) return k; }
   function modeFromUrl() {
     var seg = location.pathname.split('/');
@@ -936,7 +946,7 @@
     if (backBtn.hidden === showBack) { backBtn.hidden = !showBack; if (!showBack) disarm(); }
     var menu = !M.startOv.hidden || !M.overOv.hidden;
     if (swBtn.hidden === menu) swBtn.hidden = !menu;
-    if (langBtn.hidden === menu) langBtn.hidden = !menu;
+    if (langBtn.hidden === menu) { langBtn.hidden = !menu; if (!menu) closeLang(false); }
 
     /* 相機 */
     CR.shake *= Math.pow(0.02, dt);

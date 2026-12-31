@@ -9,7 +9,7 @@ function safePath(path) {
   const parts = path.split('/');
   if (parts.some(p => !p || p.startsWith('.') || /[. ]$/.test(p) || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(p) || /^(node_modules|work|outputs|tests|scripts)$/i.test(p))) throw new Error('Private or unsafe path: ' + path);
   const license = /^(OFL[^/]*|LICENSE[^/]*)\.md$/i.test(parts.at(-1));
-  if (!extensions.has(extname(path).toLowerCase()) && !license && !['_headers','_redirects'].includes(path)) throw new Error('Not a public asset: ' + path);
+  if (!extensions.has(extname(path).toLowerCase()) && !license && !['_headers','_redirects','ring/make-your-mark.zip'].includes(path)) throw new Error('Not a public asset: ' + path);
 }
 export function isPublicPath(path) {
   try { safePath(path); return true; } catch { return false; }

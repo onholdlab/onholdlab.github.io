@@ -1,0 +1,18 @@
+{
+ "go": "Walk me through it",
+ "next": "Next",
+ "prev": "Back",
+ "close": "Close",
+ "done": "Back to article",
+ "chapters": [
+  "How it plays",
+  "Where to play"
+ ],
+ "rows": {
+  "platform": "Platform",
+  "price": "Price",
+  "demo": "Demo",
+  "chinese": "Chinese",
+  "status": "Status"
+ }
+}

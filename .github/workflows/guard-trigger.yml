@@ -1,0 +1,15 @@
+# test-guard 的觸發器：只在 PR 開啟、更新、改標籤時跑一個空工作，不 checkout、不執行 PR 的任何程式、沒有任何權限。
+# 真正的檢查在 test-guard.yml（workflow_run，程式與設定都來自 main）。
+# 為什麼拆成兩個：GitHub 自 2026-12-02 起在公開 repo 預設封鎖 pull_request_target（啟動就 startup_failure），
+# 本 repo 的 test-guard 從 12-19 起每次都這樣失敗；改用 GitHub 建議的 pull_request ＋ workflow_run 結構。
+name: guard-trigger
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+permissions: {}
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "PR ${{ github.event.pull_request.number }} 觸發 test-guard"

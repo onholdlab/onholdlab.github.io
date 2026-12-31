@@ -1,6 +1,10 @@
 # onholdlab.github.io
 
-onholdlab 等候空間：一個人用 AI 把想法做成遊戲、工具與實驗作品的地方。作品集部署在 Cloudflare 的 https://onholdlab.com/，首頁支援繁體中文、English、日本語、한국어、Español、Deutsch、Français。
+onholdlab 等候空間：一個人用 AI 把想法做成遊戲、工具與實驗作品的地方。作品集部署在 Cloudflare 的 https://onholdlab.com/，首頁支援繁體中文、English、日本語、한국어、Español、Deutsch、Français、Tiếng Việt。
+
+首頁舞台的廣告包含透明點擊區都須在各自欄位內，橫直切換時也不得蓋住鄰格的按鈕。
+
+回饋的來源網址不含查詢參數和片段。接力定時更新等待上次完成，手動切卷仍立即讀取。對方正在輸入在無 WebGL 的第一輪，完整顯示文字、保留搶答機會，跳過多餘的特效等待。差一碼在 320×568 的中英文結算頁，按鈕須完整留在說明上方。
 
 可以按服務鈴看最新作品，點舞台上的仿廣告讓貓打掉，留下的線條會成為一幅作品。舞台廣告是互動遊戲內容。
 
@@ -8,7 +12,7 @@ onholdlab 等候空間：一個人用 AI 把想法做成遊戲、工具與實驗
 |---|---|
 | `index.html` | 整個首頁：窗口與鈴、打廣告舞台、最新資訊列表、提問與回饋表單、線條展示框。樣式和程式都在這一頁裡。 |
 | `works.json` | 手動維護已部署的作品、順序、網址與語言限制；首頁直接讀取。 |
-| `works-i18n.json` | 依 repo 名設定日、韓、西、德、法五語的作品名稱與介紹；手動更新工作流程時會帶入 `works.json`。 |
+| `works-i18n.json` | 依 repo 名設定日、韓、西、德、法、越語的作品名稱與介紹；手動更新工作流程時會帶入 `works.json`。 |
 | `js/feedback.js` | 所有作品共用的玩家回饋，寫進 Cloudflare Worker `ohl-api` 的 D1 資料庫（`feedback` 表，程式在 onholdlab/ohl-api）。其他遊戲也可以載入 `https://onholdlab.com/js/feedback.js`，用 `OHLFeedback.send({source, kind, message, contact})` 送出。 |
 
 ## 新增與更新作品
@@ -19,7 +23,7 @@ GitHub Action（`.github/workflows/works.yml`）只保留手動 Run workflow，�
 
 - **類型**：在 repo 頁面右側 About 加 topic。`game` → 遊戲，`tool` → 工具，都沒有 → 作品。
 - **名稱與介紹**：到各作品 repo 的 About → Edit，description 寫成 `中文名稱｜中文介紹｜English name｜English blurb`，例如 `十字路口｜去撞人來被撞｜Crossroad｜Bump into people, or get bumped.`。仍相容舊格式 `中文名稱｜一句話介紹`；沒有 `｜` 的話，名稱用 repo 名。GitHub description 本身是一段文字，切換首頁語言不會改變 GitHub 上顯示的內容。
-- **其他五語**：編輯本站 `works-i18n.json`，以 repo 名為鍵，每語填 `title` 和 `blurb`。例如 `"crossroad": {"ja": {"title": "交差点", "blurb": "ぶつけるか、ぶつけられるか。"}}`，其餘語言代碼是 `ko`、`es`、`de`、`fr`。編輯後手動執行工作流程，或同步修改 `works.json` 的 `translations`。
+- **其他六語**：編輯本站 `works-i18n.json`，以 repo 名為鍵，每語填 `title` 和 `blurb`。例如 `"crossroad": {"ja": {"title": "交差点", "blurb": "ぶつけるか、ぶつけられるか。"}}`，其餘語言代碼是 `ko`、`es`、`de`、`fr`、`vi`。編輯後手動執行工作流程，或同步修改 `works.json` 的 `translations`。
 - **顯示規則**：優先使用所選語言的翻譯；未翻譯的新作品暫用英文，沒有英文才用中文。
 - **連結與語言限制**：在 `works.json` 填已部署的 `https://onholdlab.com/<repo>/`；只有中文的作品加 `"lang_only": "zh"`。
 
@@ -49,4 +53,4 @@ GitHub Action（`.github/workflows/works.yml`）只保留手動 Run workflow，�
 
 發布步驟與架構選擇見 [docs/deployment-plan.md](docs/deployment-plan.md)。
 
-隱私規格：七種語言都說明新版回饋存於 Cloudflare、舊版所收回饋仍保留 Supabase；部署版本不一致，不能用統一日期宣稱已完成遷移。
+隱私規格：八種語言都說明新版回饋存於 Cloudflare、舊版所收回饋仍保留 Supabase；部署版本不一致，不能用統一日期宣稱已完成遷移。

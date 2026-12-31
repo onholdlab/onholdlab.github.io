@@ -12,7 +12,7 @@ import { dirname } from 'node:path';
 
 export const REQUIRED = [
   'index.html', '404.html', 'sitemap.xml', 'works.json', 'works-i18n.json',
-  'js/feedback.js', 'js/locale.js', 'i18n/en.json', 'i18n/zh-Hant.json',
+  'js/feedback.js', 'js/locale.js', 'js/bands.js', 'assets/bands/ring.json', 'assets/bands/ring.webp', 'assets/bands/goose.json', 'i18n/en.json', 'i18n/zh-Hant.json', 'i18n/vi.json',
   'devlog/index.html', 'devlog/en/index.html', 'privacy/index.html',
   'weekly/index.html', 'weekly/news.css', 'weekly/editorial.css', 'weekly/news.js', 'weekly/feed.xml',
   'weekly/en/index.html', 'weekly/en/feed.xml',
@@ -29,11 +29,14 @@ export const REQUIRED = [
   ...['cover', 'fig-01', 'fig-02', 'fig-03', 'fig-04', 'fig-05'].map(name => `weekly/en/2026-12-15/medium/${name}.png`),
   'weekly/2026-12-22/index.html', 'weekly/en/2026-12-22/index.html', 'weekly/en/2026-12-22/medium/index.html',
   ...['cover', 'fig-01', 'fig-02', 'fig-03'].map(name => `weekly/en/2026-12-22/medium/${name}.png`),
+  'weekly/2026-12-29/index.html', 'weekly/en/2026-12-29/index.html', 'weekly/en/2026-12-29/medium/index.html',
+  ...['cover', 'fig-01', 'fig-02', 'fig-03'].map(name => `weekly/en/2026-12-29/medium/${name}.png`),
   'midterm-sim/index.html', 'wish-lamp/index.html', 'crossroad/index.html', 'relay-ai-guess/index.html',
   'crossroad/survive/index.html', 'crossroad/bump/index.html',
   'clapping-cat/index.html', 'dodge-dog/index.html', 'tool-twins/index.html',
   'strike/index.html', 'strike/og.jpg',
   'ring/en/og.jpg',
+  'chats/index.html', 'chats/og.jpg',
   ...['ring', 'rehearse', 'typing', 'greenman', 'snooze', 'boba', 'firework', 'tape', 'usb', 'receipt'].flatMap(p => [`${p}/index.html`, `${p}/og.jpg`]),
   'favicon.ico', 'apple-touch-icon.png', 'assets/site/og.jpg', 'assets/site/icon.png',
   ...['ring', 'rehearse', 'greenman', 'snooze', 'boba', 'firework', 'tape', 'usb', 'receipt', 'wish-lamp', 'dodge-dog', 'clapping-cat', 'relay-ai-guess'].flatMap(p => [`${p}/en/index.html`, `${p}/og.jpg`, `${p}/icon.png`]),

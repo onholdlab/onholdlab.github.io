@@ -23,7 +23,7 @@ const newyear = {
   subject: () => ({ x: W / 2 - 180, y: 0, w: 360, h: H * .9 }),
 };
 export default {
-  share: { zh: ['畫什麼，炸什麼', '用仙女棒畫一個東西，它會在天上炸開。'], en: ['Draw it, blow it up', 'Draw with a sparkler. It explodes in the sky.'], alt: '夜空裡炸開手寫的 2027' },
+  share: { zh: ['畫煙火：綻放城市', '用仙女棒畫一個東西，它會在天上炸開。'], en: ['Draw it, blow it up', 'Draw with a sparkler. It explodes in the sky.'], alt: '夜空裡炸開手寫的 2027' },
   use: 'newyear', hide: '#m,#u', view: { width: 760, height: 399 },
   moments: {
     newyear,

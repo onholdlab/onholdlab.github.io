@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <script id="own-domain">if(location.hostname==="onholdlab.github.io"){location.replace("https://onholdlab.com/tool-twins/"+location.search+location.hash)}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script id="x-app">
+/* 在 X 的內建瀏覽器裡：它自己的按鈕和貼文面板蓋在網頁底部，剛打開時最多蓋住 142px，網頁量不到（使用者 2026-12-26 19:44 截圖）。
+   做法：把底部的安全區當成 150px，要按的、要讀的都跟著往上讓。正本 js/x-app.js，每個作品的 <head> 整段照抄（規格：tests/x-app.*）。
+   用法：樣式一律寫 var(--safe-b,env(safe-area-inset-bottom,0px))，不直接寫 env(safe-area-inset-bottom)；程式要算底部時用 window.SAFE_B（X 裡是 150，其他地方是 0）。 */
+window.SAFE_B = /TwitterAndroid|Twitter for i/.test(navigator.userAgent) ? 150 : 0;
+if (window.SAFE_B) { document.documentElement.classList.add('in-x'); document.documentElement.style.setProperty('--safe-b', '150px'); }
+</script>
 <title>Tool Twins · 工具雙胞胎</title>
 <meta name="description" content="檢查你的 Claude skills 與 MCP 工具會不會互相搶觸發：找出名稱或描述太像的組合、給一句排除說明，並估算每個項目佔用的 token。全部在瀏覽器裡計算，不會上傳。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E%3Crect%20x%3D'2'%20y%3D'6'%20width%3D'18'%20height%3D'20'%20rx%3D'4'%20fill%3D'%230B7C8A'%2F%3E%3Crect%20x%3D'12'%20y%3D'6'%20width%3D'18'%20height%3D'20'%20rx%3D'4'%20fill%3D'%234FC9D6'%20fill-opacity%3D'.85'%2F%3E%3C%2Fsvg%3E">
@@ -22,6 +29,10 @@
 <meta name="twitter:image" content="https://onholdlab.com/tool-twins/og.png">
 <script data-goatcounter="https://onholdlab.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+<style>
+/* 在 X 裡（見 x-app）：底部讓出 150px 之後，把畫面收緊，互相不疊到 */
+.in-x body{padding-bottom:150px}
+</style>
 </head>
 <body>
 <!-- SPDX-License-Identifier: Apache-2.0
